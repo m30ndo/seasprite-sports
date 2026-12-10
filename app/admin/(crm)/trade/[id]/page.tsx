@@ -1,0 +1,82 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { supabaseAdmin } from "@/lib/supabase";
+import { date, dateTime, money } from "@/lib/format";
+import { PageTitle } from "@/components/ui";
+import { addNote, addTradeUser, removeTradeUser, revokeKeyAdmin, saveTradeAccount } from "@/app/admin/actions";
+
+export default async function TradeAccountPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const sb = supabaseAdmin();
+  const [{ data: a }, { data: catalogs }, { data: users }, { data: keys }, { data: orders }, { data: notes }, { data: hook }] = await Promise.all([
+    sb.from("trade_accounts").select("*, account_catalogs(catalog_id)").eq("id", id).maybeSingle(),
+    sb.from("catalogs").select("id, name, description").order("name"),
+    sb.from("trade_users").select("user_id, created_at").eq("account_id", id),
+    sb.from("api_keys").select("id, name, prefix, last_used_at, revoked_at, created_at").eq("account_id", id).order("created_at", { ascending: false }),
+    sb.from("orders").select("id, number, status, total_pence, created_at").eq("account_id", id).order("created_at", { ascending: false }).limit(10),
+    sb.from("activities").select("id, kind, body, created_at").eq("account_id", id).order("created_at", { ascending: false }).limit(30),
+    sb.from("webhooks").select("url, last_status, last_sent_at").eq("account_id", id).maybeSingle(),
+  ]);
+  if (!a) notFound();
+  const emails = new Map<string, string>();
+  for (const u of users ?? []) { const { data } = await sb.auth.admin.getUserById(u.user_id); if (data.user?.email) emails.set(u.user_id, data.user.email); }
+  const chosen = new Set(a.account_catalogs.map((c: { catalog_id: string }) => c.catalog_id));
+  const field = (name: string, label: string, value: string | null, type = "text") => (
+    <div><label className="label" htmlFor={name}>{label}</label><input id={name} name={name} type={type} defaultValue={value ?? ""} className="input" /></div>
+  );
+  return (
+    <>
+      <PageTitle eyebrow={`Trade account · since ${date(a.created_at)}`} title={a.company_name} />
+      <div className="grid gap-6 xl:grid-cols-[1fr_380px]">
+        <form action={saveTradeAccount.bind(null, a.id)} className="card grid gap-4 bg-white p-6 md:grid-cols-2">
+          {field("company_name", "Business name", a.company_name)}
+          {field("contact_name", "Contact", a.contact_name)}
+          {field("email", "Email", a.email, "email")}
+          {field("phone", "Phone", a.phone)}
+          {field("website", "Website", a.website)}
+          {field("vat_number", "VAT number", a.vat_number)}
+          <div><label className="label" htmlFor="status">Status</label><select id="status" name="status" defaultValue={a.status} className="input"><option value="pending">Pending</option><option value="approved">Approved</option><option value="suspended">Suspended</option><option value="rejected">Rejected</option></select></div>
+          <div><label className="label" htmlFor="price_tier">Price tier</label><select id="price_tier" name="price_tier" defaultValue={a.price_tier} className="input"><option value="trade">Standard trade</option><option value="dealer">Dealer (volume)</option></select></div>
+          {field("extra_discount_pct", "Extra discount %", String(a.extra_discount_pct), "number")}
+          <div><label className="label" htmlFor="payment_terms">Payment terms</label><select id="payment_terms" name="payment_terms" defaultValue={a.payment_terms} className="input"><option value="proforma">Pro forma</option><option value="net30">30 days</option><option value="card">Card</option></select></div>
+          <fieldset className="md:col-span-2">
+            <legend className="label">Catalogues this account (and its API keys) can see</legend>
+            <label className="mb-2 flex items-center gap-2 text-sm font-semibold"><input type="checkbox" name="all_catalogs" defaultChecked={a.all_catalogs} /> Everything sold to trade</label>
+            <div className="flex flex-wrap gap-4">{catalogs?.map((c) => <label key={c.id} className="flex items-center gap-2 text-sm"><input type="checkbox" name="catalog_ids" value={c.id} defaultChecked={chosen.has(c.id)} /> {c.name}</label>)}</div>
+            <Link href="/admin/catalogs" className="mt-2 inline-block text-xs text-ocean">Manage catalogues →</Link>
+          </fieldset>
+          <div className="md:col-span-2"><label className="label" htmlFor="notes">Internal notes</label><textarea id="notes" name="notes" defaultValue={a.notes ?? ""} rows={3} className="input" /></div>
+          <div><button className="btn btn-primary">Save account</button></div>
+        </form>
+        <aside className="space-y-4">
+          <div className="card bg-white p-5">
+            <p className="font-bold">Logins</p>
+            <ul className="mt-2 space-y-1 text-sm">{users?.map((u) => (
+              <li key={u.user_id} className="flex justify-between">{emails.get(u.user_id) ?? u.user_id}<form action={removeTradeUser.bind(null, a.id, u.user_id)}><button className="text-xs text-coral">Remove</button></form></li>
+            ))}{!users?.length && <li className="text-navy/50">No logins yet.</li>}</ul>
+            <form action={addTradeUser.bind(null, a.id)} className="mt-3 flex gap-2"><input name="email" type="email" placeholder="email to invite" required className="input py-1.5!" aria-label="Email" /><button className="btn btn-ghost btn-sm">Add</button></form>
+          </div>
+          <div className="card bg-white p-5">
+            <p className="font-bold">API access</p>
+            <ul className="mt-2 space-y-1 text-sm">{keys?.map((k) => (
+              <li key={k.id} className="flex justify-between gap-2"><span>{k.name} <span className="text-xs text-navy/50">{k.prefix}… · {k.revoked_at ? "revoked" : k.last_used_at ? `used ${dateTime(k.last_used_at)}` : "unused"}</span></span>{!k.revoked_at && <form action={revokeKeyAdmin.bind(null, a.id, k.id)}><button className="text-xs text-coral">Revoke</button></form>}</li>
+            ))}{!keys?.length && <li className="text-navy/50">The customer creates keys in their portal.</li>}</ul>
+            {hook && <p className="mt-2 break-all text-xs text-navy/60">Webhook: {hook.url} {hook.last_sent_at && `(last HTTP ${hook.last_status})`}</p>}
+          </div>
+          <div className="card bg-white p-5">
+            <p className="font-bold">Orders</p>
+            <ul className="mt-2 space-y-1 text-sm">{orders?.map((o) => <li key={o.id} className="flex justify-between"><Link href={`/admin/orders/${o.id}`} className="text-ocean">#{o.number}</Link><span className="capitalize">{o.status}</span><span className="tnum">{money(o.total_pence)}</span></li>)}{!orders?.length && <li className="text-navy/50">None yet.</li>}</ul>
+          </div>
+          <div className="card bg-white p-5">
+            <p className="font-bold">Activity</p>
+            <form action={addNote.bind(null, a.id)} className="mt-2 space-y-2">
+              <div className="flex gap-2"><select name="kind" className="input w-auto! py-1.5!" aria-label="Type"><option value="note">Note</option><option value="call">Call</option><option value="email">Email</option><option value="meeting">Meeting</option></select><input name="body" placeholder="What happened?" className="input py-1.5!" aria-label="Note" /></div>
+              <button className="btn btn-ghost btn-sm">Log it</button>
+            </form>
+            <ul className="mt-3 space-y-2 text-sm">{notes?.map((n) => <li key={n.id}><span className="text-xs text-navy/50">{dateTime(n.created_at)} · {n.kind}</span><br />{n.body}</li>)}</ul>
+          </div>
+        </aside>
+      </div>
+    </>
+  );
+}

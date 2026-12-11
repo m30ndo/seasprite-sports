@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 const NAV = [
   ["/admin", "Overview"], ["/admin/stock", "Stock"], ["/admin/products", "Products"], ["/admin/orders", "Orders"],
-  ["/admin/trade", "Trade accounts"], ["/admin/catalogs", "Catalogues"], ["/admin/customers", "Customers"], ["/admin/settings", "Settings"],
+  ["/admin/trade", "Trade accounts"], ["/admin/catalogs", "Catalogues"], ["/admin/customers", "Customers"], ["/admin/xero", "Xero"], ["/admin/settings", "Settings"],
 ];
 
 export default async function CrmLayout({ children }: { children: React.ReactNode }) {

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { supabaseAdmin } from "@/lib/supabase";
 import { date, money } from "@/lib/format";
 import { PageTitle } from "@/components/ui";
+import { receivables } from "@/lib/xero/sync";
 
 export default async function Overview() {
   const sb = supabaseAdmin();
@@ -10,6 +11,10 @@ export default async function Overview() {
     sb.from("orders").select("id, number, channel, status, name, total_pence, created_at").order("created_at", { ascending: false }).limit(8),
     sb.from("trade_accounts").select("id, company_name, created_at").eq("status", "pending").order("created_at"),
     sb.from("api_requests").select("id", { count: "exact", head: true }).gte("created_at", new Date(Date.now() - 86400_000).toISOString()),
+  ]);
+  const [{ data: xeroConn }, owed, { count: xeroErrors }] = await Promise.all([
+    sb.from("xero_connection").select("tenant_name").eq("id", 1).maybeSingle(), receivables(),
+    sb.from("xero_queue").select("id", { count: "exact", head: true }).eq("status", "error"),
   ]);
   const tracked = (variants ?? []).filter((v) => v.track_stock);
   const units = tracked.reduce((n, v) => n + Math.max(0, v.stock_on_hand), 0);
@@ -26,6 +31,15 @@ export default async function Overview() {
           <div key={String(k)} className="card p-5"><p className="text-sm text-navy/60">{k}</p><p className="tnum mt-1 text-2xl font-bold">{v}</p></div>
         ))}
       </div>
+      <Link href="/admin/xero" className="card mt-4 flex flex-wrap items-center gap-x-8 gap-y-2 p-5 hover:border-ocean">
+        <span className="font-bold">Xero</span>
+        {xeroConn ? <>
+          <span className="text-sm text-navy/60">{xeroConn.tenant_name}</span>
+          <span className="tnum">Owed <b>{money(owed.outstanding_pence)}</b></span>
+          <span className={`tnum ${owed.overdue_pence ? "text-coral" : ""}`}>Overdue <b>{money(owed.overdue_pence)}</b> ({owed.overdue_invoices})</span>
+          {!!xeroErrors && <span className="pill bg-coral/10 text-coral">{xeroErrors} sync problem{xeroErrors === 1 ? "" : "s"}</span>}
+        </> : <span className="text-sm text-navy/60">Not connected. Connect Xero to send orders, customers and products to your accounts automatically →</span>}
+      </Link>
       <div className="mt-8 grid gap-6 xl:grid-cols-2">
         <section className="card p-5">
           <div className="flex justify-between"><h2 className="font-bold">Latest orders</h2><Link href="/admin/orders" className="text-sm text-ocean">All orders</Link></div>

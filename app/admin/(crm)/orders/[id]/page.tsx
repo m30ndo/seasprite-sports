@@ -4,6 +4,8 @@ import { supabaseAdmin } from "@/lib/supabase";
 import { dateTime, money } from "@/lib/format";
 import { PageTitle } from "@/components/ui";
 import { setOrderStatus } from "@/app/admin/actions";
+import { isMock } from "@/lib/xero/config";
+import { xeroInvoiceUrl } from "@/lib/xero/sync";
 
 const NEXT: Record<string, Record<string, string[]>> = {
   retail: { pending_payment: ["paid", "cancelled"], paid: ["picking", "shipped", "refunded"], picking: ["shipped"], shipped: ["completed", "refunded"], completed: ["refunded"] },
@@ -16,13 +18,24 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const sb = supabaseAdmin();
   const { data: o } = await sb.from("orders").select("*, order_lines(*), account:trade_accounts(id, company_name)").eq("id", id).maybeSingle();
   if (!o) notFound();
-  const { data: log } = await sb.from("activities").select("body, created_at").eq("order_id", id).order("created_at");
+  const [{ data: log }, { data: xl }, { data: xq }] = await Promise.all([
+    sb.from("activities").select("body, created_at").eq("order_id", id).order("created_at"),
+    sb.from("xero_links").select("entity, xero_id, xero_number, xero_status, amount_due_pence").eq("local_id", id),
+    sb.from("xero_queue").select("status, note, last_error").eq("kind", "invoice").eq("local_id", id).order("updated_at", { ascending: false }).limit(1).maybeSingle(),
+  ]);
+  const inv = xl?.find((l) => l.entity === "invoice");
+  const credit = xl?.find((l) => l.entity === "credit_note");
   const addr = o.shipping_address as Record<string, string | null>;
   const acct = o.account as { id: string; company_name: string } | null;
   return (
     <>
       <PageTitle eyebrow={`${o.channel === "trade" ? "Trade" : "Shop"} order · ${dateTime(o.created_at)}`} title={`Order #${o.number}`}>
         <span className="pill bg-ocean/10 px-4! py-1.5! text-sm capitalize text-ocean">{o.status.replace("_", " ")}</span>
+        <Link href="/admin/xero" className={`pill px-4! py-1.5! text-sm ${xq?.status === "error" ? "bg-coral/10 text-coral" : inv ? "bg-kelp/15 text-kelp" : "bg-navy/5 text-navy/60"}`}
+          title={xq?.last_error ?? xq?.note ?? undefined}>
+          {xq?.status === "error" ? "Xero: problem" : inv ? `Xero ${inv.xero_number} · ${inv.xero_status === "PAID" ? "paid" : inv.xero_status === "VOIDED" ? "voided" : `${money(inv.amount_due_pence)} due`}${credit ? ` · credit note ${credit.xero_number}` : ""}` : xq?.status === "pending" ? "Xero: waiting" : "Not in Xero yet"}
+        </Link>
+        {inv && !isMock() && <a href={xeroInvoiceUrl(inv.xero_id)} target="_blank" rel="noreferrer" className="text-sm font-semibold text-ocean">Open in Xero ↗</a>}
       </PageTitle>
       <div className="grid gap-6 xl:grid-cols-[1fr_340px]">
         <section className="card bg-white p-6">

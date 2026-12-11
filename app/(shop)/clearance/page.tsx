@@ -1,17 +1,19 @@
 import { searchProducts } from "@/lib/catalog";
 import { ProductCard } from "@/components/product-card";
 import { PageTitle, Empty } from "@/components/ui";
+import { getT } from "@/lib/i18n/server";
 
 export const revalidate = 60;
-export const metadata = { title: "Clearance" };
+export async function generateMetadata() { const t = await getT(); return { title: t("clearance.title") }; }
 
 export default async function Clearance() {
   const results = await searchProducts("", { clearance: true });
+  const t = await getT();
   return (
     <div className="mx-auto max-w-7xl px-5 py-12">
-      <PageTitle eyebrow="While stocks last" title="Clearance" />
+      <PageTitle eyebrow={t("clearance.eyebrow")} title={t("clearance.title")} />
       {results.length ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{results.map((p) => <ProductCard key={p.id} p={p} />)}</div>
-        : <Empty>No clearance lines right now.</Empty>}
+        : <Empty>{t("clearance.empty")}</Empty>}
     </div>
   );
 }

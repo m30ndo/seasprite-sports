@@ -2,9 +2,10 @@ import { redirect } from "next/navigation";
 import { requireTrade } from "@/lib/auth";
 import { tradeCatalog } from "@/lib/trade";
 import { QuickOrder } from "./quick-order";
+import { getT } from "@/lib/i18n/server";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Trade price list" };
+export async function generateMetadata() { const t = await getT(); return { title: t("catalog.title") }; }
 
 export default async function TradeCatalogPage() {
   const { account } = await requireTrade();

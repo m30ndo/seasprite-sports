@@ -7,13 +7,14 @@ import { currentUser, requireTrade, tradeAccountFor } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase";
 import { tradeCatalog } from "@/lib/trade";
 import { tradeOrderable } from "@/lib/stock";
+import { getT } from "@/lib/i18n/server";
 
 export async function applyForTrade(_: unknown, fd: FormData) {
   const user = await currentUser();
   if (!user) redirect("/signin?next=/trade/apply");
   if (await tradeAccountFor(user.id)) redirect("/trade");
   const f = Object.fromEntries(fd) as Record<string, string>;
-  if (!f.company_name?.trim()) return { error: "Please tell us your business name." };
+  if (!f.company_name?.trim()) return { error: (await getT())("errors.businessName") };
   const sb = supabaseAdmin();
   const { data: acct, error } = await sb.from("trade_accounts").insert({
     company_name: f.company_name.trim(), contact_name: f.contact_name || null, email: user.email!, phone: f.phone || null,
@@ -35,17 +36,17 @@ const OrderInput = z.object({
 
 export async function placeTradeOrder(raw: unknown) {
   const { user, account } = await requireTrade();
-  if (account.status !== "approved") return { error: "Your trade account isn't approved yet." };
+  if (account.status !== "approved") return { error: (await getT())("errors.notApproved") };
   const parsed = OrderInput.safeParse(raw);
-  if (!parsed.success) return { error: "Add at least one item." };
+  if (!parsed.success) return { error: (await getT())("errors.addItem") };
   const catalog = await tradeCatalog(account);
   const bySku = new Map(catalog.map((r) => [r.sku, r]));
   const lines = [];
   for (const l of parsed.data.lines) {
     const r = bySku.get(l.sku);
-    if (!r) return { error: `${l.sku} isn't in your catalogue.` };
-    if (r.price_pence === null) return { error: `${r.product} ${r.variant} is price on application: call us to order it.` };
-    if (!tradeOrderable(r.status)) return { error: `${r.product} ${r.variant} is out of stock.` };
+    if (!r) return { error: (await getT())("errors.notInCatalogue", { sku: l.sku }) };
+    if (r.price_pence === null) return { error: (await getT())("errors.poa", { name: `${r.product} ${r.variant}` }) };
+    if (!tradeOrderable(r.status)) return { error: (await getT())("errors.outOfStock", { name: `${r.product} ${r.variant}` }) };
     lines.push({ variant_id: r.variant_id, sku: r.sku, name: r.variant === "Default" ? r.product : `${r.product} – ${r.variant}`, qty: l.qty, unit_pence: r.price_pence, line_pence: r.price_pence * l.qty });
   }
   const subtotal = lines.reduce((n, l) => n + l.line_pence, 0);
@@ -56,7 +57,7 @@ export async function placeTradeOrder(raw: unknown) {
     phone: account.phone, shipping_address: account.address, subtotal_pence: subtotal, vat_pence: vat, total_pence: subtotal + vat,
     prices_include_vat: false, customer_ref: parsed.data.customer_ref || null, notes: parsed.data.notes || null,
   }).select("id, number").single();
-  if (error || !order) return { error: "We couldn't place the order. Please try again." };
+  if (error || !order) return { error: (await getT())("errors.tradeFailed") };
   await sb.from("order_lines").insert(lines.map((l) => ({ ...l, order_id: order.id })));
   await sb.from("activities").insert({ account_id: account.id, order_id: order.id, kind: "system", body: `Trade order #${order.number} placed online.` });
   revalidatePath("/trade/orders");

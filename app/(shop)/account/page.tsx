@@ -5,8 +5,10 @@ import { supabaseServer } from "@/lib/supabase";
 import { date, money } from "@/lib/format";
 import { PageTitle, Empty } from "@/components/ui";
 import { signOut } from "@/app/auth/actions";
+import { getT } from "@/lib/i18n/server";
+import type { MessageKey } from "@/lib/i18n/translate";
 
-export const metadata = { title: "Your account" };
+export async function generateMetadata() { const t = await getT(); return { title: t("account.title") }; }
 export const dynamic = "force-dynamic";
 
 export default async function Account() {
@@ -17,21 +19,22 @@ export default async function Account() {
     sb.from("orders").select("id, number, status, total_pence, created_at").eq("channel", "retail").order("created_at", { ascending: false }),
     tradeAccountFor(user.id),
   ]);
+  const t = await getT();
   return (
     <div className="mx-auto max-w-4xl px-5 py-12">
-      <PageTitle eyebrow={user.email} title="Your account">
-        <form action={signOut}><button className="btn btn-ghost btn-sm">Sign out</button></form>
+      <PageTitle eyebrow={user.email} title={t("account.title")}>
+        <form action={signOut}><button className="btn btn-ghost btn-sm">{t("common.signOut")}</button></form>
       </PageTitle>
-      {trade && <Link href="/trade" className="card mb-8 block bg-foam p-5 font-semibold text-ocean">Go to the trade portal for {trade.company_name} →</Link>}
-      <h2 className="mb-4 text-lg font-bold">Your orders</h2>
+      {trade && <Link href="/trade" className="card mb-8 block bg-foam p-5 font-semibold text-ocean">{t("account.goTrade", { company: trade.company_name })}</Link>}
+      <h2 className="mb-4 text-lg font-bold">{t("account.yourOrders")}</h2>
       {orders?.length ? (
         <table className="table card">
-          <thead><tr><th>Order</th><th>Date</th><th>Status</th><th className="text-right">Total</th></tr></thead>
+          <thead><tr><th>{t("common.order")}</th><th>{t("common.date")}</th><th>{t("common.status")}</th><th className="text-right">{t("common.total")}</th></tr></thead>
           <tbody>{orders.map((o) => (
-            <tr key={o.id}><td>#{o.number}</td><td>{date(o.created_at)}</td><td className="capitalize">{o.status.replace("_", " ")}</td><td className="tnum text-right">{money(o.total_pence)}</td></tr>
+            <tr key={o.id}><td>#{o.number}</td><td>{date(o.created_at)}</td><td>{t(`orderStatus.${o.status}` as MessageKey)}</td><td className="tnum text-right">{money(o.total_pence)}</td></tr>
           ))}</tbody>
         </table>
-      ) : <Empty>No orders yet.</Empty>}
+      ) : <Empty>{t("common.noOrders")}</Empty>}
     </div>
   );
 }

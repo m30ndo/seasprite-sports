@@ -1,8 +1,4 @@
-import { STATUS_LABEL, STATUS_TONE, type StockStatus } from "@/lib/stock";
-
-export function StockPill({ status, children }: { status: StockStatus; children?: React.ReactNode }) {
-  return <span className={`pill ${STATUS_TONE[status]}`}>{children ?? STATUS_LABEL[status]}</span>;
-}
+export { StockPill } from "./stock-pill";
 
 export function Wordmark({ className = "" }: { className?: string }) {
   return (

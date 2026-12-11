@@ -6,6 +6,7 @@ import { currentUser } from "@/lib/auth";
 import { stripe } from "@/lib/stripe";
 import { SITE } from "@/lib/format";
 import { retailBuyable, stockStatus } from "@/lib/stock";
+import { getT } from "@/lib/i18n/server";
 
 const Input = z.object({
   lines: z.array(z.object({ variantId: z.string().uuid(), qty: z.number().int().min(1).max(50) })).min(1).max(50),
@@ -16,8 +17,9 @@ const Input = z.object({
 });
 
 export async function checkout(raw: unknown): Promise<{ error: string } | never> {
+  const t = await getT();
   const parsed = Input.safeParse(raw);
-  if (!parsed.success) return { error: "Please fill in your name, email and delivery address." };
+  if (!parsed.success) return { error: t("errors.checkoutFields") };
   const input = parsed.data;
   const sb = supabaseAdmin();
   const ids = input.lines.map((l) => l.variantId);
@@ -28,10 +30,10 @@ export async function checkout(raw: unknown): Promise<{ error: string } | never>
   for (const l of input.lines) {
     const v = variants?.find((x) => x.id === l.variantId);
     const p = v?.product as unknown as { name: string; status: string; show_retail: boolean } | undefined;
-    if (!v || !p || !v.active || p.status !== "active" || !p.show_retail || v.rrp_pence === null) return { error: "Something in your basket is no longer available. Please remove it and try again." };
+    if (!v || !p || !v.active || p.status !== "active" || !p.show_retail || v.rrp_pence === null) return { error: t("errors.unavailable") };
     const status = stockStatus(v as never);
-    if (!retailBuyable(status)) return { error: `${p.name} ${v.title} is out of stock.` };
-    if (v.track_stock && status !== "special_order" && v.stock_on_hand < l.qty) return { error: `Only ${v.stock_on_hand} of ${p.name} ${v.title} left in stock.` };
+    if (!retailBuyable(status)) return { error: t("errors.outOfStock", { name: `${p.name} ${v.title}` }) };
+    if (v.track_stock && status !== "special_order" && v.stock_on_hand < l.qty) return { error: t("errors.onlyLeft", { n: v.stock_on_hand, name: `${p.name} ${v.title}` }) };
     lines.push({ variant_id: v.id, sku: v.sku, name: v.title === "Default" ? p.name : `${p.name} – ${v.title}`, qty: l.qty, unit_pence: v.rrp_pence, line_pence: v.rrp_pence * l.qty });
   }
   const { data: shipSetting } = await sb.from("settings").select("value").eq("key", "shipping").single();
@@ -46,7 +48,7 @@ export async function checkout(raw: unknown): Promise<{ error: string } | never>
     shipping_address: { line1: input.line1, line2: input.line2 || null, city: input.city, postcode: input.postcode.toUpperCase(), country: input.country },
     subtotal_pence: subtotal, shipping_pence: shipping, total_pence: total, vat_pence: total - Math.round(total / 1.2), prices_include_vat: true,
   }).select("id, number").single();
-  if (error || !order) return { error: "We couldn't create your order. Please try again." };
+  if (error || !order) return { error: t("errors.orderFailed") };
   await sb.from("order_lines").insert(lines.map((l) => ({ ...l, order_id: order.id })));
 
   if (!stripe) redirect(`/checkout/done?order=${order.id}&test=1`);

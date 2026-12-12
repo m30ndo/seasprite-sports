@@ -18,14 +18,15 @@ console.log(B.length, C.length, P.length, V.length);
 const lit = (o) => "$J$" + JSON.stringify(o) + "$J$";
 mkdirSync(new URL("../supabase/seed-parts/", import.meta.url), { recursive: true });
 const parts = [];
-parts.push(`insert into brands (slug,name,tagline,sort) select e->>0,e->>1,e->>2,(e->>3)::int from jsonb_array_elements(${lit(B)}::jsonb) e;
-insert into categories (brand_id,slug,name,sort) select b.id,e->>1,e->>2,(e->>3)::int from jsonb_array_elements(${lit(C)}::jsonb) e join brands b on b.slug=e->>0;
-insert into products (brand_id,category_id,slug,name,description,option_names,special_order,clearance,trade_min_qty,trade_notes,show_retail,sort)
+const psql = (rows) => `insert into products (brand_id,category_id,slug,name,description,option_names,special_order,clearance,trade_min_qty,trade_notes,show_retail,sort)
 select b.id,c.id,e->>2,e->>3,e->>4,(e->>5)::text[],(e->>6)::boolean,(e->>7)::boolean,(e->>8)::int,e->>9,(e->>10)::boolean,(e->>11)::int
-from jsonb_array_elements(${lit(P)}::jsonb) e join brands b on b.slug=e->>0 join categories c on c.brand_id=b.id and c.slug=e->>1;`);
+from jsonb_array_elements(${lit(rows)}::jsonb) e join brands b on b.slug=e->>0 join categories c on c.brand_id=b.id and c.slug=e->>1;`;
+parts.push(`insert into brands (slug,name,tagline,sort) select e->>0,e->>1,e->>2,(e->>3)::int from jsonb_array_elements(${lit(B)}::jsonb) e;
+insert into categories (brand_id,slug,name,sort) select b.id,e->>1,e->>2,(e->>3)::int from jsonb_array_elements(${lit(C)}::jsonb) e join brands b on b.slug=e->>0;`);
 const vsql = (rows) => `insert into variants (product_id,sku,title,options,dealer_pence,trade_pence,rrp_pence,track_stock,availability,stock_on_hand,stock_due,due_note,sort)
 select p.id,e->>1,e->>2,e->3,(e->>4)::int,(e->>5)::int,(e->>6)::int,(e->>7)::boolean,e->>8,(e->>9)::int,(e->>10)::int,e->>11,(e->>12)::int
 from jsonb_array_elements(${lit(rows)}::jsonb) e join products p on p.slug=e->>0;`;
-for (let i = 0; i < V.length; i += 160) parts.push(vsql(V.slice(i, i + 160)));
+for (let i = 0; i < P.length; i += 50) parts.push(psql(P.slice(i, i + 50)));
+for (let i = 0; i < V.length; i += 80) parts.push(vsql(V.slice(i, i + 80)));
 parts.push(sql.slice(sql.indexOf("insert into stock_movements"), sql.lastIndexOf("commit;")));
 parts.forEach((p, i) => writeFileSync(new URL(`../supabase/seed-parts/${i + 1}.sql`, import.meta.url), p + "\n"));

@@ -8,6 +8,7 @@ import { SITE } from "@/lib/format";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { MotionProvider } from "@/components/motion";
 import { MegaNav } from "@/components/mega-nav";
+import { MobileMenu } from "@/components/mobile-menu";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { THEME_COOKIE } from "@/lib/theme";
 import { cookies } from "next/headers";
@@ -47,8 +48,10 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
             <Link href="/trade" className="hidden items-center gap-2 rounded-full px-3 py-2 hover:bg-ink/10 md:inline-flex"><BriefcaseBusiness className="size-[18px]" aria-hidden />{t("header.trade")}</Link>
             <Link href="/account" className="hidden size-10 place-items-center rounded-full hover:bg-ink/10 sm:grid" aria-label={t("header.account")}><CircleUserRound className="size-5" aria-hidden /></Link>
             <Link href="/basket" className="relative inline-flex items-center gap-2 rounded-full bg-accent px-3 py-2 text-on-accent transition hover:bg-ink sm:px-4" aria-label={t("header.basket")}><ShoppingBag className="size-[18px]" aria-hidden /><span className="hidden sm:inline">{t("header.basket")}</span><CartCount /></Link>
-            <ThemeToggle initial={theme} labels={{ light: t("header.lightMode"), dark: t("header.darkMode") }} />
+            <div className="hidden sm:block"><ThemeToggle initial={theme} labels={{ light: t("header.lightMode"), dark: t("header.darkMode") }} /></div>
             <div className="ml-1 hidden sm:block"><LanguageSwitcher /></div>
+            <MobileMenu brands={nav} contact={{ phone: SITE.phone, email: SITE.tradeEmail, address: SITE.address }}
+              extras={<><ThemeToggle initial={theme} labels={{ light: t("header.lightMode"), dark: t("header.darkMode") }} /><LanguageSwitcher /></>} />
           </div>
         </div>
       </header>

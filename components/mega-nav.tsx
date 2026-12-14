@@ -2,9 +2,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import { AnimatePresence, m } from "motion/react";
-import { ArrowRight, ArrowUpRight, ChevronDown, Menu, Search, Tag, X, BriefcaseBusiness, CircleUserRound } from "lucide-react";
+import { ArrowRight, ChevronDown, Tag } from "lucide-react";
 import { useI18n } from "@/lib/i18n/client";
 import { CategoryGlyph } from "./art";
 
@@ -12,28 +11,24 @@ export type NavBrand = { id: string; slug: string; name: string; tagline: string
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
-/** Desktop: "Brands" mega-menu + Clearance. Mobile: full-screen menu sheet. */
+/** Desktop "Brands" mega-menu + Clearance. The phone menu is MobileMenu. */
 export function MegaNav({ brands }: { brands: NavBrand[] }) {
   const { t } = useI18n();
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(brands[0]?.slug);
-  const [sheet, setSheet] = useState(false);
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
   const ref = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => { setOpen(false); setSheet(false); }, [path]);
+  useEffect(() => { setOpen(false); }, [path]);
   useEffect(() => {
-    if (!open && !sheet) return;
-    const key = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); setSheet(false); } };
+    if (!open) return;
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
     const click = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
     document.addEventListener("keydown", key);
     document.addEventListener("mousedown", click);
     return () => { document.removeEventListener("keydown", key); document.removeEventListener("mousedown", click); };
-  }, [open, sheet]);
-  useEffect(() => { document.body.style.overflow = sheet ? "hidden" : ""; }, [sheet]);
+  }, [open]);
 
   const hoverOpen = () => { if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => setOpen(true), 80); };
   const hoverClose = () => { if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => setOpen(false), 160); };
@@ -104,54 +99,6 @@ export function MegaNav({ brands }: { brands: NavBrand[] }) {
         </AnimatePresence>
       </nav>
 
-      {/* mobile trigger */}
-      <button type="button" onClick={() => setSheet(true)} className="grid size-10 place-items-center rounded-full hover:bg-ink/10 lg:hidden" aria-label={t("header.menu")} aria-expanded={sheet}>
-        <Menu className="size-6" aria-hidden />
-      </button>
-
-      {mounted && createPortal(<AnimatePresence>
-        {sheet && (
-          <m.div role="dialog" aria-modal="true" aria-label={t("header.menu")}
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-page lg:hidden">
-            <div className="flex items-center justify-between border-b border-ink/10 px-5 py-4">
-              <span className="text-sm font-semibold uppercase tracking-[.2em] text-ink/50">{t("header.menu")}</span>
-              <button type="button" onClick={() => setSheet(false)} className="grid size-10 place-items-center rounded-full bg-ink/10" aria-label={t("header.closeMenu")}><X className="size-5" aria-hidden /></button>
-            </div>
-            <form action="/search" className="relative mx-5 mt-5">
-              <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-ink/40" aria-hidden />
-              <input name="q" placeholder={t("header.searchPlaceholder")} aria-label={t("header.search")} className="w-full rounded-full bg-ink/[.07] py-3.5 pl-11 pr-4 text-ink placeholder:text-ink/40 outline-none focus:ring-2 focus:ring-accent" />
-            </form>
-            <ul className="mt-4 px-5">
-              {brands.map((b, i) => (
-                <m.li key={b.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.04 * i, duration: 0.3, ease }} className="border-b border-ink/10">
-                  <details className="group">
-                    <summary className="flex cursor-pointer list-none items-center justify-between py-4 [&::-webkit-details-marker]:hidden">
-                      <span className="display-i text-4xl text-ink">{b.name}</span>
-                      <ChevronDown className="size-5 text-ink/50 transition-transform group-open:rotate-180" aria-hidden />
-                    </summary>
-                    <div className="grid grid-cols-2 gap-2 pb-5">
-                      <Link href={`/brands/${b.slug}`} className="col-span-2 flex items-center justify-between rounded-2xl bg-accent px-4 py-3 font-semibold text-on-accent">{t("header.shopAll", { brand: b.name })}<ArrowUpRight className="size-4" aria-hidden /></Link>
-                      {b.collections.map((c) => (
-                        <Link key={c.slug} href={`/brands/${b.slug}?c=${c.slug}`} className="flex items-center gap-3 rounded-2xl bg-ink/[.05] p-3 text-sm font-semibold text-ink">
-                          <CategoryGlyph slug={c.slug} className="size-7 shrink-0 text-accent" />{c.name}
-                        </Link>
-                      ))}
-                    </div>
-                  </details>
-                </m.li>
-              ))}
-            </ul>
-            <div className="mt-6 grid gap-3 px-5 pb-10">
-              <Link href="/clearance" className="flex items-center justify-between rounded-2xl bg-coral px-5 py-4 font-[family-name:var(--font-display)] text-2xl font-bold uppercase text-white">{t("common.clearance")}<Tag className="size-5" aria-hidden /></Link>
-              <div className="grid grid-cols-2 gap-3">
-                <Link href="/trade" className="flex items-center gap-2 rounded-2xl bg-ink/[.07] px-4 py-3.5 font-semibold text-ink"><BriefcaseBusiness className="size-5 text-accent" aria-hidden />{t("header.trade")}</Link>
-                <Link href="/account" className="flex items-center gap-2 rounded-2xl bg-ink/[.07] px-4 py-3.5 font-semibold text-ink"><CircleUserRound className="size-5 text-accent" aria-hidden />{t("header.account")}</Link>
-              </div>
-            </div>
-          </m.div>
-        )}
-      </AnimatePresence>, document.querySelector(".shop") ?? document.body)}
     </div>
   );
 }

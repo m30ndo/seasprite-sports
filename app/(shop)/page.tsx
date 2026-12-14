@@ -25,7 +25,7 @@ export default async function Home() {
   return (
     <>
       {/* ───────── HERO ───────── */}
-      <section data-theme="dark" className="noise relative isolate flex min-h-[calc(100svh-101px)] flex-col overflow-hidden bg-[#020c18]">
+      <section data-theme="dark" className="noise relative isolate flex min-h-[calc(100svh-65px)] flex-col overflow-hidden bg-[#020c18]">
         <HeroVideo video={hero.video_url} poster={hero.poster_url} overlay={hero.overlay} />
         <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-5 pb-36 pt-16">
           <HeroStagger>

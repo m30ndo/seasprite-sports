@@ -11,7 +11,7 @@ import { MobileMenu } from "@/components/mobile-menu";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { THEME_COOKIE } from "@/lib/theme";
 import { cookies } from "next/headers";
-import { BadgePoundSterling, BriefcaseBusiness, CircleUserRound, Mail, MapPin, Phone, Search, ShoppingBag, Truck } from "lucide-react";
+import { BriefcaseBusiness, CircleUserRound, Mail, MapPin, Phone, Search } from "lucide-react";
 import { I18nProvider } from "@/lib/i18n/client";
 import { MESSAGES } from "@/lib/i18n";
 import { getT } from "@/lib/i18n/server";
@@ -27,13 +27,6 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
     <MotionProvider>
     <div className="shop min-h-dvh" data-theme={theme}>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-panel focus:px-4 focus:py-2">{t("ui.skip")}</a>
-      <div className="relative overflow-hidden border-b border-ink/5 bg-page text-[13px] font-medium tracking-wide text-ink/75">
-        <div className="mx-auto flex max-w-7xl items-center justify-center gap-6 px-4 py-2">
-          <span className="inline-flex items-center gap-2"><Truck className="size-4 text-accent" aria-hidden />{t("ui.perkShipping")}</span>
-          <span className="hidden items-center gap-2 sm:inline-flex"><BadgePoundSterling className="size-4 text-accent" aria-hidden />{t("ui.perkPrice")}</span>
-          
-        </div>
-      </div>
       <header className="sticky top-0 z-30 border-b border-ink/[.06] bg-page/75 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-5 py-3 lg:gap-8">
           <Link href="/" className="shrink-0 text-[1.35rem] sm:text-[1.6rem]" aria-label="Seasprite home"><span className="logo-shine relative inline-block"><Wordmark className="text-ocean! [[data-theme=dark]_&]:text-white!" /><span aria-hidden className="logo-shine-sweep" /></span></Link>

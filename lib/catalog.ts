@@ -43,7 +43,9 @@ export async function getBrandPage(slug: string) {
     sb.from("categories").select("*").eq("brand_id", brand.id).order("sort"),
     sb.from("products").select(`*, variants(${PUBLIC_VARIANT})`).eq("brand_id", brand.id).eq("status", "active").eq("show_retail", true).order("sort"),
   ]);
-  return { brand: brand as Brand, categories: (categories ?? []) as Category[], products: (products ?? []) as ProductWithVariants[] };
+  const cats = (categories ?? []) as Category[];
+  const list = ((products ?? []) as ProductWithVariants[]).map((p) => ({ ...p, brand: brand as Brand, category: cats.find((c) => c.id === p.category_id) ?? null }));
+  return { brand: brand as Brand, categories: cats, products: list };
 }
 
 export async function getProduct(slug: string) {
@@ -58,7 +60,7 @@ export async function getProduct(slug: string) {
 }
 
 export async function searchProducts(q: string, opts: { clearance?: boolean } = {}) {
-  let query = supabaseAdmin().from("products").select(`*, brand:brands(*), variants(${PUBLIC_VARIANT})`)
+  let query = supabaseAdmin().from("products").select(`*, brand:brands(*), category:categories(*), variants(${PUBLIC_VARIANT})`)
     .eq("status", "active").eq("show_retail", true).order("sort").limit(60);
   if (q) query = query.ilike("name", `%${q.replace(/[%_]/g, "")}%`);
   if (opts.clearance) query = query.eq("clearance", true);
@@ -77,4 +79,11 @@ export function summarise(p: ProductWithVariants) {
     : statuses.includes("due_in") ? "due_in" : statuses.includes("special_order") ? "special_order"
     : statuses.includes("on_request") ? "on_request" : "out_of_stock";
   return { from, varied, status: status as ReturnType<typeof stockStatus> };
+}
+
+/** Headline numbers for the home page: variant lines that are in stock right now. */
+export async function getStockStats() {
+  const { count } = await supabaseAdmin().from("variants").select("id", { count: "exact", head: true })
+    .eq("active", true).eq("track_stock", true).gt("stock_on_hand", 0);
+  return { linesInStock: count ?? 0 };
 }

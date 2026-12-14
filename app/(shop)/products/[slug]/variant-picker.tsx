@@ -39,8 +39,8 @@ export function VariantPicker({ product, variants }: { product: { name: string; 
   };
 
   return (
-    <div className="mt-8 space-y-6">
-      <p className="tnum text-3xl font-bold">{current ? (current.rrp_pence === null ? t("common.callForPrice") : money(current.rrp_pence)) : t("product.chooseOptions")}</p>
+    <div className="mt-8 space-y-7">
+      <p className="tnum display text-4xl normal-case!">{current ? (current.rrp_pence === null ? t("common.callForPrice") : money(current.rrp_pence)) : t("product.chooseOptions")}</p>
       {names.map((n) => (
         <div key={n}>
           <p className="label">{optLabel(n)}</p>
@@ -50,7 +50,8 @@ export function VariantPicker({ product, variants }: { product: { name: string; 
               const ok = statusFor(n, val);
               return (
                 <button key={val} type="button" onClick={() => setSel((s) => ({ ...s, [n]: val }))}
-                  className={`rounded-lg border px-3 py-2 text-sm font-medium transition ${on ? "border-ocean bg-ocean text-white" : "border-line hover:border-navy"} ${ok || on ? "" : "opacity-50"}`}>
+                  aria-pressed={on}
+                  className={`relative min-w-12 cursor-pointer rounded-xl border px-3.5 py-2.5 text-sm font-semibold transition duration-200 ${on ? "border-navy bg-navy text-white shadow-[0_8px_20px_-10px_rgba(14,27,77,.8)]" : "border-line bg-white hover:-translate-y-0.5 hover:border-navy"} ${ok || on ? "" : "text-navy/35 line-through decoration-navy/25"}`}>
                   {valLabel(n, val)}
                 </button>
               );
@@ -59,7 +60,7 @@ export function VariantPicker({ product, variants }: { product: { name: string; 
         </div>
       ))}
       {current && (
-        <div className="flex flex-wrap items-center gap-3 text-sm">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-line p-4 text-sm">
           <StockPill status={current.status} />
           {current.on_hand !== null && current.on_hand > 0 && <span>{t("product.inWarehouse", { n: current.on_hand })}</span>}
           {current.due_qty > 0 && <span className="text-navy/70">{t("product.moreDue", { n: current.due_qty })}{current.due ? ` (${current.due})` : ""}</span>}
@@ -68,11 +69,15 @@ export function VariantPicker({ product, variants }: { product: { name: string; 
         </div>
       )}
       <div className="flex flex-wrap items-center gap-3">
-        <input type="number" min={1} value={qty} onChange={(e) => setQty(Math.max(1, Number(e.target.value) || 1))} className="input w-20! text-center" aria-label={t("product.quantity")} />
+        <div className="flex items-center rounded-full border border-line">
+          <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} className="grid size-11 cursor-pointer place-items-center rounded-full text-lg hover:bg-foam" aria-label="−">−</button>
+          <input type="number" min={1} value={qty} onChange={(e) => setQty(Math.max(1, Number(e.target.value) || 1))} className="tnum w-10 bg-transparent text-center font-semibold outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none" aria-label={t("product.quantity")} />
+          <button type="button" onClick={() => setQty((q) => q + 1)} className="grid size-11 cursor-pointer place-items-center rounded-full text-lg hover:bg-foam" aria-label="+">+</button>
+        </div>
         {buyable ? (
-          <button onClick={add} className="btn btn-primary min-w-48">{added ? t("product.added") : current!.status === "special_order" ? t("product.orderSpecial") : t("product.addToBasket")}</button>
+          <button onClick={add} className="btn btn-primary min-h-12 flex-1 text-base shadow-[0_14px_30px_-14px_rgba(0,79,159,.9)]">{added ? t("product.added") : current!.status === "special_order" ? t("product.orderSpecial") : t("product.addToBasket")}</button>
         ) : (
-          <a href={`mailto:team@seaspritesports.com?subject=${encodeURIComponent(`Availability: ${product.name} ${current?.title ?? ""}`)}`} className="btn btn-ghost min-w-48">{t("product.askAvailability")}</a>
+          <a href={`mailto:team@seaspritesports.com?subject=${encodeURIComponent(`Availability: ${product.name} ${current?.title ?? ""}`)}`} className="btn btn-ghost min-h-12 flex-1">{t("product.askAvailability")}</a>
         )}
         {added && <Link href="/basket" className="text-sm font-semibold text-ocean">{t("product.viewBasket")}</Link>}
       </div>

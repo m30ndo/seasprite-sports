@@ -48,9 +48,9 @@ export default async function ApiPage({ searchParams }: { searchParams: Promise<
   const base = `${SITE.url}/api/v1`;
 
   return (
-    <div className="mx-auto grid max-w-6xl gap-10 px-5 py-12 lg:grid-cols-[1fr_340px]">
+    <div className="mx-auto grid max-w-7xl gap-10 px-5 py-12 lg:grid-cols-[1fr_340px]">
       <article className="min-w-0 space-y-6 [&_code]:rounded [&_code]:bg-foam [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-[13px] [&_h2]:mt-10 [&_h2]:text-xl [&_h2]:font-bold [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:bg-deep [&_pre]:p-4 [&_pre]:text-[13px] [&_pre]:text-white">
-        <div><p className="eyebrow text-ocean">{t("api.eyebrow")}</p><h1 className="display mt-1 text-4xl">{t("api.heading")}</h1></div>
+        <div><p className="eyebrow text-ocean">{t("api.eyebrow")}</p><h1 className="display mt-2 text-4xl md:text-6xl">{t("api.heading")}</h1></div>
         <p>{t("api.intro")}</p>
 
         <h2>{t("api.auth")}</h2>

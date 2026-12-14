@@ -12,7 +12,7 @@ export default async function TradeCatalogPage() {
   if (account.status !== "approved") redirect("/trade");
   const rows = await tradeCatalog(account);
   return (
-    <div className="mx-auto max-w-[1600px] px-5 py-10 pb-40">
+    <div className="mx-auto max-w-7xl px-5 py-12 pb-40">
       <QuickOrder rows={rows} tier={account.price_tier} company={account.company_name} />
     </div>
   );

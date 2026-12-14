@@ -5,6 +5,8 @@ import { VariantPicker } from "./variant-picker";
 import { stockStatus } from "@/lib/stock";
 import { getT } from "@/lib/i18n/server";
 import { categoryName, productDescription } from "@/lib/i18n/content";
+import { ProductArt } from "@/components/art";
+import { ArrowRight, BadgePoundSterling, BriefcaseBusiness, ChevronRight, Phone, Truck } from "lucide-react";
 
 export const revalidate = 30;
 
@@ -24,28 +26,35 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     on_hand: v.track_stock ? v.stock_on_hand : null, due_qty: v.stock_due, due: v.due_date ?? v.due_note,
   }));
   return (
-    <div className="mx-auto max-w-7xl px-5 py-10">
-      <nav className="mb-6 text-sm text-navy/60">
-        <Link href="/" className="hover:text-ocean">{t("common.home")}</Link> / <Link href={`/brands/${p.brand!.slug}`} className="hover:text-ocean">{p.brand!.name}</Link>
-        {p.category && <> / <Link href={`/brands/${p.brand!.slug}?c=${p.category.slug}`} className="hover:text-ocean">{categoryName(t.locale, p.category.slug, p.category.name)}</Link></>}
+    <div className="mx-auto max-w-7xl px-5 py-8 md:py-12">
+      <nav className="mb-8 flex flex-wrap items-center gap-1.5 text-sm text-navy/55" aria-label="Breadcrumb">
+        <Link href="/" className="hover:text-ocean">{t("common.home")}</Link><ChevronRight className="size-3.5" aria-hidden />
+        <Link href={`/brands/${p.brand!.slug}`} className="hover:text-ocean">{p.brand!.name}</Link>
+        {p.category && <><ChevronRight className="size-3.5" aria-hidden /><Link href={`/brands/${p.brand!.slug}?c=${p.category.slug}`} className="hover:text-ocean">{categoryName(t.locale, p.category.slug, p.category.name)}</Link></>}
       </nav>
-      <div className="grid gap-10 lg:grid-cols-2">
-        <div className="card grid aspect-square place-items-center bg-gradient-to-br from-foam to-mist">
-          {p.image_url
-            // eslint-disable-next-line @next/next/no-img-element
-            ? <img src={p.image_url} alt={p.name} className="h-full w-full rounded-[14px] object-cover" />
-            : <span className="display px-10 text-center text-4xl text-ocean/20">{p.name}</span>}
+      <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
+        <div className="lg:col-span-7">
+          <div className="sticky top-36 aspect-square overflow-hidden rounded-[28px] border border-line">
+            {p.image_url
+              // eslint-disable-next-line @next/next/no-img-element
+              ? <img src={p.image_url} alt={p.name} className="h-full w-full object-cover" />
+              : <ProductArt brandSlug={p.brand!.slug} brandName={p.brand!.name} categorySlug={p.category?.slug} size="hero" />}
+            {p.clearance && <span className="pill absolute left-5 top-5 bg-coral text-white">{t("common.clearance")}</span>}
+          </div>
         </div>
-        <div>
-          <p className="eyebrow text-ocean">{p.brand!.name}</p>
-          <h1 className="display mt-2 text-4xl md:text-5xl">{p.name}</h1>
-          {description && <p className="mt-4 max-w-prose text-navy/75">{description}</p>}
+        <div className="lg:col-span-5">
+          <Link href={`/brands/${p.brand!.slug}`} className="eyebrow inline-flex items-center gap-1.5 text-ocean hover:underline">{p.brand!.name}{p.category && <span className="text-navy/40">· {categoryName(t.locale, p.category.slug, p.category.name)}</span>}</Link>
+          <h1 className="display mt-3 text-4xl [text-wrap:balance] md:text-[3.4rem]">{p.name}</h1>
+          {description && <p className="mt-5 max-w-prose leading-relaxed text-navy/70">{description}</p>}
           <VariantPicker product={{ name: p.name, slug: p.slug, optionNames: p.option_names, specialOrder: p.special_order }} variants={variants} />
-          <ul className="mt-8 space-y-2 border-t border-line pt-6 text-sm text-navy/70">
-            <li>{t("product.perkShipping")}</li>
-            <li>{t("product.perkPrice")}</li>
-            <li>{t("product.perkAdvice")}</li>
+          <ul className="mt-8 grid gap-3 rounded-2xl bg-foam p-5 text-sm">
+            <li className="flex items-center gap-3"><Truck className="size-5 text-ocean" aria-hidden />{t("product.perkShipping").replace(/^✓\s*/, "")}</li>
+            <li className="flex items-center gap-3"><BadgePoundSterling className="size-5 text-ocean" aria-hidden />{t("product.perkPrice").replace(/^✓\s*/, "")}</li>
+            <li className="flex items-center gap-3"><Phone className="size-5 text-ocean" aria-hidden />{t("product.perkAdvice").replace(/^✓\s*/, "")}</li>
           </ul>
+          <Link href="/signin?next=/trade/catalog" className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-dashed border-line px-5 py-4 text-sm font-semibold transition hover:border-ocean hover:text-ocean">
+            <span className="inline-flex items-center gap-3"><BriefcaseBusiness className="size-5" aria-hidden />{t("ui.tradeLogin")}</span><ArrowRight className="size-4" aria-hidden />
+          </Link>
         </div>
       </div>
     </div>

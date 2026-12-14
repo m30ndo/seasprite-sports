@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { currentUser, tradeAccountFor } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabase";
 import { date, money } from "@/lib/format";
-import { PageTitle, Empty } from "@/components/ui";
+import { PageTitle, Empty, OrderPill } from "@/components/ui";
 import { signOut } from "@/app/auth/actions";
 import { getT } from "@/lib/i18n/server";
 import type { MessageKey } from "@/lib/i18n/translate";
@@ -21,19 +21,19 @@ export default async function Account() {
   ]);
   const t = await getT();
   return (
-    <div className="mx-auto max-w-4xl px-5 py-12">
+    <div className="mx-auto max-w-7xl px-5 py-12">
       <PageTitle eyebrow={user.email} title={t("account.title")}>
         <form action={signOut}><button className="btn btn-ghost btn-sm">{t("common.signOut")}</button></form>
       </PageTitle>
-      {trade && <Link href="/trade" className="card mb-8 block bg-foam p-5 font-semibold text-ocean">{t("account.goTrade", { company: trade.company_name })}</Link>}
+      {trade && <Link href="/trade" className="mb-8 flex items-center justify-between rounded-[20px] bg-deep p-6 font-semibold text-white transition hover:bg-ocean">{t("account.goTrade", { company: trade.company_name })}</Link>}
       <h2 className="mb-4 text-lg font-bold">{t("account.yourOrders")}</h2>
       {orders?.length ? (
-        <table className="table card">
+        <div className="card overflow-x-auto"><table className="table">
           <thead><tr><th>{t("common.order")}</th><th>{t("common.date")}</th><th>{t("common.status")}</th><th className="text-right">{t("common.total")}</th></tr></thead>
           <tbody>{orders.map((o) => (
-            <tr key={o.id}><td>#{o.number}</td><td>{date(o.created_at)}</td><td>{t(`orderStatus.${o.status}` as MessageKey)}</td><td className="tnum text-right">{money(o.total_pence)}</td></tr>
+            <tr key={o.id}><td className="font-semibold">#{o.number}</td><td>{date(o.created_at)}</td><td><OrderPill status={o.status} label={t(`orderStatus.${o.status}` as MessageKey)} /></td><td className="tnum text-right">{money(o.total_pence)}</td></tr>
           ))}</tbody>
-        </table>
+        </table></div>
       ) : <Empty>{t("common.noOrders")}</Empty>}
     </div>
   );

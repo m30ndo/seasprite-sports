@@ -312,6 +312,23 @@ export const en = {
     shortPassword: "Use at least 8 characters for your password.",
     checkEmail: "Check your email to confirm your account, then sign in.",
   },
+  ui: {
+    liveStock: "Live UK stock",
+    liveStockText: "Straight from our warehouse in Rustington, updated every few minutes.",
+    statProducts: "products",
+    statBrands: "brands",
+    statInStock: "sizes and colours in stock now",
+    perkShipping: "Free UK shipping over £50",
+    perkPrice: "Best price guarantee",
+    perkRiders: "Advice from real riders",
+    tradeLogin: "Trade customer? Sign in to see your price",
+    apiTitle: "Your stock feed, in your shop",
+    shopAll: "Shop all",
+    skip: "Skip to content",
+    view: "View",
+    inStockShort: "{n} in stock",
+    explore: "Explore {brand}",
+  },
 };
 
 type Widen<T> = { [K in keyof T]: T[K] extends string ? string : Widen<T[K]> };

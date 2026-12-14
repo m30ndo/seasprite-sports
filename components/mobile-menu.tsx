@@ -10,7 +10,7 @@ import {
 import { useI18n } from "@/lib/i18n/client";
 import { CategoryGlyph } from "./art";
 import { Wordmark } from "./ui";
-import type { NavBrand } from "./mega-nav";
+export type NavBrand = { id: string; slug: string; name: string; tagline: string; count: number; collections: { slug: string; name: string; count: number }[] };
 
 const ease = [0.22, 1, 0.36, 1] as const;
 const list = { hidden: {}, show: { transition: { staggerChildren: 0.045, delayChildren: 0.12 } } };
@@ -44,18 +44,18 @@ export function MobileMenu({ brands, contact, extras }: { brands: NavBrand[]; co
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="grid size-10 place-items-center rounded-full hover:bg-ink/10 lg:hidden" aria-label={t("header.menu")} aria-expanded={open}>
+      <button type="button" onClick={() => setOpen(true)} className="ml-1 grid size-11 cursor-pointer place-items-center rounded-full bg-navy text-page transition hover:bg-accent hover:text-on-accent" aria-label={t("header.menu")} aria-expanded={open}>
         <Menu className="size-6" aria-hidden />
       </button>
       {mounted && createPortal(
         <AnimatePresence>
           {open && (
-            <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label={t("header.menu")}>
+            <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={t("header.menu")}>
               <m.button type="button" aria-label={t("header.closeMenu")} onClick={() => setOpen(false)}
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}
                 className="absolute inset-0 bg-[#020c18]/60 backdrop-blur-sm" />
               <m.aside initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%", transition: { duration: 0.25, ease } }} transition={{ duration: 0.45, ease }}
-                className="absolute inset-y-0 right-0 flex w-full max-w-md flex-col overflow-y-auto bg-page shadow-2xl">
+                className="absolute inset-y-0 right-0 flex w-full max-w-md flex-col sm:max-w-lg overflow-y-auto bg-page shadow-2xl">
                 <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-page/90 px-5 py-3.5 backdrop-blur">
                   <Wordmark className="text-[1.35rem] text-ocean! [[data-theme=dark]_&]:text-white!" />
                   <button type="button" onClick={() => setOpen(false)} className="grid size-10 place-items-center rounded-full bg-foam text-navy transition hover:rotate-90" aria-label={t("header.closeMenu")}><X className="size-5" aria-hidden /></button>

@@ -7,7 +7,6 @@ import { brandTagline, categoryName } from "@/lib/i18n/content";
 import { SITE } from "@/lib/format";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { MotionProvider } from "@/components/motion";
-import { MegaNav } from "@/components/mega-nav";
 import { MobileMenu } from "@/components/mobile-menu";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { THEME_COOKIE } from "@/lib/theme";
@@ -38,7 +37,6 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
       <header className="sticky top-0 z-30 border-b border-ink/[.06] bg-page/75 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-5 py-3 lg:gap-8">
           <Link href="/" className="shrink-0 text-[1.35rem] sm:text-[1.6rem]" aria-label="Seasprite home"><Wordmark className="text-ocean! [[data-theme=dark]_&]:text-white!" /></Link>
-          <MegaNav brands={nav} />
           <div className="ml-auto flex items-center gap-0.5 text-sm font-semibold sm:gap-1">
             <form action="/search" className="relative hidden xl:block">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ink/45" aria-hidden />

@@ -23,7 +23,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const description = productDescription(t.locale, p.slug, p.description);
   const variants = p.variants.map((v) => ({
     id: v.id, sku: v.sku, title: v.title, options: v.options, rrp_pence: v.rrp_pence, status: stockStatus(v),
-    on_hand: v.track_stock ? v.stock_on_hand : null, due_qty: v.stock_due, due: v.due_date ?? v.due_note,
+    due: v.due_date ?? v.due_note,
   }));
   return (
     <div className="mx-auto max-w-7xl px-5 py-8 md:py-12">
@@ -34,10 +34,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       </nav>
       <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
         <div className="lg:col-span-7">
-          <div className="sticky top-36 aspect-square overflow-hidden rounded-[28px] border border-line">
-            {p.image_url
+          <div className="sticky top-24 aspect-square overflow-hidden rounded-[28px] border border-line">
+            {p.image_url?.startsWith("http")
               // eslint-disable-next-line @next/next/no-img-element
-              ? <img src={p.image_url} alt={p.name} className="h-full w-full object-cover" />
+              ? <img src={p.image_url!} alt={p.name} className="h-full w-full bg-white object-contain p-6" />
               : <ProductArt brandSlug={p.brand!.slug} brandName={p.brand!.name} categorySlug={p.category?.slug} size="hero" />}
             {p.clearance && <span className="pill absolute left-5 top-5 bg-coral text-white">{t("common.clearance")}</span>}
           </div>

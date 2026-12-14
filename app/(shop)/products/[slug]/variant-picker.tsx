@@ -8,7 +8,7 @@ import { retailBuyable, type StockStatus } from "@/lib/stock";
 import { useT } from "@/lib/i18n/client";
 import type { MessageKey } from "@/lib/i18n/translate";
 
-type V = { id: string; sku: string; title: string; options: Record<string, string>; rrp_pence: number | null; status: StockStatus; on_hand: number | null; due_qty: number; due: string | null };
+type V = { id: string; sku: string; title: string; options: Record<string, string>; rrp_pence: number | null; status: StockStatus; due: string | null };
 
 export function VariantPicker({ product, variants }: { product: { name: string; slug: string; optionNames: string[]; specialOrder: boolean }; variants: V[] }) {
   const cart = useCart();
@@ -51,7 +51,7 @@ export function VariantPicker({ product, variants }: { product: { name: string; 
               return (
                 <button key={val} type="button" onClick={() => setSel((s) => ({ ...s, [n]: val }))}
                   aria-pressed={on}
-                  className={`relative min-w-12 cursor-pointer rounded-xl border px-3.5 py-2.5 text-sm font-semibold transition duration-200 ${on ? "border-navy bg-navy text-white shadow-[0_8px_20px_-10px_rgba(14,27,77,.8)]" : "border-line bg-white hover:-translate-y-0.5 hover:border-navy"} ${ok || on ? "" : "text-navy/35 line-through decoration-navy/25"}`}>
+                  className={`relative min-w-12 cursor-pointer rounded-xl border px-3.5 py-2.5 text-sm font-semibold transition duration-200 ${on ? "border-spray bg-spray text-abyss shadow-[0_8px_24px_-10px_rgba(58,209,255,.8)]" : "border-white/15 bg-white/[.04] text-white hover:-translate-y-0.5 hover:border-spray/60"} ${ok || on ? "" : "text-white/35! line-through decoration-white/30"}`}>
                   {valLabel(n, val)}
                 </button>
               );
@@ -62,8 +62,7 @@ export function VariantPicker({ product, variants }: { product: { name: string; 
       {current && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-line p-4 text-sm">
           <StockPill status={current.status} />
-          {current.on_hand !== null && current.on_hand > 0 && <span>{t("product.inWarehouse", { n: current.on_hand })}</span>}
-          {current.due_qty > 0 && <span className="text-navy/70">{t("product.moreDue", { n: current.due_qty })}{current.due ? ` (${current.due})` : ""}</span>}
+          {current.status !== "in_stock" && current.due && <span className="text-navy/70">{t("catalog.due")}: {current.due}</span>}
           {current.status === "special_order" && <span className="text-navy/70">{t("product.madeToOrder")}</span>}
           <span className="text-navy/40">{t("common.sku", { sku: current.sku })}</span>
         </div>

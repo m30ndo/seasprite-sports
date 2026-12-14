@@ -1,8 +1,21 @@
 @import "tailwindcss";
 @import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource/barlow/400.css";
+@import "@fontsource/barlow/500.css";
+@import "@fontsource/barlow/600.css";
+@import "@fontsource/barlow/700.css";
+@import "@fontsource/barlow-condensed/700.css";
+@import "@fontsource/barlow-condensed/800.css";
+@import "@fontsource/barlow-condensed/800-italic.css";
+@import "@fontsource/barlow-condensed/900-italic.css";
 
 @theme {
-  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Barlow", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Barlow", ui-sans-serif, sans-serif;
+  --font-brand: "Archivo Variable", ui-sans-serif, sans-serif;
+  --color-abyss: #020c18;
+  --color-surface: #071a2e;
+  --color-spray: #3ad1ff;
 
   /* Seasprite palette, taken from the current site: navy text, ocean-blue accent, deep sea panels */
   --color-navy: #0e1b4d;
@@ -25,8 +38,9 @@
 }
 
 @layer components {
-  .display { font-stretch: 125%; font-weight: 800; letter-spacing: -0.02em; line-height: 0.95; text-transform: uppercase; }
-  .wordmark { font-stretch: 125%; font-weight: 900; font-style: italic; letter-spacing: 0.02em; text-transform: uppercase; }
+  .display { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.005em; line-height: 0.9; text-transform: uppercase; }
+  .display-i { font-family: var(--font-display); font-weight: 900; font-style: italic; letter-spacing: -0.01em; line-height: 0.84; text-transform: uppercase; }
+  .wordmark { font-family: var(--font-brand); font-stretch: 125%; font-weight: 900; font-style: italic; letter-spacing: 0.02em; text-transform: uppercase; }
   .eyebrow { font-size: 0.75rem; font-weight: 650; letter-spacing: 0.14em; text-transform: uppercase; }
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border-radius: 999px; padding: .7rem 1.3rem; font-weight: 600; transition: background .15s, color .15s, border-color .15s; }
   .btn-primary { background: var(--color-ocean); color: #fff; }
@@ -82,5 +96,60 @@
   .art-glyph, .group:hover .art-glyph { transition: none; transform: translate(-50%, -50%); }
 }
 
-:root { --hdr: 110px; }
-@media (max-width: 767px) { :root { --hdr: 103px; } }
+:root { --hdr:65px; }
+@media (max-width: 767px) { :root { --hdr:65px; } }
+
+/* Admin: tighter titles, tables live in white cards */
+.admin .page-title { margin-bottom: 1.75rem; padding-bottom: 1.25rem; }
+.admin .page-title h1 { font-size: clamp(1.9rem, 3vw, 2.6rem); }
+.admin .card { border-color: color-mix(in srgb, var(--color-line) 80%, white); }
+.admin .table th { background: color-mix(in srgb, var(--color-foam) 60%, white); }
+.admin .table tr:hover td { background: #f7f9fc; }
+
+
+/* ================= Round 2: "Night surf" storefront theme =================
+   The shop runs dark. Tokens are re-pointed inside .shop so every page follows;
+   the admin keeps the light theme. */
+.shop {
+  --color-navy: #e8f1ff;
+  --color-foam: #0b2340;
+  --color-mist: #11304f;
+  --color-line: #183555;
+  --color-deep: #010a14;
+  --color-ocean: #5cb0ff;
+  --color-kelp: #3ee08f;
+  --color-coral: #ff6b5e;
+  background: var(--color-abyss); color: var(--color-navy);
+  font-size: 1.0625rem;
+}
+.shop ::selection { background: var(--color-spray); color: var(--color-abyss); }
+.shop .card { background: var(--color-surface); border-color: var(--color-line); }
+.shop .input { background: var(--color-surface); border-color: var(--color-line); color: var(--color-navy); }
+.shop .input::placeholder { color: rgba(232,241,255,.4); }
+.shop select.input option { background: var(--color-surface); }
+.shop .btn-primary { background: var(--color-spray); color: var(--color-abyss); }
+.shop .btn-primary:hover { background: #fff; box-shadow: 0 12px 34px -12px rgba(58,209,255,.7); }
+.shop .btn-primary:disabled { background: #2a4a6a; color: rgba(255,255,255,.5); }
+.shop .btn-ghost { border-color: var(--color-line); }
+.shop .btn-ghost:hover { border-color: var(--color-spray); color: var(--color-spray); }
+.shop .chip { background: transparent; border-color: var(--color-line); }
+.shop .chip:hover { border-color: var(--color-spray); color: var(--color-spray); }
+.shop .chip[aria-current="page"] { background: var(--color-spray); border-color: var(--color-spray); color: var(--color-abyss); }
+.shop .table th { color: rgba(232,241,255,.5); border-color: var(--color-line); }
+.shop .table td { border-color: color-mix(in srgb, var(--color-line) 70%, transparent); }
+.shop .table tr:hover td { background: rgba(255,255,255,.03); }
+.shop .shadow-soft { box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 20px 50px -24px rgba(0,0,0,.8); }
+.shop :focus-visible { outline-color: var(--color-spray); }
+.glow-line { background: linear-gradient(90deg, transparent, var(--color-spray), transparent); height: 1px; }
+.noise::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .05; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+@keyframes wind { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -400; } }
+.wind-line { stroke-dasharray: 60 340; animation: wind var(--d, 3.2s) linear infinite; animation-delay: var(--delay, 0s); }
+@keyframes bob { 0%,100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-10px) rotate(1deg); } }
+.bob { animation: bob 7s ease-in-out infinite; transform-origin: 50% 90%; }
+@media (prefers-reduced-motion: reduce) { .wind-line, .bob { animation: none; } }
+
+/* top nav links */
+.nav-top { position: relative; padding: .5rem .8rem; font-family: var(--font-display); font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: rgb(255 255 255 / .65); transition: color .2s; cursor: pointer; }
+.nav-top:hover, .nav-top[aria-current="page"] { color: #fff; }
+.nav-top[aria-current="page"]::after { content: ""; position: absolute; left: .8rem; right: .8rem; bottom: .15rem; height: 2px; border-radius: 2px; background: var(--color-spray); }

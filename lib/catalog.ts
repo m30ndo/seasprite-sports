@@ -87,3 +87,28 @@ export async function getStockStats() {
     .eq("active", true).eq("track_stock", true).gt("stock_on_hand", 0);
   return { linesInStock: count ?? 0 };
 }
+
+export type MenuBrand = { id: string; slug: string; name: string; tagline: string | null; count: number; collections: { slug: string; name: string; count: number }[] };
+
+/** Brands with their collections and product counts, for the header mega-menu. */
+export async function getMenu(): Promise<MenuBrand[]> {
+  const sb = supabaseAdmin();
+  const [{ data: brands }, { data: cats }, { data: products }] = await Promise.all([
+    sb.from("brands").select("id, slug, name, tagline, sort").eq("active", true).order("sort"),
+    sb.from("categories").select("id, brand_id, slug, name, sort").order("sort"),
+    sb.from("products").select("brand_id, category_id").eq("status", "active").eq("show_retail", true),
+  ]);
+  const byCat = new Map<string, number>();
+  const byBrand = new Map<string, number>();
+  (products ?? []).forEach((p) => {
+    byBrand.set(p.brand_id, (byBrand.get(p.brand_id) ?? 0) + 1);
+    if (p.category_id) byCat.set(p.category_id, (byCat.get(p.category_id) ?? 0) + 1);
+  });
+  return ((brands ?? []) as Brand[])
+    .map((b) => ({
+      id: b.id, slug: b.slug, name: b.name, tagline: b.tagline, count: byBrand.get(b.id) ?? 0,
+      collections: ((cats ?? []) as Category[]).filter((c) => c.brand_id === b.id && (byCat.get(c.id) ?? 0) > 0)
+        .map((c) => ({ slug: c.slug, name: c.name, count: byCat.get(c.id) ?? 0 })),
+    }))
+    .filter((b) => b.count > 0);
+}

@@ -1,0 +1,110 @@
+import { NextResponse } from "next/server";
+import { supabaseAdmin } from "@/lib/supabase";
+
+export const maxDuration = 60;
+
+/**
+ * One-off importer (Vercel Cron), approved by Jez on 14 Dec 2026: copies product and
+ * collection images from the old Shopify store (seaspritesports.com) into Supabase Storage
+ * and sets products.image_url / brands.hero_url. Only fills what is empty, a batch per run,
+ * so it finishes over a few runs. Remove the cron entry once done.
+ */
+const SHOP = "https://seaspritesports.com";
+const BUCKET = "product-images";
+const BATCH = 25;
+const TRIED = "none"; // image_url marker for products with no match
+
+type SProduct = { title: string; handle: string; vendor: string; images: { src: string }[] };
+type SCollection = { title: string; handle: string; image: { src: string } | null };
+
+const STOP = new Set(["the", "and", "with", "for", "of", "a", "in"]);
+const tokens = (s: string) =>
+  new Set(s.toLowerCase().replace(/&/g, " and ").replace(/["'’]/g, "").replace(/[^a-z0-9.]+/g, " ").split(" ").filter((w) => w && !STOP.has(w)));
+function score(a: Set<string>, b: Set<string>) {
+  let same = 0;
+  a.forEach((w) => { if (b.has(w)) same++; });
+  return (same / Math.max(1, Math.min(a.size, b.size))) * 0.6 + (same / Math.max(1, new Set([...a, ...b]).size)) * 0.4;
+}
+
+async function shopify<T>(path: string, key: string): Promise<T[]> {
+  const out: T[] = [];
+  for (let page = 1; page <= 10; page++) {
+    const r = await fetch(`${SHOP}${path}?limit=250&page=${page}`, { headers: { accept: "application/json" }, cache: "no-store" });
+    if (!r.ok) break;
+    const rows = ((await r.json()) as Record<string, T[]>)[key] ?? [];
+    out.push(...rows);
+    if (rows.length < 250) break;
+  }
+  return out;
+}
+
+async function copy(sb: ReturnType<typeof supabaseAdmin>, src: string, path: string) {
+  const r = await fetch(src.startsWith("//") ? `https:${src}` : src, { cache: "no-store" });
+  if (!r.ok) throw new Error(`fetch ${r.status}`);
+  const type = r.headers.get("content-type") ?? "image/jpeg";
+  const ext = type.includes("png") ? "png" : type.includes("webp") ? "webp" : "jpg";
+  const file = `${path}.${ext}`;
+  const { error } = await sb.storage.from(BUCKET).upload(file, await r.arrayBuffer(), { contentType: type, upsert: true });
+  if (error) throw error;
+  return sb.storage.from(BUCKET).getPublicUrl(file).data.publicUrl;
+}
+
+export async function GET(req: Request) {
+  const secret = process.env.CRON_SECRET;
+  if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
+  const sb = supabaseAdmin();
+  const { data: buckets } = await sb.storage.listBuckets();
+  if (!buckets?.some((b) => b.name === BUCKET)) await sb.storage.createBucket(BUCKET, { public: true });
+
+  const [{ data: brands }, { data: products }] = await Promise.all([
+    sb.from("brands").select("id, slug, name, hero_url"),
+    sb.from("products").select("id, slug, name, brand_id").is("image_url", null).order("sort"),
+  ]);
+  const report = { products: 0, brands: 0, unmatched: [] as string[], failed: [] as string[], remaining: 0 };
+
+  const shop = (await shopify<SProduct>("/products.json", "products")).filter((s) => s.images?.length);
+  const brandName = new Map((brands ?? []).map((b) => [b.id, b.name.toLowerCase()]));
+  const pool = shop.map((s) => ({ s, t: tokens(s.title) }));
+
+  const todo = (products ?? []).slice(0, BATCH);
+  for (const p of todo) {
+    const want = tokens(p.name);
+    const brand = brandName.get(p.brand_id) ?? "";
+    let best: { s: SProduct; v: number } | null = null;
+    const exact = shop.find((s) => s.handle === p.slug);
+    if (exact) best = { s: exact, v: 1 };
+    else for (const c of pool) {
+      const v = score(want, c.t) + (c.s.vendor.toLowerCase() === brand ? 0.05 : 0);
+      if (!best || v > best.v) best = { s: c.s, v };
+    }
+    if (!best || best.v < 0.75) {
+      report.unmatched.push(p.name);
+      await sb.from("products").update({ image_url: TRIED }).eq("id", p.id);
+      continue;
+    }
+    try {
+      const url = await copy(sb, best.s.images[0].src, `products/${p.slug}`);
+      await Promise.all(best.s.images.slice(1, 5).map((im, i) => copy(sb, im.src, `products/${p.slug}-${i + 2}`).catch(() => null)));
+      await sb.from("products").update({ image_url: url }).eq("id", p.id);
+      report.products++;
+    } catch (e) {
+      report.failed.push(`${p.name}: ${(e as Error).message}`);
+    }
+  }
+  report.remaining = Math.max(0, (products?.length ?? 0) - todo.length);
+
+  if (!report.remaining) {
+    const cols = await shopify<SCollection>("/collections.json", "collections");
+    for (const b of (brands ?? []).filter((b) => !b.hero_url)) {
+      const c = cols.find((c) => c.image && (c.handle === b.slug || c.title.toLowerCase() === b.name.toLowerCase()));
+      if (!c?.image) continue;
+      try {
+        await sb.from("brands").update({ hero_url: await copy(sb, c.image.src, `brands/${b.slug}`) }).eq("id", b.id);
+        report.brands++;
+      } catch (e) {
+        report.failed.push(`${b.name}: ${(e as Error).message}`);
+      }
+    }
+  }
+  return NextResponse.json(report);
+}

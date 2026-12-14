@@ -1,16 +1,17 @@
+import { LOGO_PATH, LOGO_VIEWBOX } from "./logo-path";
 export { StockPill } from "./stock-pill";
 
-export function Wordmark({ className = "" }: { className?: string }) {
+export function Wordmark({ className = "", title = "Seasprite" }: { className?: string; title?: string }) {
   return (
-    <span className={`wordmark text-ocean ${className}`} aria-label="Seasprite">
-      Seasprite
-    </span>
+    <svg viewBox={LOGO_VIEWBOX} role="img" aria-label={title} className={`inline-block h-[0.8em] w-auto align-middle text-ocean ${className}`}>
+      <path fill="currentColor" fillRule="evenodd" d={LOGO_PATH} />
+    </svg>
   );
 }
 
 export function PageTitle({ title, eyebrow, children }: { title: string; eyebrow?: string; children?: React.ReactNode }) {
   return (
-    <div className="mb-10 flex flex-wrap items-end justify-between gap-6 border-b border-line pb-8">
+    <div className="page-title mb-10 flex flex-wrap items-end justify-between gap-6 border-b border-line pb-8">
       <div>
         {eyebrow && <p className="eyebrow text-ocean">{eyebrow}</p>}
         <h1 className="display mt-2 text-4xl [text-wrap:balance] md:text-6xl">{title}</h1>

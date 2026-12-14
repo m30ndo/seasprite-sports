@@ -14,15 +14,15 @@ const KIND_BY_CATEGORY: Record<string, Kind> = {
   "board-building": "fin", "build-and-repair": "fin",
 };
 
-/** Brand tints: all within the Seasprite navy/ocean family so the grid stays calm. */
+/** Brand tints for the dark panels: each brand gets its own deep-water hue. */
 const TINT: Record<string, [string, string]> = {
-  ezzy: ["#e8f0fb", "#cfdff3"],
-  rrd: ["#eef1f7", "#d9dfeb"],
-  chinook: ["#e9f3f6", "#d1e5ec"],
-  "mk-booms": ["#edf0f9", "#d6dcf0"],
-  atan: ["#eef3f1", "#d6e5df"],
-  "windsurfing-hawaii": ["#f5f1ea", "#e9dfcf"],
-  seasprite: ["#e6eef8", "#c9d9ee"],
+  ezzy: ["#0f3a66", "#061527"],
+  rrd: ["#2a2f63", "#07112a"],
+  chinook: ["#0d4a5a", "#04151d"],
+  "mk-booms": ["#22365f", "#060f24"],
+  atan: ["#11483f", "#041612"],
+  "windsurfing-hawaii": ["#4a3a22", "#130d06"],
+  seasprite: ["#0b4f9f", "#04152b"],
 };
 
 const STROKE = { fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round", strokeLinejoin: "round" } as const;
@@ -122,19 +122,30 @@ export function kindFor(categorySlug?: string | null): Kind {
 }
 
 export function ProductArt({ brandSlug, brandName, categorySlug, size = "card" }: { brandSlug?: string; brandName?: string; categorySlug?: string | null; size?: "card" | "hero" }) {
-  const [a, b] = TINT[brandSlug ?? ""] ?? ["#eef3f9", "#dbe5f1"];
+  const [a, b] = TINT[brandSlug ?? ""] ?? ["#103a63", "#051427"];
   const kind = kindFor(categorySlug);
   return (
-    <div className="art relative h-full w-full overflow-hidden" style={{ background: `radial-gradient(120% 90% at 80% 0%, #fff 0%, ${a} 45%, ${b} 100%)` }} aria-hidden>
-      <svg className="absolute inset-x-0 bottom-0 w-full text-ocean/10" viewBox="0 0 400 60" preserveAspectRatio="none">
+    <div className="art relative h-full w-full overflow-hidden" style={{ background: `radial-gradient(90% 80% at 70% 15%, ${a} 0%, ${b} 75%)` }} aria-hidden>
+      <div className="absolute inset-0 opacity-40 [background-image:linear-gradient(rgba(255,255,255,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.05)_1px,transparent_1px)] [background-size:28px_28px] [mask-image:radial-gradient(70%_70%_at_50%_40%,#000,transparent)]" />
+      <svg className="absolute inset-x-0 bottom-0 w-full text-[#3ad1ff]/10" viewBox="0 0 400 60" preserveAspectRatio="none">
         <path fill="currentColor" d="M0 30 C 60 10 120 50 200 30 S 340 10 400 30 V60 H0Z" />
       </svg>
-      <span className={`display pointer-events-none absolute -bottom-2 left-4 whitespace-nowrap text-transparent [-webkit-text-stroke:1px_rgba(0,79,159,.14)] ${size === "hero" ? "text-8xl" : "text-5xl"}`}>
+      <span className={`display-i pointer-events-none absolute -bottom-3 left-3 whitespace-nowrap text-transparent [-webkit-text-stroke:1px_rgba(58,209,255,.16)] ${size === "hero" ? "text-[9rem]" : "text-7xl"}`}>
         {brandName}
       </span>
-      <svg viewBox="0 0 100 100" className={`art-glyph absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-ocean drop-shadow-[0_10px_18px_rgba(0,79,159,.18)] ${size === "hero" ? "h-[62%]" : "h-[58%]"}`}>
+      <div className="absolute left-1/2 top-[45%] size-[46%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#3ad1ff]/15 blur-3xl" />
+      <svg viewBox="0 0 100 100" className={`art-glyph absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-[#7fe2ff] drop-shadow-[0_0_14px_rgba(58,209,255,.55)] ${size === "hero" ? "h-[64%]" : "h-[60%]"}`}>
         <Glyph kind={kind} />
       </svg>
     </div>
+  );
+}
+
+/** Small line icon for a category (used in menus and collection tiles). */
+export function CategoryGlyph({ slug, className = "" }: { slug?: string | null; className?: string }) {
+  return (
+    <svg viewBox="0 0 100 100" className={className} aria-hidden>
+      <Glyph kind={kindFor(slug)} />
+    </svg>
   );
 }

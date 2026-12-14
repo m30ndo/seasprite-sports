@@ -40,5 +40,5 @@ export function useCart() {
 export function CartCount() {
   const { count, ready } = useCart();
   if (!ready || !count) return null;
-  return <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-sun px-1 text-[11px] font-bold text-navy ring-2 ring-white">{count}</span>;
+  return <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-sun px-1 text-[11px] font-bold text-navy ring-2 ring-abyss">{count}</span>;
 }

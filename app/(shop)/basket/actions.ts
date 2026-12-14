@@ -33,7 +33,7 @@ export async function checkout(raw: unknown): Promise<{ error: string } | never>
     if (!v || !p || !v.active || p.status !== "active" || !p.show_retail || v.rrp_pence === null) return { error: t("errors.unavailable") };
     const status = stockStatus(v as never);
     if (!retailBuyable(status)) return { error: t("errors.outOfStock", { name: `${p.name} ${v.title}` }) };
-    if (v.track_stock && status !== "special_order" && v.stock_on_hand < l.qty) return { error: t("errors.onlyLeft", { n: v.stock_on_hand, name: `${p.name} ${v.title}` }) };
+    if (v.track_stock && status !== "special_order" && v.stock_on_hand < l.qty) return { error: t("errors.onlyLeft", { name: `${p.name} ${v.title}` }) };
     lines.push({ variant_id: v.id, sku: v.sku, name: v.title === "Default" ? p.name : `${p.name} – ${v.title}`, qty: l.qty, unit_pence: v.rrp_pence, line_pence: v.rrp_pence * l.qty });
   }
   const { data: shipSetting } = await sb.from("settings").select("value").eq("key", "shipping").single();

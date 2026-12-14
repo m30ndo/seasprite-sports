@@ -40,7 +40,7 @@ export function LanguageSwitcher() {
         {locale}
       </button>
       {open && (
-        <ul role="listbox" aria-label={t("common.language")} className="absolute right-0 z-40 mt-2 w-44 overflow-hidden rounded-xl border border-line bg-white py-1 text-sm shadow-xl">
+        <ul role="listbox" aria-label={t("common.language")} className="absolute right-0 z-40 mt-2 w-44 overflow-hidden rounded-xl border border-line bg-surface py-1 text-sm shadow-xl">
           {LOCALES.map((l) => (
             <li key={l}>
               <button type="button" role="option" aria-selected={l === locale} onClick={() => choose(l)} lang={LOCALE_TAG[l]}

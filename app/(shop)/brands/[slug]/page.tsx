@@ -4,6 +4,8 @@ import { getBrandPage } from "@/lib/catalog";
 import { ProductCard } from "@/components/product-card";
 import { CardIn } from "@/components/motion";
 import { Empty } from "@/components/ui";
+import { CategoryGlyph } from "@/components/art";
+import { LayoutGrid } from "lucide-react";
 import { getT } from "@/lib/i18n/server";
 import { brandTagline, categoryName } from "@/lib/i18n/content";
 
@@ -22,6 +24,11 @@ export default async function BrandPage({ params, searchParams }: { params: Prom
   return (
     <>
     <section className="relative isolate overflow-hidden bg-deep text-white">
+      {brand.hero_url?.startsWith("http") && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={brand.hero_url} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover opacity-45" />
+      )}
+      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-abyss via-abyss/80 to-abyss/20" aria-hidden />
       <div className="grid-lines absolute inset-0 -z-10 [mask-image:radial-gradient(70%_90%_at_80%_0%,#000,transparent)]" aria-hidden />
       <div className="absolute inset-0 -z-10 bg-[radial-gradient(50%_80%_at_90%_0%,#0a63c4_0,transparent_60%)]" aria-hidden />
       <span aria-hidden className="display outline-text pointer-events-none absolute -bottom-6 right-0 whitespace-nowrap text-[16vw] leading-none text-white/[.07]">{brand.name}</span>
@@ -33,12 +40,27 @@ export default async function BrandPage({ params, searchParams }: { params: Prom
     </section>
     <div className="mx-auto max-w-7xl px-5 py-10">
       {used.length > 1 && (
-        <nav className="sticky top-[var(--hdr)] z-20 -mx-5 mb-8 flex gap-2 overflow-x-auto bg-white/85 px-5 py-3 backdrop-blur [scrollbar-width:none]" aria-label={brand.name}>
-          <Link href={`/brands/${slug}`} aria-current={!active ? "page" : undefined} className="chip whitespace-nowrap">{t("brand.all")}</Link>
-          {used.map((cat) => (
-            <Link key={cat.id} href={`/brands/${slug}?c=${cat.slug}`} aria-current={active?.id === cat.id ? "page" : undefined} className="chip whitespace-nowrap">{categoryName(t.locale, cat.slug, cat.name)}</Link>
-          ))}
-        </nav>
+        <>
+          <ul className="-mx-5 mb-6 flex snap-x gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] lg:mx-0 lg:grid lg:auto-cols-fr lg:grid-flow-col lg:overflow-visible lg:px-0" aria-label={t("header.collections")}>
+            {[{ id: "all", slug: "", name: t("brand.all"), n: products.length }, ...used.map((cat) => ({ id: cat.id, slug: cat.slug, name: categoryName(t.locale, cat.slug, cat.name), n: products.filter((p) => p.category_id === cat.id).length }))].map((x) => {
+              const on = x.slug ? active?.slug === x.slug : !active;
+              return (
+                <li key={x.id} className="w-36 shrink-0 snap-start lg:w-auto">
+                  <Link href={x.slug ? `/brands/${slug}?c=${x.slug}` : `/brands/${slug}`} scroll={false} aria-current={on ? "page" : undefined}
+                    className={`group relative flex h-full flex-col gap-3 overflow-hidden rounded-2xl border p-4 transition duration-300 hover:-translate-y-0.5 motion-reduce:transition-none ${on ? "border-spray bg-spray text-abyss shadow-[0_18px_40px_-18px_rgba(58,209,255,.7)]" : "border-white/10 bg-white/[.03] text-white hover:border-spray/50 hover:bg-spray/[.06]"}`}>
+                    {x.slug ? <CategoryGlyph slug={x.slug} className={`size-11 ${on ? "text-abyss" : "text-spray"}`} /> : <LayoutGrid className={`size-11 p-1.5 ${on ? "text-abyss" : "text-spray"}`} strokeWidth={1.4} aria-hidden />}
+                    <span className="font-[family-name:var(--font-display)] text-lg font-bold uppercase leading-tight tracking-wide">{x.name}</span>
+                    <span className={`tnum absolute right-3 top-3 rounded-full px-2 py-0.5 text-xs font-bold ${on ? "bg-abyss/15 text-abyss" : "bg-white/[.06] text-white/60"}`}>{x.n}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="mb-8 flex items-baseline justify-between border-b border-white/10 pb-4">
+            <h2 className="display-i text-4xl text-white md:text-5xl">{active ? categoryName(t.locale, active.slug, active.name) : t("brand.all")}</h2>
+            <span className="tnum text-sm text-white/50">{t("header.items", { n: list.length })}</span>
+          </div>
+        </>
       )}
       {list.length ? (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{list.map((p, i) => <CardIn key={p.id} index={i}><ProductCard p={p} brandName={brand.name} /></CardIn>)}</div>

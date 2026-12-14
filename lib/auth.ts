@@ -8,9 +8,9 @@ export async function currentUser() {
   return user;
 }
 
-export async function requireStaff() {
+export async function requireStaff(next?: string) {
   const user = await currentUser();
-  if (!user) redirect("/admin/login");
+  if (!user) redirect(next ? `/admin/login?next=${encodeURIComponent(next)}` : "/admin/login");
   const { data: staff } = await supabaseAdmin().from("staff").select("*").eq("user_id", user.id).maybeSingle();
   if (!staff) redirect("/admin/login?error=not-staff");
   return { user, staff: staff as { user_id: string; full_name: string | null; role: "admin" | "staff" } };

@@ -1,6 +1,6 @@
 import "server-only";
 import { supabaseAdmin } from "./supabase";
-import { stockStatus, type StockFields } from "./stock";
+import { retailBuyable, stockStatus, type StockFields } from "./stock";
 
 export type Brand = { id: string; slug: string; name: string; tagline: string | null; description: string | null; logo_url: string | null; hero_url: string | null; sort: number; active: boolean };
 export type Category = { id: string; brand_id: string; slug: string; name: string; sort: number };
@@ -16,9 +16,9 @@ export type Product = {
 export type ProductWithVariants = Product & { variants: Variant[]; brand?: Brand; category?: Category | null };
 
 /** Columns that are safe to show the public: no trade or dealer prices. */
-/** Public storefront rule (Jez, 14 Dec): never show sizes/colours that are out of stock or only due in.
- *  Special-order and "call to check" lines stay visible because shop customers can still order them. */
-export const shownOnShop = (v: Parameters<typeof stockStatus>[0] & { active?: boolean }) => v.active !== false && !["out_of_stock", "due_in"].includes(stockStatus(v));
+/** Public storefront rule (Jez, 14 Dec): show only sizes/colours a shop customer can buy now:
+ *  in stock, low stock or special order. Out of stock, due in and "call to check" lines are hidden. */
+export const shownOnShop = (v: Parameters<typeof stockStatus>[0] & { active?: boolean }) => v.active !== false && retailBuyable(stockStatus(v));
 /** Keep only the visible variants; drop products left with none. */
 function forShop<T extends { variants: Parameters<typeof shownOnShop>[0][] }>(list: T[]): T[] {
   return list.map((p) => ({ ...p, variants: p.variants.filter(shownOnShop) })).filter((p) => p.variants.length > 0);

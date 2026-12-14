@@ -65,10 +65,11 @@ export function HeroGlow({ className }: { className?: string }) {
 }
 
 /** Reveals a section when it scrolls into view (once). */
-export function Reveal({ children, className, delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
+export function Reveal({ children, className, delay = 0, theme }: { children: React.ReactNode; className?: string; delay?: number; theme?: "dark" | "light" }) {
   return (
     <m.div
       className={className}
+      data-theme={theme}
       initial={{ opacity: 0, y: 32 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.2 }}

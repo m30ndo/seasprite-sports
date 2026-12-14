@@ -51,6 +51,8 @@ export const de: Messages = {
     items: "{n} Artikel",
     collections: "Kollektionen",
     allBrands: "Alle Marken",
+    lightMode: "Heller Modus",
+    darkMode: "Dunkler Modus",
   },
   footer: {
     about: "Offizieller britischer Vertrieb und Markenbotschafter für die besten Namen im Windsurfen, Wingen und Kiten.",

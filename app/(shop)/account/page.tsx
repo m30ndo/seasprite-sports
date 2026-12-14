@@ -25,7 +25,7 @@ export default async function Account() {
       <PageTitle eyebrow={user.email} title={t("account.title")}>
         <form action={signOut}><button className="btn btn-ghost btn-sm">{t("common.signOut")}</button></form>
       </PageTitle>
-      {trade && <Link href="/trade" className="mb-8 flex items-center justify-between rounded-[20px] bg-deep p-6 font-semibold text-white transition hover:bg-ocean">{t("account.goTrade", { company: trade.company_name })}</Link>}
+      {trade && <Link href="/trade" className="mb-8 flex items-center justify-between rounded-[20px] bg-[#03203e] p-6 font-semibold text-white transition hover:bg-ocean">{t("account.goTrade", { company: trade.company_name })}</Link>}
       <h2 className="mb-4 text-lg font-bold">{t("account.yourOrders")}</h2>
       {orders?.length ? (
         <div className="card overflow-x-auto"><table className="table">

@@ -51,6 +51,8 @@ export const nl: Messages = {
     items: "{n} artikelen",
     collections: "Collecties",
     allBrands: "Alle merken",
+    lightMode: "Lichte modus",
+    darkMode: "Donkere modus",
   },
   footer: {
     about: "Officiële Britse distributeur en merkambassadeur van de beste namen in windsurfen, wingen en kiten.",

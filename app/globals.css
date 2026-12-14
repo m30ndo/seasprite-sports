@@ -16,6 +16,12 @@
   --color-abyss: #020c18;
   --color-surface: #071a2e;
   --color-spray: #3ad1ff;
+  /* theme-aware (light by default; [data-theme=dark] re-points them) */
+  --color-ink: #0e1b4d;
+  --color-page: #f5f8fc;
+  --color-panel: #ffffff;
+  --color-accent: #004f9f;
+  --color-on-accent: #ffffff;
 
   /* Seasprite palette, taken from the current site: navy text, ocean-blue accent, deep sea panels */
   --color-navy: #0e1b4d;
@@ -110,7 +116,7 @@
 /* ================= Round 2: "Night surf" storefront theme =================
    The shop runs dark. Tokens are re-pointed inside .shop so every page follows;
    the admin keeps the light theme. */
-.shop {
+[data-theme="dark"] {
   --color-navy: #e8f1ff;
   --color-foam: #0b2340;
   --color-mist: #11304f;
@@ -119,27 +125,35 @@
   --color-ocean: #5cb0ff;
   --color-kelp: #3ee08f;
   --color-coral: #ff6b5e;
-  background: var(--color-abyss); color: var(--color-navy);
-  font-size: 1.0625rem;
+  --color-ink: #ffffff;
+  --color-page: #020c18;
+  --color-panel: #071a2e;
+  --color-accent: #3ad1ff;
+  --color-on-accent: #020c18;
+  color-scheme: dark;
 }
-.shop ::selection { background: var(--color-spray); color: var(--color-abyss); }
-.shop .card { background: var(--color-surface); border-color: var(--color-line); }
-.shop .input { background: var(--color-surface); border-color: var(--color-line); color: var(--color-navy); }
-.shop .input::placeholder { color: rgba(232,241,255,.4); }
-.shop select.input option { background: var(--color-surface); }
-.shop .btn-primary { background: var(--color-spray); color: var(--color-abyss); }
-.shop .btn-primary:hover { background: #fff; box-shadow: 0 12px 34px -12px rgba(58,209,255,.7); }
-.shop .btn-primary:disabled { background: #2a4a6a; color: rgba(255,255,255,.5); }
-.shop .btn-ghost { border-color: var(--color-line); }
-.shop .btn-ghost:hover { border-color: var(--color-spray); color: var(--color-spray); }
-.shop .chip { background: transparent; border-color: var(--color-line); }
-.shop .chip:hover { border-color: var(--color-spray); color: var(--color-spray); }
-.shop .chip[aria-current="page"] { background: var(--color-spray); border-color: var(--color-spray); color: var(--color-abyss); }
-.shop .table th { color: rgba(232,241,255,.5); border-color: var(--color-line); }
-.shop .table td { border-color: color-mix(in srgb, var(--color-line) 70%, transparent); }
-.shop .table tr:hover td { background: rgba(255,255,255,.03); }
-.shop .shadow-soft { box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 20px 50px -24px rgba(0,0,0,.8); }
-.shop :focus-visible { outline-color: var(--color-spray); }
+@layer base {
+  .shop { --page-outer: var(--color-page); background: var(--color-page); color: var(--color-navy); font-size: 1.0625rem; }
+  [data-theme="dark"]:not(.shop) { color: var(--color-navy); }
+}
+.shop ::selection { background: var(--color-accent); color: var(--color-on-accent); }
+[data-theme="dark"] .card { background: var(--color-surface); border-color: var(--color-line); }
+[data-theme="dark"] .input { background: var(--color-surface); border-color: var(--color-line); color: var(--color-navy); }
+[data-theme="dark"] .input::placeholder { color: rgba(232,241,255,.4); }
+[data-theme="dark"] select.input option { background: var(--color-surface); }
+[data-theme="dark"] .btn-primary { background: var(--color-spray); color: var(--color-abyss); }
+[data-theme="dark"] .btn-primary:hover { background: #fff; box-shadow: 0 12px 34px -12px rgba(58,209,255,.7); }
+[data-theme="dark"] .btn-primary:disabled { background: #2a4a6a; color: rgba(255,255,255,.5); }
+[data-theme="dark"] .btn-ghost { border-color: var(--color-line); }
+[data-theme="dark"] .btn-ghost:hover { border-color: var(--color-spray); color: var(--color-spray); }
+[data-theme="dark"] .chip { background: transparent; border-color: var(--color-line); }
+[data-theme="dark"] .chip:hover { border-color: var(--color-spray); color: var(--color-spray); }
+[data-theme="dark"] .chip[aria-current="page"] { background: var(--color-spray); border-color: var(--color-spray); color: var(--color-abyss); }
+[data-theme="dark"] .table th { color: rgba(232,241,255,.5); border-color: var(--color-line); }
+[data-theme="dark"] .table td { border-color: color-mix(in srgb, var(--color-line) 70%, transparent); }
+[data-theme="dark"] .table tr:hover td { background: rgba(255,255,255,.03); }
+[data-theme="dark"] .shadow-soft { box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 20px 50px -24px rgba(0,0,0,.8); }
+.shop :focus-visible { outline-color: var(--color-accent); }
 .glow-line { background: linear-gradient(90deg, transparent, var(--color-spray), transparent); height: 1px; }
 .noise::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .05; mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
@@ -150,6 +164,6 @@
 @media (prefers-reduced-motion: reduce) { .wind-line, .bob { animation: none; } }
 
 /* top nav links */
-.nav-top { position: relative; padding: .5rem .8rem; font-family: var(--font-display); font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: rgb(255 255 255 / .65); transition: color .2s; cursor: pointer; }
-.nav-top:hover, .nav-top[aria-current="page"] { color: #fff; }
-.nav-top[aria-current="page"]::after { content: ""; position: absolute; left: .8rem; right: .8rem; bottom: .15rem; height: 2px; border-radius: 2px; background: var(--color-spray); }
+.nav-top { position: relative; padding: .5rem .8rem; font-family: var(--font-display); font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: color-mix(in srgb, var(--color-ink) 62%, transparent); transition: color .2s; cursor: pointer; }
+.nav-top:hover, .nav-top[aria-current="page"] { color: var(--color-ink); }
+.nav-top[aria-current="page"]::after { content: ""; position: absolute; left: .8rem; right: .8rem; bottom: .15rem; height: 2px; border-radius: 2px; background: var(--color-accent); }

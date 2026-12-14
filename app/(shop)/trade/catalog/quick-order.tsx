@@ -45,12 +45,12 @@ export function QuickOrder({ rows, tier, company }: { rows: TradeRow[]; tier: st
           </div>
           <a href="/trade/catalog/export" className="btn btn-ghost btn-sm"><Download className="size-4" aria-hidden />{t("catalog.csv")}</a>
         </div>
-        <div className="sticky top-[var(--hdr)] z-10 -mx-5 flex flex-wrap items-center gap-3 bg-white/90 px-5 py-3 backdrop-blur">
-          <div className="relative w-full max-w-xs"><Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-navy/40" aria-hidden /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("catalog.search")} className="input rounded-full! pl-10!" aria-label={t("catalog.search")} /></div>
-          <select value={brand} onChange={(e) => setBrand(e.target.value)} className="input w-auto! rounded-full!" aria-label={t("catalog.brand")}>
+        <div className="sticky top-[calc(var(--hdr)+.5rem)] z-10 flex flex-wrap items-center gap-2.5 rounded-2xl border border-line bg-panel/90 p-2.5 shadow-[0_12px_30px_-18px_rgba(3,32,62,.35)] backdrop-blur-xl">
+          <div className="relative min-w-56 flex-1 sm:max-w-sm"><Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-navy/45" aria-hidden /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("catalog.search")} className="input rounded-xl! border-transparent! bg-foam! pl-10! focus:border-ocean!" aria-label={t("catalog.search")} /></div>
+          <select value={brand} onChange={(e) => setBrand(e.target.value)} className="input w-auto! cursor-pointer rounded-xl! border-transparent! bg-foam! pr-9! text-sm font-semibold" aria-label={t("catalog.brand")}>
             <option value="">{t("catalog.allBrands")}</option>{brands.map((b) => <option key={b}>{b}</option>)}
           </select>
-          <label className="chip cursor-pointer has-[:checked]:border-kelp has-[:checked]:bg-kelp/10 has-[:checked]:text-kelp"><input type="checkbox" className="sr-only" checked={onlyStock} onChange={(e) => setOnlyStock(e.target.checked)} /><span className="dot-live" aria-hidden /> {t("catalog.inStockOnly")}</label>
+          <label className="inline-flex cursor-pointer select-none items-center gap-2.5 rounded-xl bg-foam px-3.5 py-2.5 text-sm font-semibold text-navy transition hover:bg-mist has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ocean"><input type="checkbox" className="peer sr-only" checked={onlyStock} onChange={(e) => setOnlyStock(e.target.checked)} /><span className="relative h-5 w-9 rounded-full bg-navy/20 transition after:absolute after:left-0.5 after:top-0.5 after:size-4 after:rounded-full after:bg-white after:shadow after:transition peer-checked:bg-kelp peer-checked:after:translate-x-4" aria-hidden />{t("catalog.inStockOnly")}</label>
           <span className="ml-auto text-sm text-navy/50 tnum">{shown.length} / {rows.length}</span>
         </div>
         <div className="card mt-2 overflow-x-auto">
@@ -80,10 +80,10 @@ export function QuickOrder({ rows, tier, company }: { rows: TradeRow[]; tier: st
           {!shown.length && <p className="py-10 text-center text-navy/50">{t("catalog.nothing")}</p>}
         </div>
       </div>
-      <aside className="fixed inset-x-4 bottom-4 z-30 mx-auto max-w-3xl overflow-hidden rounded-[22px] border border-line bg-white shadow-[0_30px_80px_-20px_rgba(3,32,62,.45)]">
-        <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full cursor-pointer items-center gap-4 bg-deep px-5 py-3.5 text-left text-white">
+      <aside className="fixed inset-x-4 bottom-4 z-30 mx-auto max-w-3xl overflow-hidden rounded-[22px] border border-line bg-ink shadow-[0_30px_80px_-20px_rgba(3,32,62,.45)]">
+        <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} data-theme="dark" className="flex w-full cursor-pointer items-center gap-4 bg-[#03203e] px-5 py-3.5 text-left text-ink">
           <span className="grid size-10 place-items-center rounded-full bg-sun font-bold text-navy tnum">{picked.reduce((n, r) => n + qty[r.sku], 0)}</span>
-          <span className="flex-1"><span className="block font-bold">{t("catalog.yourOrder")}</span><span className="text-xs text-white/60">{picked.length ? `${picked.length} × SKU` : t("catalog.buildHint")}</span></span>
+          <span className="flex-1"><span className="block font-bold">{t("catalog.yourOrder")}</span><span className="text-xs text-ink/60">{picked.length ? `${picked.length} × SKU` : t("catalog.buildHint")}</span></span>
           <span className="tnum text-lg font-bold">{money(subtotal)}</span>
           <ChevronUp className={`size-5 transition-transform ${open ? "" : "rotate-180"}`} aria-hidden />
         </button>

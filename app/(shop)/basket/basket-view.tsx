@@ -37,7 +37,7 @@ export function BasketView({ stripeLive }: { stripeLive: boolean }) {
         <h1 className="display text-5xl">{t("basket.title")}</h1>
         <div className="mt-6 rounded-2xl bg-foam p-4">
           <p className="flex items-center gap-2 text-sm font-semibold"><Truck className="size-4 text-ocean" aria-hidden />{shipping ? `${money(5000 - cart.subtotal)} → ${t("ui.perkShipping")}` : t("ui.perkShipping")}</p>
-          <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.round((cart.subtotal / 5000) * 100))}>
+          <div className="mt-3 h-2 overflow-hidden rounded-full bg-ink/10" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.round((cart.subtotal / 5000) * 100))}>
             <div className="h-full rounded-full bg-gradient-to-r from-ocean to-kelp transition-[width] duration-500" style={{ width: `${Math.min(100, (cart.subtotal / 5000) * 100)}%` }} />
           </div>
         </div>

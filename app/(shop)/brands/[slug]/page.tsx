@@ -23,19 +23,19 @@ export default async function BrandPage({ params, searchParams }: { params: Prom
   const list = active ? products.filter((p) => p.category_id === active.id) : products;
   return (
     <>
-    <section className="relative isolate overflow-hidden bg-deep text-white">
+    <section data-theme="dark" className="relative isolate overflow-hidden bg-[#03203e] text-ink">
       {brand.hero_url?.startsWith("http") && (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={brand.hero_url} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover opacity-45" />
       )}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-abyss via-abyss/80 to-abyss/20" aria-hidden />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-page via-page/80 to-page/20" aria-hidden />
       <div className="grid-lines absolute inset-0 -z-10 [mask-image:radial-gradient(70%_90%_at_80%_0%,#000,transparent)]" aria-hidden />
       <div className="absolute inset-0 -z-10 bg-[radial-gradient(50%_80%_at_90%_0%,#0a63c4_0,transparent_60%)]" aria-hidden />
-      <span aria-hidden className="display outline-text pointer-events-none absolute -bottom-6 right-0 whitespace-nowrap text-[16vw] leading-none text-white/[.07]">{brand.name}</span>
+      <span aria-hidden className="display outline-text pointer-events-none absolute -bottom-6 right-0 whitespace-nowrap text-[16vw] leading-none text-ink/[.07]">{brand.name}</span>
       <div className="mx-auto max-w-7xl px-5 pb-16 pt-14">
         <p className="eyebrow text-sun">{brandTagline(t.locale, brand.slug, brand.tagline)}</p>
         <h1 className="display mt-3 text-6xl md:text-8xl">{brand.name}</h1>
-        <p className="mt-4 text-sm text-white/60">{t("home.productCount", { n: products.length }).replace(" →", "")}</p>
+        <p className="mt-4 text-sm text-ink/60">{t("home.productCount", { n: products.length }).replace(" →", "")}</p>
       </div>
     </section>
     <div className="mx-auto max-w-7xl px-5 py-10">
@@ -47,18 +47,18 @@ export default async function BrandPage({ params, searchParams }: { params: Prom
               return (
                 <li key={x.id} className="w-36 shrink-0 snap-start lg:w-auto">
                   <Link href={x.slug ? `/brands/${slug}?c=${x.slug}` : `/brands/${slug}`} scroll={false} aria-current={on ? "page" : undefined}
-                    className={`group relative flex h-full flex-col gap-3 overflow-hidden rounded-2xl border p-4 transition duration-300 hover:-translate-y-0.5 motion-reduce:transition-none ${on ? "border-spray bg-spray text-abyss shadow-[0_18px_40px_-18px_rgba(58,209,255,.7)]" : "border-white/10 bg-white/[.03] text-white hover:border-spray/50 hover:bg-spray/[.06]"}`}>
-                    {x.slug ? <CategoryGlyph slug={x.slug} className={`size-11 ${on ? "text-abyss" : "text-spray"}`} /> : <LayoutGrid className={`size-11 p-1.5 ${on ? "text-abyss" : "text-spray"}`} strokeWidth={1.4} aria-hidden />}
+                    className={`group relative flex h-full flex-col gap-3 overflow-hidden rounded-2xl border p-4 transition duration-300 hover:-translate-y-0.5 motion-reduce:transition-none ${on ? "border-accent bg-accent text-on-accent shadow-[0_18px_40px_-18px_rgba(58,209,255,.7)]" : "border-ink/10 bg-ink/[.03] text-ink hover:border-accent/50 hover:bg-accent/[.06]"}`}>
+                    {x.slug ? <CategoryGlyph slug={x.slug} className={`size-11 ${on ? "text-on-accent" : "text-accent"}`} /> : <LayoutGrid className={`size-11 p-1.5 ${on ? "text-on-accent" : "text-accent"}`} strokeWidth={1.4} aria-hidden />}
                     <span className="font-[family-name:var(--font-display)] text-lg font-bold uppercase leading-tight tracking-wide">{x.name}</span>
-                    <span className={`tnum absolute right-3 top-3 rounded-full px-2 py-0.5 text-xs font-bold ${on ? "bg-abyss/15 text-abyss" : "bg-white/[.06] text-white/60"}`}>{x.n}</span>
+                    <span className={`tnum absolute right-3 top-3 rounded-full px-2 py-0.5 text-xs font-bold ${on ? "bg-page/15 text-on-accent" : "bg-ink/[.06] text-ink/60"}`}>{x.n}</span>
                   </Link>
                 </li>
               );
             })}
           </ul>
-          <div className="mb-8 flex items-baseline justify-between border-b border-white/10 pb-4">
-            <h2 className="display-i text-4xl text-white md:text-5xl">{active ? categoryName(t.locale, active.slug, active.name) : t("brand.all")}</h2>
-            <span className="tnum text-sm text-white/50">{t("header.items", { n: list.length })}</span>
+          <div className="mb-8 flex items-baseline justify-between border-b border-ink/10 pb-4">
+            <h2 className="display-i text-4xl text-ink md:text-5xl">{active ? categoryName(t.locale, active.slug, active.name) : t("brand.all")}</h2>
+            <span className="tnum text-sm text-ink/50">{t("header.items", { n: list.length })}</span>
           </div>
         </>
       )}

@@ -49,7 +49,7 @@ export default async function ApiPage({ searchParams }: { searchParams: Promise<
 
   return (
     <div className="mx-auto grid max-w-7xl gap-10 px-5 py-12 lg:grid-cols-[1fr_340px]">
-      <article className="min-w-0 space-y-6 [&_code]:rounded [&_code]:bg-foam [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-[13px] [&_h2]:mt-10 [&_h2]:text-xl [&_h2]:font-bold [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:bg-deep [&_pre]:p-4 [&_pre]:text-[13px] [&_pre]:text-white">
+      <article className="min-w-0 space-y-6 [&_code]:rounded [&_code]:bg-foam [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-[13px] [&_h2]:mt-10 [&_h2]:text-xl [&_h2]:font-bold [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:bg-deep [&_pre]:p-4 [&_pre]:text-[13px] [&_pre]:text-ink">
         <div><p className="eyebrow text-ocean">{t("api.eyebrow")}</p><h1 className="display mt-2 text-4xl md:text-6xl">{t("api.heading")}</h1></div>
         <p>{t("api.intro")}</p>
 
@@ -82,7 +82,7 @@ export default async function ApiPage({ searchParams }: { searchParams: Promise<
               {newKey && (
                 <div className="rounded-lg bg-sun/20 p-3 text-sm">
                   <p className="font-semibold">{t("api.copyNow")}</p>
-                  <code className="mt-2 block break-all rounded bg-white p-2 text-xs">{newKey}</code>
+                  <code className="mt-2 block break-all rounded bg-ink p-2 text-xs">{newKey}</code>
                 </div>
               )}
               <ul className="space-y-3 text-sm">{keys?.length ? keys.map((k) => (

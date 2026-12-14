@@ -51,7 +51,7 @@ export function VariantPicker({ product, variants }: { product: { name: string; 
               return (
                 <button key={val} type="button" onClick={() => setSel((s) => ({ ...s, [n]: val }))}
                   aria-pressed={on}
-                  className={`relative min-w-12 cursor-pointer rounded-xl border px-3.5 py-2.5 text-sm font-semibold transition duration-200 ${on ? "border-spray bg-spray text-abyss shadow-[0_8px_24px_-10px_rgba(58,209,255,.8)]" : "border-white/15 bg-white/[.04] text-white hover:-translate-y-0.5 hover:border-spray/60"} ${ok || on ? "" : "text-white/35! line-through decoration-white/30"}`}>
+                  className={`relative min-w-12 cursor-pointer rounded-xl border px-3.5 py-2.5 text-sm font-semibold transition duration-200 ${on ? "border-accent bg-accent text-on-accent shadow-[0_8px_24px_-10px_rgba(58,209,255,.8)]" : "border-ink/15 bg-ink/[.04] text-ink hover:-translate-y-0.5 hover:border-accent/60"} ${ok || on ? "" : "text-ink/35! line-through decoration-ink/30"}`}>
                   {valLabel(n, val)}
                 </button>
               );

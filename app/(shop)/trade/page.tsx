@@ -16,14 +16,14 @@ export default async function TradeHome() {
   const user = await currentUser();
   const t = await getT();
   if (!user) return (
-    <section className="relative isolate overflow-hidden bg-deep text-white">
+    <section data-theme="dark" className="relative isolate overflow-hidden bg-[#03203e] text-ink">
       <div className="grid-lines absolute inset-0 -z-10 [mask-image:radial-gradient(70%_80%_at_20%_0%,#000,transparent)]" aria-hidden />
       <div className="absolute inset-0 -z-10 bg-[radial-gradient(50%_70%_at_100%_100%,#0a63c4_0,transparent_60%)]" aria-hidden />
       <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 py-20 lg:grid-cols-2">
         <div>
           <p className="eyebrow text-sun">{t("trade.eyebrow")}</p>
           <h1 className="display mt-3 text-5xl md:text-6xl [text-wrap:balance]">{t("trade.pitchTitle")}</h1>
-          <ul className="mt-8 space-y-4 text-white/85">
+          <ul className="mt-8 space-y-4 text-ink/85">
             {(["pitch1", "pitch2", "pitch3", "pitch4"] as const).map((k) => (
               <li key={k} className="flex gap-3"><span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-sun text-navy"><Check className="size-3.5" strokeWidth={3} aria-hidden /></span>{t(`trade.${k}`).replace(/^✓\s*/, "")}</li>
             ))}
@@ -58,13 +58,13 @@ export default async function TradeHome() {
   const brands = [...new Set(catalog.map((r) => r.brand))];
   return (
     <>
-    <section className="relative isolate overflow-hidden bg-deep text-white">
+    <section data-theme="dark" className="relative isolate overflow-hidden bg-[#03203e] text-ink">
       <div className="grid-lines absolute inset-0 -z-10 [mask-image:radial-gradient(70%_90%_at_80%_0%,#000,transparent)]" aria-hidden />
       <div className="mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-6 px-5 pb-24 pt-12">
         <div>
           <p className="eyebrow inline-flex items-center gap-2 text-sun"><BadgeCheck className="size-4" aria-hidden />{t("trade.portal")}</p>
           <h1 className="display mt-3 text-4xl md:text-6xl">{account.company_name}</h1>
-          <p className="mt-3 text-sm text-white/60">{t("trade.brands", { list: brands.join(", ") })}{Number(account.extra_discount_pct) > 0 && ` · ${t("trade.extraDiscount", { n: account.extra_discount_pct })}`} · {t("trade.terms", { terms: account.payment_terms === "net30" ? t("trade.termsNet30") : account.payment_terms === "card" ? t("trade.termsCard") : t("trade.termsProforma") })}</p>
+          <p className="mt-3 text-sm text-ink/60">{t("trade.brands", { list: brands.join(", ") })}{Number(account.extra_discount_pct) > 0 && ` · ${t("trade.extraDiscount", { n: account.extra_discount_pct })}`} · {t("trade.terms", { terms: account.payment_terms === "net30" ? t("trade.termsNet30") : account.payment_terms === "card" ? t("trade.termsCard") : t("trade.termsProforma") })}</p>
         </div>
         <div className="flex flex-wrap gap-2"><Link href="/trade/catalog" className="btn btn-sun"><ScrollText className="size-4" aria-hidden />{t("trade.priceList")}</Link><Link href="/trade/api" className="btn btn-glass"><Code2 className="size-4" aria-hidden />{t("trade.apiFeeds")}</Link></div>
       </div>

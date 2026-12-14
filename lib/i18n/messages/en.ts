@@ -51,6 +51,8 @@ export const en = {
     items: "{n} items",
     collections: "Collections",
     allBrands: "All brands",
+    lightMode: "Switch to light mode",
+    darkMode: "Switch to dark mode",
   },
   footer: {
     about: "Official UK distributor and brand ambassador for the best names in windsurf, wing and kite.",

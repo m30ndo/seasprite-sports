@@ -51,6 +51,8 @@ export const fr: Messages = {
     items: "{n} articles",
     collections: "Collections",
     allBrands: "Toutes les marques",
+    lightMode: "Passer en mode clair",
+    darkMode: "Passer en mode sombre",
   },
   footer: {
     about: "Distributeur officiel et ambassadeur au Royaume-Uni des meilleures marques de windsurf, wing et kite.",

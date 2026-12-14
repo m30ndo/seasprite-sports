@@ -20,11 +20,11 @@ export async function salesByDay(days = 14) {
   return out;
 }
 
-export type StockRow = { id: string; sku: string; title: string; track_stock: boolean; availability: string; stock_on_hand: number; stock_due: number; due_note: string | null; due_date: string | null; trade_pence: number | null; rrp_pence: number | null; sort: number; product: { id: string; name: string; sort: number; image_url: string | null; brand: { name: string; slug: string } | null } };
+export type StockRow = { id: string; sku: string; title: string; track_stock: boolean; availability: string; stock_on_hand: number; stock_due: number; due_note: string | null; due_date: string | null; trade_pence: number | null; rrp_pence: number | null; sort: number; product: { id: string; name: string; sort: number; image_url: string | null; brand: { name: string; slug: string; logo_url: string | null; sort: number } | null } };
 
 export async function stockRows() {
   const { data } = await supabaseAdmin().from("variants")
-    .select("id, sku, title, track_stock, availability, stock_on_hand, stock_due, due_note, due_date, trade_pence, rrp_pence, sort, product:products!inner(id, name, sort, image_url, brand:brands(name, slug))")
+    .select("id, sku, title, track_stock, availability, stock_on_hand, stock_due, due_note, due_date, trade_pence, rrp_pence, sort, product:products!inner(id, name, sort, image_url, brand:brands(name, slug, logo_url, sort))")
     .eq("active", true);
   return (data ?? []) as unknown as StockRow[];
 }

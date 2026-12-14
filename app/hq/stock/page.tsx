@@ -11,7 +11,9 @@ export default async function HqStock({ searchParams }: { searchParams: Promise<
   const sp = await searchParams;
   const all = await stockRows();
   const t = stockTotals(all);
-  const brands = [...new Map(all.map((r) => [r.product.brand?.slug, r.product.brand?.name])).entries()].filter(([s]) => s) as [string, string][];
+  const bmap = new Map<string, { slug: string; name: string; logo: string | null; sort: number; n: number; alert: number }>();
+  for (const r of all) { const b = r.product.brand; if (!b) continue; const e = bmap.get(b.slug) ?? { slug: b.slug, name: b.name, logo: b.logo_url, sort: b.sort, n: 0, alert: 0 }; e.n++; if (r.track_stock && r.stock_on_hand <= 2) e.alert++; bmap.set(b.slug, e); }
+  const brands = [...bmap.values()].sort((a, b) => a.sort - b.sort);
   let rows = all;
   if (sp.b) rows = rows.filter((r) => r.product.brand?.slug === sp.b);
   if (sp.q) { const q = sp.q.toLowerCase(); rows = rows.filter((r) => `${r.product.name} ${r.title} ${r.sku}`.toLowerCase().includes(q)); }
@@ -34,10 +36,24 @@ export default async function HqStock({ searchParams }: { searchParams: Promise<
           <input name="q" defaultValue={sp.q} placeholder="Search name or SKU" aria-label="Search stock" className="h-14 w-full rounded-[20px] bg-white pr-4 pl-12 text-base shadow-[0_8px_24px_-8px_rgba(14,27,77,.15)] outline-none focus:ring-2 focus:ring-ocean" />
           {sp.f && <input type="hidden" name="f" value={sp.f} />}{sp.b && <input type="hidden" name="b" value={sp.b} />}
         </form>
-        <div className="mt-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
-          {FILTERS.map(([f, l]) => <Link key={f} href={qs({ f: f || undefined })} className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold ${(sp.f ?? "") === f ? "bg-navy text-white" : "bg-white text-navy/75"}`}>{l}</Link>)}
-          <span className="w-px shrink-0 bg-line" />
-          {brands.map(([s, n]) => <Link key={s} href={qs({ b: sp.b === s ? undefined : s })} className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold whitespace-nowrap ${sp.b === s ? "bg-ocean text-white" : "bg-white text-navy/75"}`}>{n}</Link>)}
+        <nav aria-label="Brand" className="-mx-4 mt-3 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+          {[{ slug: "", name: "All brands", logo: null, n: all.length, alert: 0 }, ...brands].map((b) => {
+            const on = (sp.b ?? "") === b.slug;
+            return (
+              <Link key={b.slug || "all"} href={qs({ b: b.slug || undefined })} aria-current={on ? "true" : undefined} aria-label={`${b.name}, ${b.n} lines`}
+                className={`relative flex h-[68px] w-28 shrink-0 snap-start flex-col items-center justify-center gap-1 rounded-2xl bg-white px-2 ${on ? "ring-2 ring-ocean" : "shadow-[0_1px_2px_rgba(14,27,77,.06)]"}`}>
+                {b.logo?.startsWith("http")
+                  // eslint-disable-next-line @next/next/no-img-element
+                  ? <img src={b.logo} alt="" className={`h-6 max-w-[84px] object-contain ${on ? "" : "opacity-80 grayscale"}`} />
+                  : <span className="display line-clamp-2 text-center text-[15px] leading-none">{b.name}</span>}
+                <span className="tnum text-[11px] text-navy/70">{b.n}</span>
+                {b.alert > 0 && <span className="tnum absolute top-1 right-1 grid min-w-5 place-items-center rounded-full bg-coral/12 px-1 text-[10px] font-bold text-coral">{b.alert}</span>}
+              </Link>
+            );
+          })}
+        </nav>
+        <div className="mt-2 grid grid-cols-4 gap-1 rounded-[16px] bg-white p-1">
+          {FILTERS.map(([f, l]) => <Link key={f} href={qs({ f: f || undefined })} aria-current={(sp.f ?? "") === f ? "true" : undefined} className={`grid min-h-10 place-items-center rounded-xl text-sm font-semibold ${(sp.f ?? "") === f ? "bg-navy text-white" : "text-navy/75"}`}>{l}</Link>)}
         </div>
         <p className="mt-3 px-1 text-xs text-navy/70">{groups.size} products{groups.size > 80 ? ", showing the first 80. Search to narrow down." : ""}</p>
         <div className="mt-2 space-y-2.5">

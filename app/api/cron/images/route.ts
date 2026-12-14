@@ -12,6 +12,8 @@ export const maxDuration = 60;
 const SHOP = "https://seaspritesports.com";
 const BUCKET = "product-images";
 const BATCH = 25;
+/** Logo files on the old site that do not name their brand. */
+const LOGO_HINTS: Record<string, string[]> = { ezzy: ["eagle_4-18-16"] };
 const TRIED = "none"; // image_url marker for products with no match
 
 type SProduct = { title: string; handle: string; vendor: string; images: { src: string }[] };
@@ -97,7 +99,7 @@ async function importLogos(sb: ReturnType<typeof supabaseAdmin>, brands: { id: s
   const seen: Record<string, string> = {};
   let n = 0;
   for (const b of todo) {
-    const words = [b.slug.replace(/-/g, ""), b.slug, b.name.toLowerCase(), b.name.toLowerCase().replace(/\s+/g, "")];
+    const words = [b.slug.replace(/-/g, ""), b.slug, b.name.toLowerCase(), b.name.toLowerCase().replace(/\s+/g, ""), ...(LOGO_HINTS[b.slug] ?? [])];
     const hit = imgs.find((i) => words.some((w) => i.key.includes(w)) && /logo/.test(i.key)) ?? imgs.find((i) => words.some((w) => i.key.replace(/[\s_-]/g, "").includes(w.replace(/[\s_-]/g, ""))));
     if (!hit) continue;
     seen[b.slug] = hit.src;

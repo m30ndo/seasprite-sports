@@ -1,12 +1,13 @@
 import { supabaseAdmin } from "@/lib/supabase";
 import { dateTime } from "@/lib/format";
-import { PageTitle } from "@/components/ui";
+import { AdminTitle } from "@/components/admin-ui";
+import { History as HistoryIcon } from "lucide-react";
 
 export default async function History() {
   const { data } = await supabaseAdmin().from("stock_movements").select("id, on_hand_delta, due_delta, reason, reference, note, created_at, variant:variants(sku, title, product:products(name))").order("created_at", { ascending: false }).limit(300);
   return (
     <>
-      <PageTitle eyebrow="Last 300 changes" title="Stock history" />
+      <AdminTitle icon={<HistoryIcon className="size-6" aria-hidden />} sub="Last 300 changes" title="Stock history" />
       <div className="card overflow-x-auto">
         <table className="table">
           <thead><tr><th>When</th><th>Item</th><th>SKU</th><th className="text-right">On hand</th><th className="text-right">Due</th><th>Reason</th><th>Ref / note</th></tr></thead>

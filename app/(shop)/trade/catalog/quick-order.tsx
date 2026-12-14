@@ -80,7 +80,7 @@ export function QuickOrder({ rows, tier, company }: { rows: TradeRow[]; tier: st
           {!shown.length && <p className="py-10 text-center text-navy/70">{t("catalog.nothing")}</p>}
         </div>
       </div>
-      <aside className="fixed inset-x-4 bottom-4 z-30 mx-auto max-w-3xl overflow-hidden rounded-[22px] border border-line bg-ink shadow-[0_30px_80px_-20px_rgba(3,32,62,.45)]">
+      <aside className="fixed inset-x-4 bottom-4 z-30 mx-auto max-w-3xl overflow-hidden rounded-[22px] border border-line bg-panel shadow-[0_30px_80px_-20px_rgba(3,32,62,.45)]">
         <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} data-theme="dark" className="flex w-full cursor-pointer items-center gap-4 bg-[#03203e] px-5 py-3.5 text-left text-ink">
           <span className="grid size-10 place-items-center rounded-full bg-sun font-bold text-navy tnum">{picked.reduce((n, r) => n + qty[r.sku], 0)}</span>
           <span className="flex-1"><span className="block font-bold">{t("catalog.yourOrder")}</span><span className="text-xs text-ink/72">{picked.length ? `${picked.length} × SKU` : t("catalog.buildHint")}</span></span>

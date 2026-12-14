@@ -82,7 +82,7 @@ export default async function ApiPage({ searchParams }: { searchParams: Promise<
               {newKey && (
                 <div className="rounded-lg bg-sun/20 p-3 text-sm">
                   <p className="font-semibold">{t("api.copyNow")}</p>
-                  <code className="mt-2 block break-all rounded bg-ink p-2 text-xs">{newKey}</code>
+                  <code className="mt-2 block break-all rounded bg-foam p-2 text-xs">{newKey}</code>
                 </div>
               )}
               <ul className="space-y-3 text-sm">{keys?.length ? keys.map((k) => (

@@ -178,8 +178,18 @@
 @media (prefers-reduced-motion: reduce) { .logo-marquee .marquee-track { animation: none; flex-wrap: wrap; width: auto; justify-content: center; } .logo-marquee li[aria-hidden] { display: none; } }
 
 /* drawn product art: clean white/neutral tile in light mode */
-[data-theme="light"] .art { background: radial-gradient(90% 80% at 70% 15%, #ffffff 0%, #eef2f7 80%) !important; }
-[data-theme="light"] .art .art-glow, [data-theme="light"] .art .art-grid { display: none; }
+[data-theme="light"] .art { background: #ffffff !important; }
+[data-theme="light"] .art .art-glow, [data-theme="light"] .art .art-grid, [data-theme="light"] .art .art-wave, [data-theme="light"] .art .art-name { display: none; }
 [data-theme="light"] .art .art-wave { color: rgb(0 79 159 / .06); }
 [data-theme="light"] .art .art-name { -webkit-text-stroke-color: rgb(14 27 77 / .08); }
 [data-theme="light"] .art .art-glyph { color: #004f9f; filter: none; }
+
+/* header logo: an occasional sheen sweeping across the letters */
+.logo-shine-sweep { position: absolute; inset: 0; pointer-events: none;
+  -webkit-mask: url(/seasprite-logo.svg) center / contain no-repeat; mask: url(/seasprite-logo.svg) center / contain no-repeat;
+  background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.95) 48%, rgba(255,255,255,.95) 52%, transparent 65%) no-repeat;
+  background-size: 250% 100%; background-position: 160% 0; animation: logo-sheen 7s cubic-bezier(.4,0,.2,1) 1.2s infinite; }
+[data-theme="dark"] .logo-shine-sweep { background-image: linear-gradient(105deg, transparent 35%, rgba(58,209,255,.95) 47%, rgba(255,180,0,.9) 53%, transparent 65%); }
+.logo-shine:hover .logo-shine-sweep { animation-duration: 1.4s; animation-delay: 0s; }
+@keyframes logo-sheen { 0% { background-position: 160% 0; } 22%, 100% { background-position: -60% 0; } }
+@media (prefers-reduced-motion: reduce) { .logo-shine-sweep { animation: none; display: none; } }

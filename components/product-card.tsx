@@ -4,16 +4,18 @@ import { summarise } from "@/lib/catalog";
 import { money } from "@/lib/format";
 import { StockPill } from "./ui";
 import { getT } from "@/lib/i18n/server";
+import { Lift } from "./motion";
 
 export async function ProductCard({ p, brandName }: { p: ProductWithVariants; brandName?: string }) {
   const s = summarise(p);
   const t = await getT();
   return (
-    <Link href={`/products/${p.slug}`} className="card group flex flex-col overflow-hidden transition hover:border-ocean hover:shadow-[0_8px_30px_-12px_rgba(0,79,159,.35)]">
-      <div className="relative grid aspect-[4/3] place-items-center bg-gradient-to-br from-foam to-mist">
+    <Lift className="h-full">
+    <Link href={`/products/${p.slug}`} className="card group flex h-full flex-col overflow-hidden transition-[border-color,box-shadow] hover:border-ocean hover:shadow-[0_8px_30px_-12px_rgba(0,79,159,.35)]">
+      <div className="relative grid aspect-[4/3] place-items-center overflow-hidden bg-gradient-to-br from-foam to-mist">
         {p.image_url ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={p.image_url} alt="" className="h-full w-full object-cover" />
+          <img src={p.image_url} alt="" className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100" />
         ) : (
           <span className="display px-6 text-center text-2xl text-ocean/25">{brandName ?? p.brand?.name}</span>
         )}
@@ -28,5 +30,6 @@ export async function ProductCard({ p, brandName }: { p: ProductWithVariants; br
         </div>
       </div>
     </Link>
+    </Lift>
   );
 }

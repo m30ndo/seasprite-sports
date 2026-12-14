@@ -19,7 +19,8 @@ type SCollection = { title: string; handle: string; image: { src: string } | nul
 
 const STOP = new Set(["the", "and", "with", "for", "of", "a", "in"]);
 const tokens = (s: string) =>
-  new Set(s.toLowerCase().replace(/&/g, " and ").replace(/["'’]/g, "").replace(/[^a-z0-9.]+/g, " ").split(" ").filter((w) => w && !STOP.has(w)));
+  new Set(s.toLowerCase().replace(/&/g, " and ").replace(/["'’]/g, "").replace(/\bmk ?ii\b/g, "mk2").replace(/\bmk ?iii\b/g, "mk3")
+    .replace(/\(?20\d\d(\/\d\d)?\)?/g, " ").replace(/[^a-z0-9.]+/g, " ").split(" ").filter((w) => w && !STOP.has(w)));
 function score(a: Set<string>, b: Set<string>) {
   let same = 0;
   a.forEach((w) => { if (b.has(w)) same++; });
@@ -74,10 +75,14 @@ export async function GET(req: Request) {
     const exact = shop.find((s) => s.handle === p.slug);
     if (exact) best = { s: exact, v: 1 };
     else for (const c of pool) {
-      const v = score(want, c.t) + (c.s.vendor.toLowerCase() === brand ? 0.05 : 0);
+      // same brand only: by vendor, or the brand's name in the Shopify title / handle
+      const sameBrand = c.s.vendor.toLowerCase() === brand || c.t.has(brand.split(" ")[0]) || c.s.handle.startsWith(brand.split(" ")[0]);
+      if (!sameBrand) continue;
+      const t = new Set([...c.t, ...tokens(c.s.handle.replace(/-/g, " "))]);
+      const v = Math.max(score(want, c.t), score(want, t) - 0.03);
       if (!best || v > best.v) best = { s: c.s, v };
     }
-    if (!best || best.v < 0.75) {
+    if (!best || best.v < 0.62) {
       report.unmatched.push(p.name);
       await sb.from("products").update({ image_url: TRIED }).eq("id", p.id);
       continue;

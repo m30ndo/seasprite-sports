@@ -112,6 +112,12 @@
 .admin .card { border-color: color-mix(in srgb, var(--color-line) 80%, white); }
 .admin .table th { background: color-mix(in srgb, var(--color-foam) 60%, white); }
 .admin .table tr:hover td { background: #f7f9fc; }
+.admin .card { border-radius: 18px; }
+.admin-table .table th { padding: .7rem 1rem; }
+.admin-table .table td { padding: .7rem 1rem; }
+.admin-table .table tr:last-child td { border-bottom: 0; }
+.admin-table .table th:first-child, .admin-table .table td:first-child { padding-left: 1.25rem; }
+.admin-table .table th:last-child, .admin-table .table td:last-child { padding-right: 1.25rem; }
 
 
 /* ================= Round 2: "Night surf" storefront theme =================
@@ -204,3 +210,8 @@
 .sheen-intro::after { animation: sheen-once .9s cubic-bezier(.4,0,.2,1) var(--sheen-delay, .5s) 1 both; }
 @keyframes sheen-once { from { transform: translateX(-120%); } to { transform: translateX(120%); } }
 @media (prefers-reduced-motion: reduce) { .sheen::after { display: none; } }
+
+/* Top perks ticker: slower, pauses on hover; still and centred for reduced motion */
+.perk-ticker .marquee-track { animation-duration: 45s; }
+.perk-ticker:hover .marquee-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .perk-ticker .marquee-track { width: auto; flex-wrap: wrap; justify-content: center; } .perk-ticker li[aria-hidden] { display: none; } .perk-ticker li span.ml-14 { display: none; } }

@@ -11,7 +11,7 @@ import { MobileMenu } from "@/components/mobile-menu";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { THEME_COOKIE } from "@/lib/theme";
 import { cookies } from "next/headers";
-import { BriefcaseBusiness, CircleUserRound, Mail, MapPin, Phone, Search } from "lucide-react";
+import { BadgePoundSterling, BriefcaseBusiness, CircleUserRound, Mail, MapPin, MessagesSquare, Phone, Search, Truck } from "lucide-react";
 import { I18nProvider } from "@/lib/i18n/client";
 import { MESSAGES } from "@/lib/i18n";
 import { getT } from "@/lib/i18n/server";
@@ -27,6 +27,15 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
     <MotionProvider>
     <div className="shop min-h-dvh" data-theme={theme}>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-panel focus:px-4 focus:py-2">{t("ui.skip")}</a>
+      <div className="perk-ticker relative overflow-hidden bg-[#0e1b4d] text-white">
+        <ul className="marquee-track flex w-max items-center py-2.5 text-[13px] font-bold uppercase tracking-[.16em]">
+          {[0, 1, 2, 3].flatMap((copy) => ([[Truck, t("ui.perkShipping")], [BadgePoundSterling, t("ui.perkPrice")], [MessagesSquare, t("ui.perkRiders")]] as const).map(([Icon, label], i) => (
+            <li key={`${copy}-${i}`} aria-hidden={copy > 0 || undefined} className="flex items-center gap-2.5 px-8 whitespace-nowrap">
+              <Icon className="size-4 text-sun" aria-hidden />{label}<span className="ml-14 size-1 rounded-full bg-white/40" aria-hidden />
+            </li>
+          )))}
+        </ul>
+      </div>
       <header className="sticky top-0 z-30 border-b border-ink/[.06] bg-page/75 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-5 py-3 lg:gap-8">
           <Link href="/" className="shrink-0 text-[1.85rem] sm:text-[1.9rem]" aria-label="Seasprite home"><span className="logo-shine relative inline-block"><Wordmark className="text-ocean! [[data-theme=dark]_&]:text-white!" /><span aria-hidden className="logo-shine-sweep" /></span></Link>

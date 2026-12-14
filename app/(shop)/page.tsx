@@ -6,7 +6,7 @@ import { getHero } from "@/lib/hero";
 import { money } from "@/lib/format";
 import { getT } from "@/lib/i18n/server";
 import { HeroItem, HeroStagger, Reveal, StaggerGrid, StaggerItem, Lift } from "@/components/motion";
-import { ArrowRight, BadgePoundSterling, MessagesSquare, Truck, Wrench } from "lucide-react";
+import { ArrowRight, Wrench } from "lucide-react";
 
 export const revalidate = 60;
 
@@ -25,7 +25,7 @@ export default async function Home() {
   return (
     <>
       {/* ───────── HERO ───────── */}
-      <section data-theme="dark" className="noise relative isolate flex min-h-[calc(100svh-65px)] flex-col overflow-hidden bg-[#020c18]">
+      <section data-theme="dark" className="noise relative isolate flex min-h-[calc(100svh-104px)] flex-col overflow-hidden bg-[#020c18]">
         <HeroVideo video={hero.video_url} poster={hero.poster_url} overlay={hero.overlay} />
         <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-5 pb-36 pt-16">
           <HeroStagger>
@@ -37,8 +37,7 @@ export default async function Home() {
             </HeroItem>
             <HeroItem><p className="mt-8 max-w-xl text-lg leading-relaxed text-ink/80 md:text-xl [text-shadow:0_1px_12px_rgba(0,0,0,.4)]">{hero.subtext || t("home.intro")}</p></HeroItem>
             <HeroItem className="mt-10 flex flex-wrap items-center gap-4">
-              <Link href={hero.cta1_href || "/brands/ezzy"} className="btn btn-sun group min-h-14 px-8 text-lg">{hero.cta1_label || t("home.shopEzzy")}<ArrowRight className="size-5 transition-transform group-hover:translate-x-1" aria-hidden /></Link>
-              <Link href={hero.cta2_href || "/trade"} className="btn btn-glass min-h-14 px-7 text-lg">{hero.cta2_label || t("home.tradePortal")}</Link>
+              <Link href={hero.cta2_href || "/trade"} className="btn btn-sun group min-h-14 px-8 text-lg">{hero.cta2_label || t("home.tradePortal")}<ArrowRight className="size-5 transition-transform group-hover:translate-x-1" aria-hidden /></Link>
             </HeroItem>
             <HeroItem>
               <dl className="mt-16 flex flex-wrap gap-x-14 gap-y-6">
@@ -66,40 +65,6 @@ export default async function Home() {
               </ul>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* ───────── PERKS ───────── */}
-      <section className="mx-auto grid max-w-7xl gap-px overflow-hidden px-5 pt-20 sm:grid-cols-3">
-        {[[Truck, t("ui.perkShipping")], [BadgePoundSterling, t("ui.perkPrice")], [MessagesSquare, t("ui.perkRiders")]].map(([Icon, label], i) => {
-          const I = Icon as typeof Truck;
-          return (
-            <Reveal key={i} delay={i * 0.06} className="flex items-center gap-4 border-ink/10 py-4 sm:border-l sm:px-8 sm:first:border-l-0 sm:first:pl-0">
-              <I className="size-7 shrink-0 text-accent" aria-hidden /><span className="display text-2xl text-ink">{label as string}</span>
-            </Reveal>
-          );
-        })}
-      </section>
-
-      {/* ───────── BRANDS (logo marquee) ───────── */}
-      <section className="pt-20" aria-labelledby="brands-h">
-        <div className="mx-auto flex max-w-7xl items-end justify-between gap-6 px-5">
-          <h2 id="brands-h" className="text-sm font-semibold uppercase tracking-[.22em] text-accent">{t("home.ourBrands")}</h2>
-        </div>
-        <div className="logo-marquee group relative mt-6 overflow-hidden border-y border-line py-8 [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">
-          <ul className="marquee-track flex w-max items-center gap-6 [animation-duration:40s] group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused]">
-            {[0, 1].flatMap((copy) => brands.map((b) => (
-              <li key={`${copy}-${b.id}`} aria-hidden={copy === 1 || undefined}>
-                <Link href={`/brands/${b.slug}`} tabIndex={copy === 1 ? -1 : undefined} aria-label={b.name}
-                  className="flex h-20 w-48 items-center justify-center rounded-2xl px-6 transition hover:bg-ink/[.04] md:w-56">
-                  {b.logo_url?.startsWith("http")
-                    // eslint-disable-next-line @next/next/no-img-element
-                    ? <img src={b.logo_url} alt="" loading="lazy" className="brand-logo max-h-12 w-auto max-w-full object-contain" />
-                    : <span className="display-i whitespace-nowrap text-4xl text-navy/70 transition group-hover:text-navy/65 hover:text-navy!">{b.name}</span>}
-                </Link>
-              </li>
-            )))}
-          </ul>
         </div>
       </section>
 
@@ -146,6 +111,29 @@ export default async function Home() {
           </div>
         </Reveal>
       </section>
+
+      {/* ───────── BRANDS (logo marquee) ───────── */}
+      <section className="pt-24" aria-labelledby="brands-h">
+        <div className="mx-auto flex max-w-7xl items-end justify-between gap-6 px-5">
+          <h2 id="brands-h" className="text-sm font-semibold uppercase tracking-[.22em] text-accent">{t("home.ourBrands")}</h2>
+        </div>
+        <div className="logo-marquee group relative mt-6 overflow-hidden border-y border-line py-8 [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">
+          <ul className="marquee-track flex w-max items-center gap-6 [animation-duration:40s] group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused]">
+            {[0, 1].flatMap((copy) => brands.map((b) => (
+              <li key={`${copy}-${b.id}`} aria-hidden={copy === 1 || undefined}>
+                <Link href={`/brands/${b.slug}`} tabIndex={copy === 1 ? -1 : undefined} aria-label={b.name}
+                  className="flex h-20 w-48 items-center justify-center rounded-2xl px-6 transition hover:bg-ink/[.04] md:w-56">
+                  {b.logo_url?.startsWith("http")
+                    // eslint-disable-next-line @next/next/no-img-element
+                    ? <img src={b.logo_url} alt="" loading="lazy" className="brand-logo max-h-12 w-auto max-w-full object-contain" />
+                    : <span className="display-i whitespace-nowrap text-4xl text-navy/70 transition group-hover:text-navy/65 hover:text-navy!">{b.name}</span>}
+                </Link>
+              </li>
+            )))}
+          </ul>
+        </div>
+      </section>
+
     </>
   );
 }

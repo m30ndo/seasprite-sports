@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { getBrandsWithCounts, searchProducts, summarise } from "@/lib/catalog";
 import { ProductCard } from "@/components/product-card";
-import { HeroScene } from "@/components/hero-scene";
+import { HeroVideo } from "@/components/hero-video";
+import { getHero } from "@/lib/hero";
 import { money } from "@/lib/format";
 import { getT } from "@/lib/i18n/server";
 import { brandTagline } from "@/lib/i18n/content";
@@ -13,32 +14,32 @@ export const revalidate = 60;
 const FEATURED = ["ezzy-wave", "ezzy-flight-wing-v3", "mk-wave-cpw-mkii", "atan-hot-mistral-boot", "chinook-rdg-carbon-boom-135-185cm-24-5mm", "rrd-religion-y30-pack", "ezzy-zeta", "chinook-1-bolt-tendon-base-euro-pin"];
 
 export default async function Home() {
-  const [brandsAll, all, t] = await Promise.all([getBrandsWithCounts(), searchProducts(""), getT()]);
+  const [brandsAll, all, t, hero] = await Promise.all([getBrandsWithCounts(), searchProducts(""), getT(), getHero()]);
   const brands = brandsAll.filter((b) => b.productCount > 0);
   const picked = FEATURED.map((s) => all.find((p) => p.slug === s)).filter((p): p is NonNullable<typeof p> => !!p);
   const featured = [...picked, ...all.filter((p) => !picked.includes(p) && summarise(p).status === "in_stock" && summarise(p).from !== null)].slice(0, 9);
   const totalProducts = brands.reduce((n, b) => n + b.productCount, 0);
   const ticker = featured.concat(all.filter((p) => !featured.includes(p) && summarise(p).from !== null)).slice(0, 14);
-  const words = t("home.title").split(" ");
+  const words = (hero.heading || t("home.title")).split(" ");
   const last = words.pop();
 
   return (
     <>
       {/* ───────── HERO ───────── */}
-      <section data-theme="dark" className="noise relative isolate flex min-h-[calc(100svh-101px)] flex-col overflow-hidden bg-[radial-gradient(120%_90%_at_70%_0%,#06305a_0%,#03203e_45%,#020c18_100%)]">
-        <HeroScene />
+      <section data-theme="dark" className="noise relative isolate flex min-h-[calc(100svh-101px)] flex-col overflow-hidden bg-[#020c18]">
+        <HeroVideo video={hero.video_url} poster={hero.poster_url} overlay={hero.overlay} />
         <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-5 pb-36 pt-16">
           <HeroStagger>
             <HeroItem><p className="inline-flex items-center gap-2.5 text-sm font-semibold uppercase tracking-[.22em] text-accent"><span className="h-px w-10 bg-accent" aria-hidden />{t("home.eyebrow")}</p></HeroItem>
             <HeroItem>
-              <h1 className="display-i mt-6 max-w-[11ch] text-[clamp(4.2rem,12.5vw,12.5rem)] text-ink [text-wrap:balance]">
+              <h1 className="display-i mt-6 max-w-[12ch] text-[clamp(3.6rem,9vw,9.5rem)] text-ink [text-wrap:balance]">
                 {words.join(" ")} <span className="bg-gradient-to-r from-accent via-ink to-sun bg-clip-text pr-4 text-transparent">{last}</span>
               </h1>
             </HeroItem>
-            <HeroItem><p className="mt-8 max-w-xl text-lg leading-relaxed text-ink/70 md:text-xl">{t("home.intro")}</p></HeroItem>
+            <HeroItem><p className="mt-8 max-w-xl text-lg leading-relaxed text-ink/80 md:text-xl [text-shadow:0_1px_12px_rgba(0,0,0,.4)]">{hero.subtext || t("home.intro")}</p></HeroItem>
             <HeroItem className="mt-10 flex flex-wrap items-center gap-4">
-              <Link href="/brands/ezzy" className="btn btn-sun group min-h-14 px-8 text-lg">{t("home.shopEzzy")}<ArrowRight className="size-5 transition-transform group-hover:translate-x-1" aria-hidden /></Link>
-              <Link href="/trade" className="btn btn-glass min-h-14 px-7 text-lg">{t("home.tradePortal")}</Link>
+              <Link href={hero.cta1_href || "/brands/ezzy"} className="btn btn-sun group min-h-14 px-8 text-lg">{hero.cta1_label || t("home.shopEzzy")}<ArrowRight className="size-5 transition-transform group-hover:translate-x-1" aria-hidden /></Link>
+              <Link href={hero.cta2_href || "/trade"} className="btn btn-glass min-h-14 px-7 text-lg">{hero.cta2_label || t("home.tradePortal")}</Link>
             </HeroItem>
             <HeroItem>
               <dl className="mt-16 flex flex-wrap gap-x-14 gap-y-6">

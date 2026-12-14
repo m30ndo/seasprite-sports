@@ -236,3 +236,29 @@ export async function saveSettings(fd: FormData) {
   await supabaseAdmin().from("settings").upsert({ key: "shipping", value: { free_over_pence: pence(fd.get("free_over")) ?? 5000, flat_pence: pence(fd.get("flat")) ?? 795 } });
   revalidatePath("/admin/settings");
 }
+
+/* ---------- Home page hero ---------- */
+const MEDIA = "site-media";
+export async function heroUploadUrl(kind: "video" | "poster", filename: string) {
+  await requireStaff();
+  const sb = supabaseAdmin();
+  const { data: buckets } = await sb.storage.listBuckets();
+  if (!buckets?.some((b) => b.name === MEDIA)) await sb.storage.createBucket(MEDIA, { public: true });
+  const ext = (filename.split(".").pop() || (kind === "video" ? "mp4" : "jpg")).toLowerCase().replace(/[^a-z0-9]/g, "");
+  const path = `hero/${kind}-${Date.now()}.${ext}`;
+  const { data, error } = await sb.storage.from(MEDIA).createSignedUploadUrl(path);
+  if (error || !data) return { error: error?.message ?? "Could not start the upload" };
+  return { path, token: data.token, publicUrl: sb.storage.from(MEDIA).getPublicUrl(path).data.publicUrl };
+}
+
+export async function saveHero(fd: FormData) {
+  await requireStaff();
+  const s = (k: string) => String(fd.get(k) ?? "").trim();
+  await supabaseAdmin().from("settings").upsert({ key: "hero", value: {
+    video_url: s("video_url"), poster_url: s("poster_url"), heading: s("heading"), subtext: s("subtext"),
+    cta1_label: s("cta1_label"), cta1_href: s("cta1_href") || "/brands/ezzy", cta2_label: s("cta2_label"), cta2_href: s("cta2_href") || "/trade",
+    overlay: Math.min(90, Math.max(0, Number(s("overlay")) || 55)), import_tried: true,
+  } });
+  revalidatePath("/");
+  revalidatePath("/admin/homepage");
+}

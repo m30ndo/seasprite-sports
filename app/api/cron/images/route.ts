@@ -50,6 +50,39 @@ async function copy(sb: ReturnType<typeof supabaseAdmin>, src: string, path: str
   return sb.storage.from(BUCKET).getPublicUrl(file).data.publicUrl;
 }
 
+
+/** Copies the background video (and its poster) from the old home page into the hero settings, once. */
+async function importHeroVideo(sb: ReturnType<typeof supabaseAdmin>) {
+  const { data } = await sb.from("settings").select("value").eq("key", "hero").maybeSingle();
+  const hero = (data?.value ?? {}) as Record<string, unknown>;
+  if (hero.video_url || hero.import_tried) return null;
+  const html = await (await fetch(`${SHOP}/`, { cache: "no-store" })).text();
+  const abs = (u: string) => (u.startsWith("//") ? `https:${u}` : u.startsWith("/") ? `${SHOP}${u}` : u).replace(/&amp;/g, "&");
+  const mp4s = [...html.matchAll(/(?:https?:)?\/\/[^"'\s)]+?\.mp4[^"'\s)]*/g)].map((m) => abs(m[0]));
+  const posters = [...html.matchAll(/poster="([^"]+)"/g)].map((m) => abs(m[1]));
+  const embeds = [...html.matchAll(/(?:youtube\.com\/embed|player\.vimeo\.com\/video)\/[\w-]+/g)].map((m) => m[0]);
+  const pick = mp4s.find((u) => /720p/i.test(u)) ?? mp4s.find((u) => /1080p/i.test(u)) ?? mp4s[0];
+  const note = { import_tried: new Date().toISOString(), import_found: { mp4s: mp4s.slice(0, 6), posters: posters.slice(0, 3), embeds: embeds.slice(0, 3) } };
+  if (!pick) {
+    await sb.from("settings").upsert({ key: "hero", value: { ...hero, ...note } });
+    return "no mp4 on the home page";
+  }
+  const { data: buckets } = await sb.storage.listBuckets();
+  if (!buckets?.some((b) => b.name === "site-media")) await sb.storage.createBucket("site-media", { public: true });
+  const up = async (src: string, path: string) => {
+    const r = await fetch(src, { cache: "no-store" });
+    if (!r.ok) throw new Error(`fetch ${r.status}`);
+    const type = r.headers.get("content-type") ?? "application/octet-stream";
+    const { error } = await sb.storage.from("site-media").upload(path, await r.arrayBuffer(), { contentType: type, upsert: true });
+    if (error) throw error;
+    return sb.storage.from("site-media").getPublicUrl(path).data.publicUrl;
+  };
+  const video_url = await up(pick, "hero/video-imported.mp4");
+  const poster_url = posters[0] ? await up(posters[0], "hero/poster-imported.jpg").catch(() => "") : "";
+  await sb.from("settings").upsert({ key: "hero", value: { ...hero, ...note, video_url, poster_url: (hero.poster_url as string) || poster_url } });
+  return "video imported";
+}
+
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
   if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
@@ -61,7 +94,8 @@ export async function GET(req: Request) {
     sb.from("brands").select("id, slug, name, hero_url"),
     sb.from("products").select("id, slug, name, brand_id").is("image_url", null).order("sort"),
   ]);
-  const report = { products: 0, brands: 0, unmatched: [] as string[], failed: [] as string[], remaining: 0 };
+  const heroVideo = await importHeroVideo(sb).catch((e) => `hero video failed: ${(e as Error).message}`);
+  const report = { heroVideo, products: 0, brands: 0, unmatched: [] as string[], failed: [] as string[], remaining: 0 };
 
   const shop = (await shopify<SProduct>("/products.json", "products")).filter((s) => s.images?.length);
   const brandName = new Map((brands ?? []).map((b) => [b.id, b.name.toLowerCase()]));

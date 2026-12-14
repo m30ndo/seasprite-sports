@@ -51,8 +51,8 @@ export function MobileMenu({ brands, contact, extras }: { brands: NavBrand[]; co
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="ml-1 grid size-11 cursor-pointer place-items-center rounded-full bg-navy text-page transition hover:bg-accent hover:text-on-accent" aria-label={t("header.menu")} aria-expanded={open}>
-        <Menu className="size-6" aria-hidden />
+      <button type="button" onClick={() => setOpen(true)} className="-mr-2 ml-1 grid size-11 cursor-pointer place-items-center text-ink transition hover:text-accent" aria-label={t("header.menu")} aria-expanded={open}>
+        <Menu className="size-8" strokeWidth={2.25} aria-hidden />
       </button>
       {mounted && createPortal(
         <AnimatePresence>

@@ -2,7 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { supabaseAdmin } from "@/lib/supabase";
 import { date, dateTime, money } from "@/lib/format";
-import { PageTitle } from "@/components/ui";
+import { OrderPill } from "@/components/ui";
+import { AdminTitle, Avatar } from "@/components/admin-ui";
+import { ArrowLeft, KeyRound, MessageSquareText, Receipt, Users } from "lucide-react";
 import { addNote, addTradeUser, removeTradeUser, revokeKeyAdmin, saveTradeAccount } from "@/app/admin/actions";
 
 export default async function TradeAccountPage({ params }: { params: Promise<{ id: string }> }) {
@@ -26,9 +28,19 @@ export default async function TradeAccountPage({ params }: { params: Promise<{ i
   );
   return (
     <>
-      <PageTitle eyebrow={`Trade account · since ${date(a.created_at)}`} title={a.company_name} />
+      <Link href="/admin/trade" className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-navy/70 hover:text-ocean"><ArrowLeft className="size-4" aria-hidden />All trade accounts</Link>
+      <AdminTitle title={a.company_name} icon={<span className="display text-xl">{a.company_name.split(/\s+/).slice(0, 2).map((w: string) => w[0]).join("").toUpperCase()}</span>} sub={`Trade account since ${date(a.created_at)}${a.contact_name ? ` · ${a.contact_name}` : ""}`}>
+        <span className={`pill capitalize ${a.status === "approved" ? "bg-kelp/15 text-kelp" : a.status === "pending" ? "bg-sun/20 text-sun-ink" : a.status === "suspended" ? "bg-coral/10 text-coral" : "bg-navy/8"}`}>{a.status}</span>
+        <span className="pill bg-navy text-white capitalize">{a.price_tier}{Number(a.extra_discount_pct) > 0 ? ` −${a.extra_discount_pct}%` : ""}</span>
+      </AdminTitle>
+      <div className="mb-6 grid gap-4 sm:grid-cols-3">
+        {[["Recent orders", String(orders?.length ?? 0)], ["Spend (last 10)", money((orders ?? []).filter((o) => !["cancelled", "refunded"].includes(o.status)).reduce((n, o) => n + o.total_pence, 0))], ["Live API keys", String((keys ?? []).filter((k) => !k.revoked_at).length)]].map(([l, v]) => (
+          <div key={l} className="card p-5"><p className="text-sm text-navy/72">{l}</p><p className="display tnum mt-2 text-3xl normal-case!">{v}</p></div>
+        ))}
+      </div>
       <div className="grid gap-6 xl:grid-cols-[1fr_380px]">
-        <form action={saveTradeAccount.bind(null, a.id)} className="card grid gap-4 bg-white p-6 md:grid-cols-2">
+        <form action={saveTradeAccount.bind(null, a.id)} className="card grid content-start gap-4 p-6 md:grid-cols-2">
+          <h2 className="font-bold md:col-span-2">Account details</h2>
           {field("company_name", "Business name", a.company_name)}
           {field("contact_name", "Contact", a.contact_name)}
           {field("email", "Email", a.email, "email")}
@@ -42,38 +54,38 @@ export default async function TradeAccountPage({ params }: { params: Promise<{ i
           <fieldset className="md:col-span-2">
             <legend className="label">Catalogues this account (and its API keys) can see</legend>
             <label className="mb-2 flex items-center gap-2 text-sm font-semibold"><input type="checkbox" name="all_catalogs" defaultChecked={a.all_catalogs} /> Everything sold to trade</label>
-            <div className="flex flex-wrap gap-4">{catalogs?.map((c) => <label key={c.id} className="flex items-center gap-2 text-sm"><input type="checkbox" name="catalog_ids" value={c.id} defaultChecked={chosen.has(c.id)} /> {c.name}</label>)}</div>
+            <div className="flex flex-wrap gap-2">{catalogs?.map((c) => <label key={c.id} className="flex cursor-pointer items-center gap-2 rounded-xl border border-line px-3 py-2 text-sm has-checked:border-ocean has-checked:bg-ocean/5"><input type="checkbox" name="catalog_ids" value={c.id} defaultChecked={chosen.has(c.id)} /> {c.name}</label>)}</div>
             <Link href="/admin/catalogs" className="mt-2 inline-block text-xs text-ocean">Manage catalogues →</Link>
           </fieldset>
           <div className="md:col-span-2"><label className="label" htmlFor="notes">Internal notes</label><textarea id="notes" name="notes" defaultValue={a.notes ?? ""} rows={3} className="input" /></div>
           <div><button className="btn btn-primary">Save account</button></div>
         </form>
         <aside className="space-y-4">
-          <div className="card bg-white p-5">
-            <p className="font-bold">Logins</p>
-            <ul className="mt-2 space-y-1 text-sm">{users?.map((u) => (
-              <li key={u.user_id} className="flex justify-between">{emails.get(u.user_id) ?? u.user_id}<form action={removeTradeUser.bind(null, a.id, u.user_id)}><button className="text-xs text-coral">Remove</button></form></li>
-            ))}{!users?.length && <li className="text-navy/50">No logins yet.</li>}</ul>
+          <div className="card p-5">
+            <p className="flex items-center gap-2 font-bold"><Users className="size-4 text-ocean" aria-hidden />Logins</p>
+            <ul className="mt-3 space-y-2 text-sm">{users?.map((u) => (
+              <li key={u.user_id} className="flex items-center gap-2"><Avatar name={emails.get(u.user_id)} /><span className="min-w-0 flex-1 truncate">{emails.get(u.user_id) ?? u.user_id}</span><form action={removeTradeUser.bind(null, a.id, u.user_id)}><button className="text-xs text-coral">Remove</button></form></li>
+            ))}{!users?.length && <li className="text-navy/70">No logins yet.</li>}</ul>
             <form action={addTradeUser.bind(null, a.id)} className="mt-3 flex gap-2"><input name="email" type="email" placeholder="email to invite" required className="input py-1.5!" aria-label="Email" /><button className="btn btn-ghost btn-sm">Add</button></form>
           </div>
-          <div className="card bg-white p-5">
-            <p className="font-bold">API access</p>
-            <ul className="mt-2 space-y-1 text-sm">{keys?.map((k) => (
-              <li key={k.id} className="flex justify-between gap-2"><span>{k.name} <span className="text-xs text-navy/50">{k.prefix}… · {k.revoked_at ? "revoked" : k.last_used_at ? `used ${dateTime(k.last_used_at)}` : "unused"}</span></span>{!k.revoked_at && <form action={revokeKeyAdmin.bind(null, a.id, k.id)}><button className="text-xs text-coral">Revoke</button></form>}</li>
-            ))}{!keys?.length && <li className="text-navy/50">The customer creates keys in their portal.</li>}</ul>
-            {hook && <p className="mt-2 break-all text-xs text-navy/60">Webhook: {hook.url} {hook.last_sent_at && `(last HTTP ${hook.last_status})`}</p>}
+          <div className="card p-5">
+            <p className="flex items-center gap-2 font-bold"><KeyRound className="size-4 text-ocean" aria-hidden />API access</p>
+            <ul className="mt-3 space-y-2 text-sm">{keys?.map((k) => (
+              <li key={k.id} className="flex justify-between gap-2"><span>{k.name} <span className="text-xs text-navy/70">{k.prefix}… · {k.revoked_at ? "revoked" : k.last_used_at ? `used ${dateTime(k.last_used_at)}` : "unused"}</span></span>{!k.revoked_at && <form action={revokeKeyAdmin.bind(null, a.id, k.id)}><button className="text-xs text-coral">Revoke</button></form>}</li>
+            ))}{!keys?.length && <li className="text-navy/70">The customer creates keys in their portal.</li>}</ul>
+            {hook && <p className="mt-2 break-all text-xs text-navy/70">Webhook: {hook.url} {hook.last_sent_at && `(last HTTP ${hook.last_status})`}</p>}
           </div>
-          <div className="card bg-white p-5">
-            <p className="font-bold">Orders</p>
-            <ul className="mt-2 space-y-1 text-sm">{orders?.map((o) => <li key={o.id} className="flex justify-between"><Link href={`/admin/orders/${o.id}`} className="text-ocean">#{o.number}</Link><span className="capitalize">{o.status}</span><span className="tnum">{money(o.total_pence)}</span></li>)}{!orders?.length && <li className="text-navy/50">None yet.</li>}</ul>
+          <div className="card p-5">
+            <p className="flex items-center gap-2 font-bold"><Receipt className="size-4 text-ocean" aria-hidden />Orders</p>
+            <ul className="mt-3 space-y-2 text-sm">{orders?.map((o) => <li key={o.id} className="flex items-center justify-between gap-2"><Link href={`/admin/orders/${o.id}`} className="font-semibold text-ocean hover:underline">#{o.number}</Link><OrderPill status={o.status} label={o.status.replace("_", " ")} /><span className="tnum ml-auto font-semibold">{money(o.total_pence)}</span></li>)}{!orders?.length && <li className="text-navy/70">None yet.</li>}</ul>
           </div>
-          <div className="card bg-white p-5">
-            <p className="font-bold">Activity</p>
+          <div className="card p-5">
+            <p className="flex items-center gap-2 font-bold"><MessageSquareText className="size-4 text-ocean" aria-hidden />Activity</p>
             <form action={addNote.bind(null, a.id)} className="mt-2 space-y-2">
               <div className="flex gap-2"><select name="kind" className="input w-auto! py-1.5!" aria-label="Type"><option value="note">Note</option><option value="call">Call</option><option value="email">Email</option><option value="meeting">Meeting</option></select><input name="body" placeholder="What happened?" className="input py-1.5!" aria-label="Note" /></div>
               <button className="btn btn-ghost btn-sm">Log it</button>
             </form>
-            <ul className="mt-3 space-y-2 text-sm">{notes?.map((n) => <li key={n.id}><span className="text-xs text-navy/50">{dateTime(n.created_at)} · {n.kind}</span><br />{n.body}</li>)}</ul>
+            <ul className="mt-3 space-y-2 text-sm">{notes?.map((n) => <li key={n.id}><span className="text-xs text-navy/70">{dateTime(n.created_at)} · {n.kind}</span><br />{n.body}</li>)}</ul>
           </div>
         </aside>
       </div>

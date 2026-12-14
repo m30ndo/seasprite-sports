@@ -4,7 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 import { heroUploadUrl } from "@/app/admin/actions";
 
 /** Uploads straight from the browser to Supabase Storage (videos are too big to pass through the server). */
-export function MediaField({ name, kind, label, initial, accept, hint }: { name: string; kind: "video" | "poster"; label: string; initial: string; accept: string; hint: string }) {
+export function MediaField({ name, kind, label, initial, accept, hint }: { name: string; kind: "video" | "poster" | "product"; label: string; initial: string; accept: string; hint: string }) {
   const [url, setUrl] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -26,15 +26,15 @@ export function MediaField({ name, kind, label, initial, accept, hint }: { name:
         {url ? (kind === "video"
           ? <video src={url} className="aspect-video w-full object-cover" muted loop autoPlay playsInline />
           // eslint-disable-next-line @next/next/no-img-element
-          : <img src={url} alt="" className="aspect-video w-full object-cover" />)
-          : <div className="grid aspect-video place-items-center text-sm text-navy/50">Nothing uploaded yet</div>}
+          : <img src={url} alt="" className={kind === "product" ? "aspect-square w-full bg-white object-contain p-4" : "aspect-video w-full object-cover"} />)
+          : <div className={`grid ${kind === "product" ? "aspect-square" : "aspect-video"} place-items-center text-sm text-navy/70`}>Nothing uploaded yet</div>}
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <label className="btn btn-ghost btn-sm cursor-pointer">{busy ? "Uploading…" : url ? "Replace" : "Upload"}
           <input type="file" accept={accept} className="sr-only" disabled={busy} onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
         </label>
         {url && <button type="button" className="btn btn-ghost btn-sm" onClick={() => setUrl("")}>Remove</button>}
-        <span className="text-xs text-navy/55">{hint}</span>
+        <span className="text-xs text-navy/70">{hint}</span>
       </div>
       <input id={name} name={name} value={url} onChange={(e) => setUrl(e.target.value)} className="input text-xs" placeholder="…or paste a URL" />
       {err && <p className="text-sm text-coral">{err}</p>}

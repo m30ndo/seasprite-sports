@@ -239,13 +239,13 @@ export async function saveSettings(fd: FormData) {
 
 /* ---------- Home page hero ---------- */
 const MEDIA = "site-media";
-export async function heroUploadUrl(kind: "video" | "poster", filename: string) {
+export async function heroUploadUrl(kind: "video" | "poster" | "product", filename: string) {
   await requireStaff();
   const sb = supabaseAdmin();
   const { data: buckets } = await sb.storage.listBuckets();
   if (!buckets?.some((b) => b.name === MEDIA)) await sb.storage.createBucket(MEDIA, { public: true });
   const ext = (filename.split(".").pop() || (kind === "video" ? "mp4" : "jpg")).toLowerCase().replace(/[^a-z0-9]/g, "");
-  const path = `hero/${kind}-${Date.now()}.${ext}`;
+  const path = kind === "product" ? `products/${Date.now()}.${ext}` : `hero/${kind}-${Date.now()}.${ext}`;
   const { data, error } = await sb.storage.from(MEDIA).createSignedUploadUrl(path);
   if (error || !data) return { error: error?.message ?? "Could not start the upload" };
   return { path, token: data.token, publicUrl: sb.storage.from(MEDIA).getPublicUrl(path).data.publicUrl };

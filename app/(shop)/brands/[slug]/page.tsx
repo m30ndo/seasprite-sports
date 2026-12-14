@@ -35,7 +35,7 @@ export default async function BrandPage({ params, searchParams }: { params: Prom
       <div className="mx-auto max-w-7xl px-5 pb-16 pt-14">
         <p className="eyebrow text-sun">{brandTagline(t.locale, brand.slug, brand.tagline)}</p>
         <h1 className="display mt-3 text-6xl md:text-8xl">{brand.name}</h1>
-        <p className="mt-4 text-sm text-ink/60">{t("home.productCount", { n: products.length }).replace(" →", "")}</p>
+        <p className="mt-4 text-sm text-ink/72">{t("home.productCount", { n: products.length }).replace(" →", "")}</p>
       </div>
     </section>
     <div className="mx-auto max-w-7xl px-5 py-10">
@@ -50,7 +50,7 @@ export default async function BrandPage({ params, searchParams }: { params: Prom
                     className={`group relative flex h-full flex-col gap-3 overflow-hidden rounded-2xl border p-4 transition duration-300 hover:-translate-y-0.5 motion-reduce:transition-none ${on ? "border-accent bg-accent text-on-accent shadow-[0_18px_40px_-18px_rgba(58,209,255,.7)]" : "border-ink/10 bg-ink/[.03] text-ink hover:border-accent/50 hover:bg-accent/[.06]"}`}>
                     {x.slug ? <CategoryGlyph slug={x.slug} className={`size-11 ${on ? "text-on-accent" : "text-accent"}`} /> : <LayoutGrid className={`size-11 p-1.5 ${on ? "text-on-accent" : "text-accent"}`} strokeWidth={1.4} aria-hidden />}
                     <span className="font-[family-name:var(--font-display)] text-lg font-bold uppercase leading-tight tracking-wide">{x.name}</span>
-                    <span className={`tnum absolute right-3 top-3 rounded-full px-2 py-0.5 text-xs font-bold ${on ? "bg-page/15 text-on-accent" : "bg-ink/[.06] text-ink/60"}`}>{x.n}</span>
+                    <span className={`tnum absolute right-3 top-3 rounded-full px-2 py-0.5 text-xs font-bold ${on ? "bg-page/15 text-on-accent" : "bg-ink/[.06] text-ink/72"}`}>{x.n}</span>
                   </Link>
                 </li>
               );
@@ -58,7 +58,7 @@ export default async function BrandPage({ params, searchParams }: { params: Prom
           </ul>
           <div className="mb-8 flex items-baseline justify-between border-b border-ink/10 pb-4">
             <h2 className="display-i text-4xl text-ink md:text-5xl">{active ? categoryName(t.locale, active.slug, active.name) : t("brand.all")}</h2>
-            <span className="tnum text-sm text-ink/50">{t("header.items", { n: list.length })}</span>
+            <span className="tnum text-sm text-ink/70">{t("header.items", { n: list.length })}</span>
           </div>
         </>
       )}

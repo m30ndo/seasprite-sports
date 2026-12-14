@@ -51,7 +51,7 @@ export function VariantPicker({ product, variants }: { product: { name: string; 
               return (
                 <button key={val} type="button" onClick={() => setSel((s) => ({ ...s, [n]: val }))}
                   aria-pressed={on}
-                  className={`relative min-w-12 cursor-pointer rounded-xl border px-3.5 py-2.5 text-sm font-semibold transition duration-200 ${on ? "border-accent bg-accent text-on-accent shadow-[0_8px_24px_-10px_rgba(58,209,255,.8)]" : "border-ink/15 bg-ink/[.04] text-ink hover:-translate-y-0.5 hover:border-accent/60"} ${ok || on ? "" : "text-ink/35! line-through decoration-ink/30"}`}>
+                  className={`relative min-w-12 cursor-pointer rounded-xl border px-3.5 py-2.5 text-sm font-semibold transition duration-200 ${on ? "border-accent bg-accent text-on-accent shadow-[0_8px_24px_-10px_rgba(58,209,255,.8)]" : "border-ink/15 bg-ink/[.04] text-ink hover:-translate-y-0.5 hover:border-accent/60"} ${ok || on ? "" : "text-ink/65! line-through decoration-ink/30"}`}>
                   {valLabel(n, val)}
                 </button>
               );
@@ -64,7 +64,7 @@ export function VariantPicker({ product, variants }: { product: { name: string; 
           <StockPill status={current.status} />
           {current.status !== "in_stock" && current.due && <span className="text-navy/70">{t("catalog.due")}: {current.due}</span>}
           {current.status === "special_order" && <span className="text-navy/70">{t("product.madeToOrder")}</span>}
-          <span className="text-navy/40">{t("common.sku", { sku: current.sku })}</span>
+          <span className="text-navy/65">{t("common.sku", { sku: current.sku })}</span>
         </div>
       )}
       <div className="flex flex-wrap items-center gap-3">

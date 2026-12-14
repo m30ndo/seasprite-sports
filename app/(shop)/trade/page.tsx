@@ -64,7 +64,7 @@ export default async function TradeHome() {
         <div>
           <p className="eyebrow inline-flex items-center gap-2 text-sun"><BadgeCheck className="size-4" aria-hidden />{t("trade.portal")}</p>
           <h1 className="display mt-3 text-4xl md:text-6xl">{account.company_name}</h1>
-          <p className="mt-3 text-sm text-ink/60">{t("trade.brands", { list: brands.join(", ") })}{Number(account.extra_discount_pct) > 0 && ` · ${t("trade.extraDiscount", { n: account.extra_discount_pct })}`} · {t("trade.terms", { terms: account.payment_terms === "net30" ? t("trade.termsNet30") : account.payment_terms === "card" ? t("trade.termsCard") : t("trade.termsProforma") })}</p>
+          <p className="mt-3 text-sm text-ink/72">{t("trade.brands", { list: brands.join(", ") })}{Number(account.extra_discount_pct) > 0 && ` · ${t("trade.extraDiscount", { n: account.extra_discount_pct })}`} · {t("trade.terms", { terms: account.payment_terms === "net30" ? t("trade.termsNet30") : account.payment_terms === "card" ? t("trade.termsCard") : t("trade.termsProforma") })}</p>
         </div>
         <div className="flex flex-wrap gap-2"><Link href="/trade/catalog" className="btn btn-sun"><ScrollText className="size-4" aria-hidden />{t("trade.priceList")}</Link><Link href="/trade/api" className="btn btn-glass"><Code2 className="size-4" aria-hidden />{t("trade.apiFeeds")}</Link></div>
       </div>
@@ -82,7 +82,7 @@ export default async function TradeHome() {
         <thead><tr><th>{t("common.order")}</th><th>{t("trade.yourRef")}</th><th>{t("common.date")}</th><th>{t("common.status")}</th><th className="text-right">{t("trade.totalIncVat")}</th></tr></thead>
         <tbody>{orders?.length ? orders.map((o) => (
           <tr key={o.id}><td className="font-semibold">#{o.number}</td><td>{o.customer_ref ?? "–"}</td><td>{date(o.created_at)}</td><td><OrderPill status={o.status} label={t(`orderStatus.${o.status}` as MessageKey)} /></td><td className="tnum text-right font-semibold">{money(o.total_pence)}</td></tr>
-        )) : <tr><td colSpan={5} className="py-8 text-center text-navy/50">{t("common.noOrders")}</td></tr>}</tbody>
+        )) : <tr><td colSpan={5} className="py-8 text-center text-navy/70">{t("common.noOrders")}</td></tr>}</tbody>
       </table>
       </div>
     </div>

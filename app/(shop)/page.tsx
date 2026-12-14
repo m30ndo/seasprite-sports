@@ -5,9 +5,8 @@ import { HeroVideo } from "@/components/hero-video";
 import { getHero } from "@/lib/hero";
 import { money } from "@/lib/format";
 import { getT } from "@/lib/i18n/server";
-import { brandTagline } from "@/lib/i18n/content";
 import { HeroItem, HeroStagger, Reveal, StaggerGrid, StaggerItem, Lift } from "@/components/motion";
-import { ArrowRight, ArrowUpRight, BadgePoundSterling, MessagesSquare, Truck, Wrench } from "lucide-react";
+import { ArrowRight, BadgePoundSterling, MessagesSquare, Truck, Wrench } from "lucide-react";
 
 export const revalidate = 60;
 
@@ -44,7 +43,7 @@ export default async function Home() {
             <HeroItem>
               <dl className="mt-16 flex flex-wrap gap-x-14 gap-y-6">
                 {[[totalProducts, t("ui.statProducts")], [brands.length, t("ui.statBrands")]].map(([n, l], i) => (
-                  <div key={i}><dd className={`display-i tnum text-6xl ${i === 1 ? "text-sun" : "text-ink"}`}>{n}</dd><dt className="mt-1 text-sm uppercase tracking-[.14em] text-ink/50">{l}</dt></div>
+                  <div key={i}><dd className={`display-i tnum text-6xl ${i === 1 ? "text-sun" : "text-ink"}`}>{n}</dd><dt className="mt-1 text-sm uppercase tracking-[.14em] text-ink/70">{l}</dt></div>
                 ))}
               </dl>
             </HeroItem>
@@ -82,32 +81,30 @@ export default async function Home() {
         })}
       </section>
 
-      {/* ───────── BRANDS ───────── */}
-      <section className="mx-auto max-w-7xl px-5 pt-28">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <h2 className="display-i text-[clamp(3.5rem,8vw,7.5rem)] text-ink">{t("home.ourBrands")}</h2>
-          
+      {/* ───────── BRANDS (logo marquee) ───────── */}
+      <section className="pt-20" aria-labelledby="brands-h">
+        <div className="mx-auto flex max-w-7xl items-end justify-between gap-6 px-5">
+          <h2 id="brands-h" className="text-sm font-semibold uppercase tracking-[.22em] text-accent">{t("home.ourBrands")}</h2>
         </div>
-        <ul className="mt-10 border-t border-ink/10">
-          {brands.map((b, i) => (
-            <li key={b.id}>
-              <Reveal delay={Math.min(i, 6) * 0.04}>
-                <Link href={`/brands/${b.slug}`} className="group relative flex items-center gap-6 overflow-hidden border-b border-ink/10 py-6 md:py-7">
-                  <span className="absolute inset-0 origin-left scale-x-0 bg-gradient-to-r from-ocean/30 via-accent/10 to-transparent transition-transform duration-500 ease-out group-hover:scale-x-100 motion-reduce:transition-none" aria-hidden />
-                  <span className="tnum relative w-10 text-sm font-semibold text-ink/35">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="display-i relative flex-1 text-5xl text-ink transition-transform duration-500 group-hover:translate-x-3 motion-reduce:transition-none md:text-7xl">{b.name}</span>
-                  <span className="relative hidden max-w-xs text-right text-sm text-ink/55 md:block">{brandTagline(t.locale, b.slug, b.tagline)}</span>
-                  <span className="tnum relative hidden w-28 text-right text-sm font-semibold text-accent sm:block">{t("home.productCount", { n: b.productCount }).replace(" →", "")}</span>
-                  <span className="relative grid size-12 shrink-0 place-items-center rounded-full border border-ink/15 transition group-hover:rotate-45 group-hover:border-accent group-hover:bg-accent group-hover:text-on-accent motion-reduce:transition-none"><ArrowUpRight className="size-5" aria-hidden /></span>
+        <div className="logo-marquee group relative mt-6 overflow-hidden border-y border-line py-8 [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">
+          <ul className="marquee-track flex w-max items-center gap-6 [animation-duration:40s] group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused]">
+            {[0, 1].flatMap((copy) => brands.map((b) => (
+              <li key={`${copy}-${b.id}`} aria-hidden={copy === 1 || undefined}>
+                <Link href={`/brands/${b.slug}`} tabIndex={copy === 1 ? -1 : undefined} aria-label={b.name}
+                  className="flex h-20 w-48 items-center justify-center rounded-2xl px-6 transition hover:bg-ink/[.04] md:w-56">
+                  {b.logo_url?.startsWith("http")
+                    // eslint-disable-next-line @next/next/no-img-element
+                    ? <img src={b.logo_url} alt="" loading="lazy" className="brand-logo max-h-12 w-auto max-w-full object-contain" />
+                    : <span className="display-i whitespace-nowrap text-4xl text-navy/70 transition group-hover:text-navy/65 hover:text-navy!">{b.name}</span>}
                 </Link>
-              </Reveal>
-            </li>
-          ))}
-        </ul>
+              </li>
+            )))}
+          </ul>
+        </div>
       </section>
 
       {/* ───────── FAVOURITES ───────── */}
-      <section className="mx-auto max-w-7xl px-5 pt-32">
+      <section className="mx-auto max-w-7xl px-5 pt-20">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div><p className="text-sm font-semibold uppercase tracking-[.22em] text-accent">{t("home.inShop")}</p><h2 className="display-i mt-3 text-[clamp(3.5rem,8vw,7.5rem)] text-ink">{t("home.favourites")}</h2></div>
           <Link href="/search" className="btn btn-ghost">{t("home.browseAll")}</Link>
@@ -117,15 +114,8 @@ export default async function Home() {
         </StaggerGrid>
       </section>
 
-      {/* ───────── STATEMENT ───────── */}
-      <section className="mt-32 overflow-hidden border-y border-ink/10 py-10" aria-hidden>
-        <div className="marquee-track flex w-max gap-16 [animation-duration:30s]">
-          {Array.from({ length: 6 }).map((_, i) => <span key={i} className={`display-i whitespace-nowrap text-[clamp(4rem,9vw,8rem)] ${i % 2 ? "outline-text text-accent/60" : "text-ink"}`}>{brands[i % brands.length]?.name} ✦</span>)}
-        </div>
-      </section>
-
       {/* ───────── TRADE + REPAIR ───────── */}
-      <section className="mx-auto mt-32 grid max-w-7xl gap-5 px-5 lg:grid-cols-12">
+      <section className="mx-auto mt-24 grid max-w-7xl gap-5 px-5 lg:grid-cols-12">
         <Reveal theme="dark" className="noise relative overflow-hidden rounded-[30px] bg-[radial-gradient(120%_120%_at_0%_0%,#0a4f96_0%,#03203e_55%,#021426_100%)] p-8 ring-1 ring-ink/10 md:p-14 lg:col-span-8">
           <div className="grid-lines absolute inset-0 [mask-image:radial-gradient(80%_80%_at_100%_0%,#000,transparent)]" aria-hidden />
           <div className="relative grid gap-12 md:grid-cols-2">
@@ -137,13 +127,13 @@ export default async function Home() {
             </div>
             <div className="self-end rounded-2xl border border-ink/10 bg-black/40 p-5 font-mono text-[13px] leading-relaxed text-ink/80 shadow-[0_30px_60px_-20px_rgba(0,0,0,.8)]">
               <p className="mb-4 flex gap-1.5" aria-hidden><span className="size-3 rounded-full bg-coral/80" /><span className="size-3 rounded-full bg-sun/80" /><span className="size-3 rounded-full bg-kelp/80" /></p>
-              <p className="text-ink/40"># {t("ui.apiTitle")}</p>
+              <p className="text-ink/65"># {t("ui.apiTitle")}</p>
               <p><span className="text-sun">GET</span> /api/v1/stock?brand=ezzy</p>
-              <p className="mt-3 text-ink/40">{"{"}</p>
+              <p className="mt-3 text-ink/65">{"{"}</p>
               <p className="pl-4">&quot;sku&quot;: <span className="text-accent">&quot;EZ-WAVE-4.7-GREEN&quot;</span>,</p>
               <p className="pl-4">&quot;status&quot;: <span className="text-kelp">&quot;in_stock&quot;</span>,</p>
               <p className="pl-4">&quot;price_ex_vat&quot;: <span className="text-sun">{money(42694)}</span></p>
-              <p className="text-ink/40">{"}"}</p>
+              <p className="text-ink/65">{"}"}</p>
             </div>
           </div>
         </Reveal>
@@ -152,7 +142,7 @@ export default async function Home() {
           <div className="mt-10">
             <p className="text-sm font-semibold uppercase tracking-[.22em] text-accent">{t("home.repairEyebrow")}</p>
             <h2 className="display-i mt-3 text-6xl text-ink">SD Sails</h2>
-            <p className="mt-4 text-sm leading-relaxed text-ink/60">{t("home.repairText")}</p>
+            <p className="mt-4 text-sm leading-relaxed text-ink/72">{t("home.repairText")}</p>
           </div>
         </Reveal>
       </section>

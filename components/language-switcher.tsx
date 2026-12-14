@@ -45,7 +45,7 @@ export function LanguageSwitcher() {
             <li key={l}>
               <button type="button" role="option" aria-selected={l === locale} onClick={() => choose(l)} lang={LOCALE_TAG[l]}
                 className={`flex w-full items-center justify-between px-4 py-2 text-left hover:bg-foam ${l === locale ? "font-bold text-ocean" : ""}`}>
-                {LOCALE_NAMES[l]}<span className="text-xs uppercase text-navy/40">{l}</span>
+                {LOCALE_NAMES[l]}<span className="text-xs uppercase text-navy/65">{l}</span>
               </button>
             </li>
           ))}

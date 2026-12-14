@@ -25,7 +25,14 @@ export function MobileMenu({ brands, contact, extras }: { brands: NavBrand[]; co
   const [open, setOpen] = useState(false);
   const [brand, setBrand] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const on = () => setWide(mq.matches);
+    on(); mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
   useEffect(() => { setOpen(false); }, [path]);
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
@@ -54,17 +61,66 @@ export function MobileMenu({ brands, contact, extras }: { brands: NavBrand[]; co
               <m.button type="button" aria-label={t("header.closeMenu")} onClick={() => setOpen(false)}
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}
                 className="absolute inset-0 bg-[#020c18]/60 backdrop-blur-sm" />
-              <m.aside initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%", transition: { duration: 0.25, ease } }} transition={{ duration: 0.45, ease }}
-                className="absolute inset-y-0 right-0 flex w-full max-w-md flex-col sm:max-w-lg overflow-y-auto bg-page shadow-2xl">
-                <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-page/90 px-5 py-3.5 backdrop-blur">
+              <m.aside initial={wide ? { opacity: 0, y: -24 } : { x: "100%" }} animate={wide ? { opacity: 1, y: 0 } : { x: 0 }}
+                exit={wide ? { opacity: 0, y: -16, transition: { duration: 0.2 } } : { x: "100%", transition: { duration: 0.25, ease } }} transition={{ duration: 0.45, ease }}
+                className="absolute inset-y-0 right-0 flex w-full max-w-md flex-col overflow-y-auto bg-page shadow-2xl sm:max-w-lg lg:inset-0 lg:max-w-none">
+                <div className="sticky top-0 z-10 border-b border-line bg-page/90 backdrop-blur"><div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3.5">
                   <Wordmark className="text-[1.35rem] text-ocean! [[data-theme=dark]_&]:text-white!" />
                   <button type="button" onClick={() => setOpen(false)} className="grid size-10 place-items-center rounded-full bg-foam text-navy transition hover:rotate-90" aria-label={t("header.closeMenu")}><X className="size-5" aria-hidden /></button>
-                </div>
+                </div></div>
 
+                {wide ? (
+                <m.div variants={list} initial="hidden" animate="show" className="mx-auto grid w-full max-w-7xl flex-1 grid-cols-12 gap-10 px-5 py-10">
+                  <div className="col-span-4 flex flex-col gap-6">
+                    <m.form variants={item} action="/search" className="relative">
+                      <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-navy/65" aria-hidden />
+                      <input name="q" autoFocus placeholder={t("header.searchPlaceholder")} aria-label={t("header.search")} className="w-full rounded-2xl border border-line bg-panel py-4 pl-12 pr-4 text-lg text-navy outline-none placeholder:text-navy/65 focus:ring-2 focus:ring-accent" />
+                    </m.form>
+                    <m.div variants={item} className="grid grid-cols-2 gap-3">
+                      {quick.map(({ href, label, Icon, tone }) => (
+                        <Link key={href} href={href} className={`flex items-center gap-3 rounded-2xl px-4 py-4 text-lg font-semibold transition hover:-translate-y-0.5 ${tone}`}>
+                          <Icon className="size-5 shrink-0" aria-hidden />{label}
+                        </Link>
+                      ))}
+                    </m.div>
+                    <m.div variants={item}>
+                      <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[.2em] text-navy/70"><Phone className="size-4 text-accent" aria-hidden />{t("footer.talkToUs")}</p>
+                      <div className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-panel text-sm">
+                        <a href={`tel:${contact.phone.replace(/\s/g, "")}`} className="flex items-center gap-3 px-4 py-3.5 font-semibold text-navy hover:text-accent"><Phone className="size-4 text-accent" aria-hidden />{contact.phone}</a>
+                        <a href={`mailto:${contact.email}`} className="flex items-center gap-3 px-4 py-3.5 font-semibold text-navy hover:text-accent"><Mail className="size-4 text-accent" aria-hidden />{contact.email}</a>
+                        <p className="flex items-start gap-3 px-4 py-3.5 text-navy/72"><MapPin className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />{contact.address}</p>
+                      </div>
+                    </m.div>
+                    {extras && <m.div variants={item} className="flex items-center justify-between rounded-2xl bg-foam px-4 py-2.5">{extras}</m.div>}
+                  </div>
+                  <div className="col-span-8">
+                    <m.p variants={item} className="mb-4 flex items-center gap-2 text-xs font-bold uppercase tracking-[.2em] text-navy/70"><Store className="size-4 text-accent" aria-hidden />{t("header.brands")}</m.p>
+                    <div className="grid grid-cols-2 gap-4 xl:grid-cols-3">
+                      {brands.map((b) => (
+                        <m.div key={b.id} variants={item} className="flex flex-col rounded-3xl border border-line bg-panel p-5 transition hover:border-accent/50 hover:shadow-[0_20px_40px_-24px_rgba(3,32,62,.35)]">
+                          <Link href={`/brands/${b.slug}`} className="group flex items-baseline justify-between gap-3">
+                            <span className="display-i text-4xl text-navy transition group-hover:text-accent">{b.name}</span>
+                            <ArrowUpRight className="size-5 shrink-0 text-navy/65 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" aria-hidden />
+                          </Link>
+                          <ul className="mt-3 flex flex-wrap gap-1.5">
+                            {b.collections.map((c) => (
+                              <li key={c.slug}>
+                                <Link href={`/brands/${b.slug}?c=${c.slug}`} className="flex items-center gap-1.5 rounded-full bg-foam py-1 pl-1.5 pr-3 text-sm font-semibold text-navy transition hover:bg-accent hover:text-on-accent">
+                                  <CategoryGlyph slug={c.slug} className="size-5 shrink-0" />{c.name}
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+                        </m.div>
+                      ))}
+                    </div>
+                  </div>
+                </m.div>
+                ) : (
                 <m.div variants={list} initial="hidden" animate="show" className="flex flex-col gap-7 px-5 pb-10 pt-5">
                   <m.form variants={item} action="/search" className="relative">
-                    <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-navy/45" aria-hidden />
-                    <input name="q" placeholder={t("header.searchPlaceholder")} aria-label={t("header.search")} className="w-full rounded-2xl border border-line bg-panel py-3.5 pl-11 pr-4 text-navy outline-none placeholder:text-navy/45 focus:ring-2 focus:ring-accent" />
+                    <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-navy/65" aria-hidden />
+                    <input name="q" placeholder={t("header.searchPlaceholder")} aria-label={t("header.search")} className="w-full rounded-2xl border border-line bg-panel py-3.5 pl-11 pr-4 text-navy outline-none placeholder:text-navy/65 focus:ring-2 focus:ring-accent" />
                   </m.form>
 
                   <m.div variants={item} className="grid grid-cols-2 gap-2.5">
@@ -76,7 +132,7 @@ export function MobileMenu({ brands, contact, extras }: { brands: NavBrand[]; co
                   </m.div>
 
                   <section>
-                    <m.p variants={item} className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[.2em] text-navy/50"><Store className="size-4 text-accent" aria-hidden />{t("header.brands")}</m.p>
+                    <m.p variants={item} className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[.2em] text-navy/70"><Store className="size-4 text-accent" aria-hidden />{t("header.brands")}</m.p>
                     <ul className="overflow-hidden rounded-2xl border border-line bg-panel">
                       {brands.map((b) => {
                         const on = brand === b.slug;
@@ -85,8 +141,8 @@ export function MobileMenu({ brands, contact, extras }: { brands: NavBrand[]; co
                             <button type="button" onClick={() => setBrand(on ? null : b.slug)} aria-expanded={on}
                               className="flex w-full items-center gap-3 px-4 py-3.5 text-left">
                               <span className="display-i flex-1 text-3xl text-navy">{b.name}</span>
-                              <span className="tnum rounded-full bg-foam px-2 py-0.5 text-xs font-bold text-navy/60">{b.count}</span>
-                              <ChevronDown className={`size-5 text-navy/45 transition-transform duration-300 ${on ? "rotate-180 text-accent" : ""}`} aria-hidden />
+                              <span className="tnum rounded-full bg-foam px-2 py-0.5 text-xs font-bold text-navy/72">{b.count}</span>
+                              <ChevronDown className={`size-5 text-navy/65 transition-transform duration-300 ${on ? "rotate-180 text-accent" : ""}`} aria-hidden />
                             </button>
                             <AnimatePresence initial={false}>
                               {on && (
@@ -109,7 +165,7 @@ export function MobileMenu({ brands, contact, extras }: { brands: NavBrand[]; co
                   </section>
 
                   <section>
-                    <m.p variants={item} className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[.2em] text-navy/50"><Phone className="size-4 text-accent" aria-hidden />{t("footer.talkToUs")}</m.p>
+                    <m.p variants={item} className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[.2em] text-navy/70"><Phone className="size-4 text-accent" aria-hidden />{t("footer.talkToUs")}</m.p>
                     <m.div variants={item} className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-panel text-sm">
                       <a href={`tel:${contact.phone.replace(/\s/g, "")}`} className="flex items-center gap-3 px-4 py-3.5 font-semibold text-navy"><Phone className="size-4 text-accent" aria-hidden />{contact.phone}</a>
                       <a href={`mailto:${contact.email}`} className="flex items-center gap-3 px-4 py-3.5 font-semibold text-navy"><Mail className="size-4 text-accent" aria-hidden />{contact.email}</a>
@@ -119,6 +175,7 @@ export function MobileMenu({ brands, contact, extras }: { brands: NavBrand[]; co
 
                   {extras && <m.div variants={item} className="flex items-center justify-between rounded-2xl bg-foam px-4 py-2.5">{extras}</m.div>}
                 </m.div>
+                )}
               </m.aside>
             </div>
           )}

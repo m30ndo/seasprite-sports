@@ -49,7 +49,7 @@ export default async function ApiPage({ searchParams }: { searchParams: Promise<
 
   return (
     <div className="mx-auto grid max-w-7xl gap-10 px-5 py-12 lg:grid-cols-[1fr_340px]">
-      <article className="min-w-0 space-y-6 [&_code]:rounded [&_code]:bg-foam [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-[13px] [&_h2]:mt-10 [&_h2]:text-xl [&_h2]:font-bold [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:bg-deep [&_pre]:p-4 [&_pre]:text-[13px] [&_pre]:text-ink">
+      <article className="min-w-0 space-y-6 [&_code]:rounded [&_code]:bg-foam [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-[13px] [&_h2]:mt-10 [&_h2]:text-xl [&_h2]:font-bold [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:bg-[#03203e] [&_pre]:p-4 [&_pre]:text-[13px] [&_pre]:text-[#e8f1ff] [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_pre_code]:text-inherit">
         <div><p className="eyebrow text-ocean">{t("api.eyebrow")}</p><h1 className="display mt-2 text-4xl md:text-6xl">{t("api.heading")}</h1></div>
         <p>{t("api.intro")}</p>
 
@@ -87,10 +87,10 @@ export default async function ApiPage({ searchParams }: { searchParams: Promise<
               )}
               <ul className="space-y-3 text-sm">{keys?.length ? keys.map((k) => (
                 <li key={k.id} className="flex items-start justify-between gap-2">
-                  <div><p className="font-medium">{k.name}</p><p className="text-xs text-navy/60">{k.prefix}… · {k.revoked_at ? t("api.revoked") : k.last_used_at ? t("api.used", { date: date(k.last_used_at) }) : t("api.neverUsed")}</p></div>
+                  <div><p className="font-medium">{k.name}</p><p className="text-xs text-navy/72">{k.prefix}… · {k.revoked_at ? t("api.revoked") : k.last_used_at ? t("api.used", { date: date(k.last_used_at) }) : t("api.neverUsed")}</p></div>
                   {!k.revoked_at && <form action={revokeApiKey.bind(null, k.id)}><button className="text-xs text-coral">{t("api.revoke")}</button></form>}
                 </li>
-              )) : <li className="text-navy/50">{t("api.noKeys")}</li>}</ul>
+              )) : <li className="text-navy/70">{t("api.noKeys")}</li>}</ul>
               <form action={createApiKey} className="flex gap-2">
                 <input name="name" placeholder={t("api.keyName")} className="input py-1.5!" aria-label={t("api.keyName")} />
                 <button className="btn btn-primary btn-sm">{t("api.create")}</button>
@@ -103,7 +103,7 @@ export default async function ApiPage({ searchParams }: { searchParams: Promise<
                 <input name="url" defaultValue={hook?.url ?? ""} placeholder="https://your-site.com/seasprite-hook" className="input" aria-label="Webhook URL" />
                 <button className="btn btn-ghost btn-sm">{t("api.save")}</button>
               </form>
-              {hook && <p className="break-all text-xs text-navy/60">{t("api.secret")} <code>{hook.secret}</code><br />{t("api.lastDelivery")} {hook.last_sent_at ? `${date(hook.last_sent_at)} (HTTP ${hook.last_status})` : t("api.none")}</p>}
+              {hook && <p className="break-all text-xs text-navy/72">{t("api.secret")} <code>{hook.secret}</code><br />{t("api.lastDelivery")} {hook.last_sent_at ? `${date(hook.last_sent_at)} (HTTP ${hook.last_status})` : t("api.none")}</p>}
             </div>
           </>
         )}

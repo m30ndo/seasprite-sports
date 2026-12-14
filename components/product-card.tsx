@@ -24,16 +24,16 @@ export async function ProductCard({ p, brandName, big = false }: { p: ProductWit
           ) : (
             <ProductArt brandSlug={p.brand?.slug} brandName={brand} categorySlug={p.category?.slug} size={big ? "hero" : "card"} />
           )}
-          {p.clearance && <span className="pill absolute left-3 top-3 bg-coral text-white">{t("common.clearance")}</span>}
+          {p.clearance && <span className="pill absolute left-3 top-3 bg-[#b8322a] text-white">{t("common.clearance")}</span>}
           <span className="absolute right-3 top-3 grid size-9 translate-y-1 place-items-center rounded-full bg-accent text-on-accent opacity-0 shadow-soft transition duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none" aria-hidden>
             <ArrowUpRight className="size-4" />
           </span>
         </div>
         <div className={`flex flex-col gap-1.5 ${big ? "p-7" : "flex-1 p-5"}`}>
-          <p className="eyebrow text-accent/80">{brand}{p.category ? <span className="text-ink/35"> · {categoryName(t.locale, p.category.slug, p.category.name)}</span> : null}</p>
+          <p className="eyebrow text-accent/80">{brand}{p.category ? <span className="text-ink/65"> · {categoryName(t.locale, p.category.slug, p.category.name)}</span> : null}</p>
           <h3 className={`${big ? "display-i text-4xl md:text-5xl" : "text-[1.05rem] font-bold leading-snug"} text-ink transition-colors group-hover:text-accent`}>{p.name}</h3>
           <div className="mt-auto flex items-center justify-between gap-2 pt-3">
-            <span className={`tnum font-bold text-ink ${big ? "text-2xl" : "text-lg"}`}>{s.from === null ? <span className="text-base font-semibold text-navy/60">{t("common.callForPrice")}</span> : s.varied ? t("common.from", { price: money(s.from) }) : money(s.from)}</span>
+            <span className={`tnum font-bold text-ink ${big ? "text-2xl" : "text-lg"}`}>{s.from === null ? <span className="text-base font-semibold text-navy/72">{t("common.callForPrice")}</span> : s.varied ? t("common.from", { price: money(s.from) }) : money(s.from)}</span>
             <StockPill status={s.status} />
           </div>
         </div>

@@ -31,8 +31,9 @@
   --color-mist: #e4ebf3;
   --color-line: #d5dee9;
   --color-sun: #ffb400;
-  --color-kelp: #127a4b;
-  --color-coral: #c8372d;
+  --color-kelp: #0d6a40;
+  --color-coral: #b8322a;
+  --color-sun-ink: #7a4f00;
 }
 
 @layer base {
@@ -60,7 +61,7 @@
   .label { display: block; font-size: .8rem; font-weight: 600; margin-bottom: .3rem; color: color-mix(in srgb, var(--color-navy) 75%, white); }
   .card { border: 1px solid var(--color-line); border-radius: 14px; background: #fff; }
   .table { width: 100%; border-collapse: collapse; font-size: .9rem; }
-  .table th { text-align: left; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: color-mix(in srgb, var(--color-navy) 60%, white); font-weight: 650; padding: .6rem .7rem; border-bottom: 1px solid var(--color-line); white-space: nowrap; }
+  .table th { text-align: left; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: color-mix(in srgb, var(--color-navy) 78%, white); font-weight: 650; padding: .6rem .7rem; border-bottom: 1px solid var(--color-line); white-space: nowrap; }
   .table td { padding: .55rem .7rem; border-bottom: 1px solid var(--color-mist); vertical-align: middle; }
   .table tr:hover td { background: var(--color-foam); }
   .pill { display: inline-flex; align-items: center; border-radius: 999px; padding: .12rem .6rem; font-size: .78rem; font-weight: 600; white-space: nowrap; }
@@ -125,6 +126,7 @@
   --color-ocean: #5cb0ff;
   --color-kelp: #3ee08f;
   --color-coral: #ff6b5e;
+  --color-sun-ink: #ffcf5c;
   --color-ink: #ffffff;
   --color-page: #020c18;
   --color-panel: #071a2e;
@@ -149,7 +151,7 @@
 [data-theme="dark"] .chip { background: transparent; border-color: var(--color-line); }
 [data-theme="dark"] .chip:hover { border-color: var(--color-spray); color: var(--color-spray); }
 [data-theme="dark"] .chip[aria-current="page"] { background: var(--color-spray); border-color: var(--color-spray); color: var(--color-abyss); }
-[data-theme="dark"] .table th { color: rgba(232,241,255,.5); border-color: var(--color-line); }
+[data-theme="dark"] .table th { color: rgba(232,241,255,.68); border-color: var(--color-line); }
 [data-theme="dark"] .table td { border-color: color-mix(in srgb, var(--color-line) 70%, transparent); }
 [data-theme="dark"] .table tr:hover td { background: rgba(255,255,255,.03); }
 [data-theme="dark"] .shadow-soft { box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 20px 50px -24px rgba(0,0,0,.8); }
@@ -167,3 +169,17 @@
 .nav-top { position: relative; padding: .5rem .8rem; font-family: var(--font-display); font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: color-mix(in srgb, var(--color-ink) 62%, transparent); transition: color .2s; cursor: pointer; }
 .nav-top:hover, .nav-top[aria-current="page"] { color: var(--color-ink); }
 .nav-top[aria-current="page"]::after { content: ""; position: absolute; left: .8rem; right: .8rem; bottom: .15rem; height: 2px; border-radius: 2px; background: var(--color-accent); }
+
+/* brand logos: monochrome navy in light, white in dark, full colour on hover */
+.brand-logo { filter: grayscale(1) contrast(1.1); opacity: .75; transition: filter .3s, opacity .3s; }
+.logo-marquee a:hover .brand-logo, .logo-marquee a:focus-visible .brand-logo { filter: none; opacity: 1; }
+[data-theme="dark"] .brand-logo { filter: brightness(0) invert(1); opacity: .8; }
+[data-theme="dark"] .logo-marquee a:hover .brand-logo { filter: brightness(0) invert(1); opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .logo-marquee .marquee-track { animation: none; flex-wrap: wrap; width: auto; justify-content: center; } .logo-marquee li[aria-hidden] { display: none; } }
+
+/* drawn product art: clean white/neutral tile in light mode */
+[data-theme="light"] .art { background: radial-gradient(90% 80% at 70% 15%, #ffffff 0%, #eef2f7 80%) !important; }
+[data-theme="light"] .art .art-glow, [data-theme="light"] .art .art-grid { display: none; }
+[data-theme="light"] .art .art-wave { color: rgb(0 79 159 / .06); }
+[data-theme="light"] .art .art-name { -webkit-text-stroke-color: rgb(14 27 77 / .08); }
+[data-theme="light"] .art .art-glyph { color: #004f9f; filter: none; }

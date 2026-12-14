@@ -47,8 +47,8 @@ export function BasketView({ stripeLive }: { stripeLive: boolean }) {
               <span className="grid size-16 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-foam to-mist text-ocean"><Package className="size-6" aria-hidden /></span>
               <div className="min-w-0 flex-1">
                 <Link href={`/products/${l.slug}`} className="font-semibold hover:text-ocean">{l.name}</Link>
-                {l.variant && <p className="text-sm text-navy/60">{l.variant}</p>}
-                <p className="text-xs text-navy/40">{t("common.sku", { sku: l.sku })}</p>
+                {l.variant && <p className="text-sm text-navy/72">{l.variant}</p>}
+                <p className="text-xs text-navy/65">{t("common.sku", { sku: l.sku })}</p>
               </div>
               <div className="flex items-center rounded-full border border-line">
                 <button type="button" onClick={() => cart.setQty(l.variantId, l.qty - 1)} className="grid size-9 cursor-pointer place-items-center rounded-full hover:bg-foam" aria-label="−"><Minus className="size-3.5" /></button>
@@ -56,7 +56,7 @@ export function BasketView({ stripeLive }: { stripeLive: boolean }) {
                 <button type="button" onClick={() => cart.setQty(l.variantId, l.qty + 1)} className="grid size-9 cursor-pointer place-items-center rounded-full hover:bg-foam" aria-label="+"><Plus className="size-3.5" /></button>
               </div>
               <p className="tnum w-24 text-right font-semibold">{money(l.unitPence * l.qty)}</p>
-              <button onClick={() => cart.setQty(l.variantId, 0)} className="grid size-9 cursor-pointer place-items-center rounded-full text-navy/40 transition hover:bg-coral/10 hover:text-coral" aria-label={t("basket.removeItem", { name: l.name })}><Trash2 className="size-4" /></button>
+              <button onClick={() => cart.setQty(l.variantId, 0)} className="grid size-9 cursor-pointer place-items-center rounded-full text-navy/65 transition hover:bg-coral/10 hover:text-coral" aria-label={t("basket.removeItem", { name: l.name })}><Trash2 className="size-4" /></button>
             </li>
           ))}
         </ul>
@@ -64,7 +64,7 @@ export function BasketView({ stripeLive }: { stripeLive: boolean }) {
           <div className="flex justify-between"><dt>{t("basket.subtotal")}</dt><dd className="tnum">{money(cart.subtotal)}</dd></div>
           <div className="flex justify-between"><dt>{t("basket.delivery")}</dt><dd className="tnum">{shipping ? money(shipping) : t("basket.free")}</dd></div>
           <div className="flex justify-between border-t border-line pt-2 text-base font-bold"><dt>{t("basket.total")}</dt><dd className="tnum">{money(cart.subtotal + shipping)}</dd></div>
-          <p className="text-xs text-navy/50">{t("basket.incVat")}</p>
+          <p className="text-xs text-navy/70">{t("basket.incVat")}</p>
         </dl>
       </div>
       <form action={submit} className="card shadow-soft h-fit space-y-4 p-6 lg:sticky lg:top-36">
@@ -81,7 +81,7 @@ export function BasketView({ stripeLive }: { stripeLive: boolean }) {
         <input type="hidden" name="country" value="GB" />
         {error && <p className="rounded-lg bg-coral/10 p-3 text-sm text-coral">{error}</p>}
         <button disabled={pending} className="btn btn-primary min-h-12 w-full text-base"><Lock className="size-4" aria-hidden />{pending ? t("basket.oneMoment") : stripeLive ? t("basket.pay") : t("basket.placeTest")}</button>
-        {!stripeLive && <p className="text-xs text-navy/50">{t("basket.testNote")}</p>}
+        {!stripeLive && <p className="text-xs text-navy/70">{t("basket.testNote")}</p>}
       </form>
     </div>
   );

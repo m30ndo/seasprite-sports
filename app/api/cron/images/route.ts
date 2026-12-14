@@ -83,6 +83,40 @@ async function importHeroVideo(sb: ReturnType<typeof supabaseAdmin>) {
   return "video imported";
 }
 
+/** Finds each brand's logo on the old home page (img src/alt naming the brand) and copies it, once per brand. */
+async function importLogos(sb: ReturnType<typeof supabaseAdmin>, brands: { id: string; slug: string; name: string; logo_url: string | null }[]) {
+  const todo = brands.filter((b) => !b.logo_url);
+  if (!todo.length) return 0;
+  const html = await (await fetch(`${SHOP}/`, { cache: "no-store" })).text();
+  const imgs = [...html.matchAll(/<img\b[^>]*>/gi)].map((m) => {
+    const tag = m[0];
+    const src = (tag.match(/\bsrc="([^"]+)"/i)?.[1] ?? tag.match(/\bdata-src="([^"]+)"/i)?.[1] ?? "").replace(/&amp;/g, "&");
+    const alt = tag.match(/\balt="([^"]*)"/i)?.[1] ?? "";
+    return { src: src.startsWith("//") ? `https:${src}` : src, key: `${alt} ${src.split("?")[0].split("/").pop()}`.toLowerCase() };
+  }).filter((i) => i.src.startsWith("http"));
+  const seen: Record<string, string> = {};
+  let n = 0;
+  for (const b of todo) {
+    const words = [b.slug.replace(/-/g, ""), b.slug, b.name.toLowerCase(), b.name.toLowerCase().replace(/\s+/g, "")];
+    const hit = imgs.find((i) => words.some((w) => i.key.includes(w)) && /logo/.test(i.key)) ?? imgs.find((i) => words.some((w) => i.key.replace(/[\s_-]/g, "").includes(w.replace(/[\s_-]/g, ""))));
+    if (!hit) continue;
+    seen[b.slug] = hit.src;
+    try {
+      const r = await fetch(hit.src.replace(/([?&])width=\d+/, "$1width=600"), { cache: "no-store" });
+      if (!r.ok) continue;
+      const type = r.headers.get("content-type") ?? "image/png";
+      const ext = type.includes("svg") ? "svg" : type.includes("png") ? "png" : type.includes("webp") ? "webp" : "jpg";
+      const path = `brands/${b.slug}-logo.${ext}`;
+      const { error } = await sb.storage.from(BUCKET).upload(path, await r.arrayBuffer(), { contentType: type, upsert: true });
+      if (error) continue;
+      await sb.from("brands").update({ logo_url: sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl }).eq("id", b.id);
+      n++;
+    } catch { /* try next run */ }
+  }
+  await sb.from("settings").upsert({ key: "logo_import", value: { at: new Date().toISOString(), matched: seen, candidates: imgs.slice(0, 60).map((i) => i.key) } });
+  return n;
+}
+
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
   if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
@@ -91,11 +125,12 @@ export async function GET(req: Request) {
   if (!buckets?.some((b) => b.name === BUCKET)) await sb.storage.createBucket(BUCKET, { public: true });
 
   const [{ data: brands }, { data: products }] = await Promise.all([
-    sb.from("brands").select("id, slug, name, hero_url"),
+    sb.from("brands").select("id, slug, name, hero_url, logo_url"),
     sb.from("products").select("id, slug, name, brand_id").is("image_url", null).order("sort"),
   ]);
   const heroVideo = await importHeroVideo(sb).catch((e) => `hero video failed: ${(e as Error).message}`);
-  const report = { heroVideo, products: 0, brands: 0, unmatched: [] as string[], failed: [] as string[], remaining: 0 };
+  const logos = await importLogos(sb, brands ?? []).catch(() => 0);
+  const report = { heroVideo, logos, products: 0, brands: 0, unmatched: [] as string[], failed: [] as string[], remaining: 0 };
 
   const shop = (await shopify<SProduct>("/products.json", "products")).filter((s) => s.images?.length);
   const brandName = new Map((brands ?? []).map((b) => [b.id, b.name.toLowerCase()]));

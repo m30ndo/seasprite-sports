@@ -34,7 +34,7 @@ export const STATUS_LABEL: Record<StockStatus, string> = {
 
 export const STATUS_TONE: Record<StockStatus, string> = {
   in_stock: "bg-kelp/15 text-kelp",
-  low_stock: "bg-sun/20 text-[#8a5a00]",
+  low_stock: "bg-sun/20 text-sun-ink",
   due_in: "bg-ocean/10 text-ocean",
   special_order: "bg-navy/10 text-navy",
   on_request: "bg-navy/5 text-navy/70",

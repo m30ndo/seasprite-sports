@@ -77,7 +77,7 @@ export default async function Overview() {
       <div className="mt-6 grid gap-6 xl:grid-cols-12">
         <section className="card overflow-hidden xl:col-span-7">
           <div className="flex items-center justify-between px-5 pt-5"><h2 className="font-bold">Latest orders</h2><Link href="/admin/orders" className="text-sm font-semibold text-ocean hover:underline">All orders</Link></div>
-          {toAction.length > 0 && <p className="mx-5 mt-3 flex items-center gap-2 rounded-xl bg-sun/15 px-3 py-2 text-sm font-medium text-[#8a5a00]"><TriangleAlert className="size-4" aria-hidden />{toAction.length} order{toAction.length === 1 ? "" : "s"} need picking or confirming</p>}
+          {toAction.length > 0 && <p className="mx-5 mt-3 flex items-center gap-2 rounded-xl bg-sun/15 px-3 py-2 text-sm font-medium text-sun-ink"><TriangleAlert className="size-4" aria-hidden />{toAction.length} order{toAction.length === 1 ? "" : "s"} need picking or confirming</p>}
           <div className="mt-3 overflow-x-auto"><table className="table"><tbody>{(orders ?? []).map((o) => (
             <tr key={o.id}><td className="pl-5"><Link href={`/admin/orders/${o.id}`} className="font-semibold text-ocean hover:underline">#{o.number}</Link></td><td className="font-medium">{o.name}</td><td><span className={`pill ${o.channel === "trade" ? "bg-navy text-white" : "bg-ocean/10 text-ocean"}`}>{o.channel}</span></td><td><OrderPill status={o.status} label={o.status.replace("_", " ").replace(/^./, (c: string) => c.toUpperCase())} /></td><td className="tnum pr-5 text-right font-semibold">{money(o.total_pence)}</td></tr>
           ))}</tbody></table></div>

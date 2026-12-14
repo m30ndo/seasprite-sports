@@ -27,7 +27,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   }));
   return (
     <div className="mx-auto max-w-7xl px-5 py-8 md:py-12">
-      <nav className="mb-8 flex flex-wrap items-center gap-1.5 text-sm text-navy/55" aria-label="Breadcrumb">
+      <nav className="mb-8 flex flex-wrap items-center gap-1.5 text-sm text-navy/70" aria-label="Breadcrumb">
         <Link href="/" className="hover:text-ocean">{t("common.home")}</Link><ChevronRight className="size-3.5" aria-hidden />
         <Link href={`/brands/${p.brand!.slug}`} className="hover:text-ocean">{p.brand!.name}</Link>
         {p.category && <><ChevronRight className="size-3.5" aria-hidden /><Link href={`/brands/${p.brand!.slug}?c=${p.category.slug}`} className="hover:text-ocean">{categoryName(t.locale, p.category.slug, p.category.name)}</Link></>}
@@ -39,11 +39,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               // eslint-disable-next-line @next/next/no-img-element
               ? <img src={p.image_url!} alt={p.name} className="h-full w-full bg-ink object-contain p-6" />
               : <ProductArt brandSlug={p.brand!.slug} brandName={p.brand!.name} categorySlug={p.category?.slug} size="hero" />}
-            {p.clearance && <span className="pill absolute left-5 top-5 bg-coral text-white">{t("common.clearance")}</span>}
+            {p.clearance && <span className="pill absolute left-5 top-5 bg-[#b8322a] text-white">{t("common.clearance")}</span>}
           </div>
         </div>
         <div className="lg:col-span-5">
-          <Link href={`/brands/${p.brand!.slug}`} className="eyebrow inline-flex items-center gap-1.5 text-ocean hover:underline">{p.brand!.name}{p.category && <span className="text-navy/40">· {categoryName(t.locale, p.category.slug, p.category.name)}</span>}</Link>
+          <Link href={`/brands/${p.brand!.slug}`} className="eyebrow inline-flex items-center gap-1.5 text-ocean hover:underline">{p.brand!.name}{p.category && <span className="text-navy/65">· {categoryName(t.locale, p.category.slug, p.category.name)}</span>}</Link>
           <h1 className="display mt-3 text-4xl [text-wrap:balance] md:text-[3.4rem]">{p.name}</h1>
           {description && <p className="mt-5 max-w-prose leading-relaxed text-navy/70">{description}</p>}
           <VariantPicker product={{ name: p.name, slug: p.slug, optionNames: p.option_names, specialOrder: p.special_order }} variants={variants} />

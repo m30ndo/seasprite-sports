@@ -18,11 +18,11 @@ export default async function TradeOrders() {
       {orders?.length ? <div className="space-y-4">{orders.map((o) => (
         <details key={o.id} className="card group p-5 transition open:shadow-soft">
           <summary className="flex cursor-pointer flex-wrap items-center gap-x-6 gap-y-1">
-            <span className="font-bold">#{o.number}</span><span>{date(o.created_at)}</span>{o.customer_ref && <span className="text-navy/60">{t("trade.ref", { ref: o.customer_ref })}</span>}
+            <span className="font-bold">#{o.number}</span><span>{date(o.created_at)}</span>{o.customer_ref && <span className="text-navy/72">{t("trade.ref", { ref: o.customer_ref })}</span>}
             <OrderPill status={o.status} label={t(`orderStatus.${o.status}` as MessageKey)} /><span className="tnum ml-auto font-semibold">{t("trade.exVat", { amount: money(o.subtotal_pence) })}</span>
           </summary>
           <table className="table mt-4"><tbody>{o.order_lines.map((l) => (
-            <tr key={l.sku}><td className="text-xs text-navy/60">{l.sku}</td><td>{l.name}</td><td className="tnum text-right">{l.qty} × {money(l.unit_pence)}</td></tr>
+            <tr key={l.sku}><td className="text-xs text-navy/72">{l.sku}</td><td>{l.name}</td><td className="tnum text-right">{l.qty} × {money(l.unit_pence)}</td></tr>
           ))}</tbody></table>
         </details>
       ))}</div> : <Empty>{t("common.noOrders")}</Empty>}

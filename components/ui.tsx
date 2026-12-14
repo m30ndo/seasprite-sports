@@ -22,13 +22,13 @@ export function PageTitle({ title, eyebrow, children }: { title: string; eyebrow
 }
 
 export function Empty({ children }: { children: React.ReactNode }) {
-  return <div className="rounded-[22px] border border-dashed border-line bg-foam/60 px-6 py-16 text-center text-navy/60">{children}</div>;
+  return <div className="rounded-[22px] border border-dashed border-line bg-foam/60 px-6 py-16 text-center text-navy/72">{children}</div>;
 }
 
 const ORDER_TONE: Record<string, string> = {
-  pending_payment: "bg-sun/20 text-[#8a5a00]", paid: "bg-kelp/15 text-kelp", submitted: "bg-ocean/10 text-ocean",
-  confirmed: "bg-ocean/10 text-ocean", picking: "bg-sun/20 text-[#8a5a00]", shipped: "bg-kelp/15 text-kelp",
-  completed: "bg-kelp/15 text-kelp", cancelled: "bg-navy/5 text-navy/55", refunded: "bg-coral/10 text-coral",
+  pending_payment: "bg-sun/20 text-sun-ink", paid: "bg-kelp/15 text-kelp", submitted: "bg-ocean/10 text-ocean",
+  confirmed: "bg-ocean/10 text-ocean", picking: "bg-sun/20 text-sun-ink", shipped: "bg-kelp/15 text-kelp",
+  completed: "bg-kelp/15 text-kelp", cancelled: "bg-navy/5 text-navy/70", refunded: "bg-coral/10 text-coral",
 };
 /** Order status as a coloured pill. Pass the translated label. */
 export function OrderPill({ status, label }: { status: string; label: string }) {
@@ -37,15 +37,15 @@ export function OrderPill({ status, label }: { status: string; label: string }) 
 
 /** Number tile used on trade and admin overviews. */
 export function Stat({ label, value, icon, tone = "light", hint }: { label: string; value: React.ReactNode; icon?: React.ReactNode; tone?: "light" | "dark" | "accent"; hint?: React.ReactNode }) {
-  const cls = tone === "dark" ? "bg-deep text-white border-transparent" : tone === "accent" ? "bg-ocean text-white border-transparent" : "bg-white";
+  const cls = tone === "dark" ? "bg-deep text-white border-transparent" : tone === "accent" ? "bg-[#004f9f] text-white border-transparent" : "bg-panel";
   return (
     <div className={`relative overflow-hidden rounded-[20px] border border-line p-5 ${cls}`}>
       <div className="flex items-start justify-between gap-3">
-        <p className={`text-sm ${tone === "light" ? "text-navy/60" : "text-white/70"}`}>{label}</p>
+        <p className={`text-sm ${tone === "light" ? "text-navy/72" : "text-white/70"}`}>{label}</p>
         {icon && <span className={`grid size-9 place-items-center rounded-xl ${tone === "light" ? "bg-foam text-ocean" : "bg-white/10 text-sun"}`}>{icon}</span>}
       </div>
       <p className="tnum display mt-3 text-[2rem] normal-case!">{value}</p>
-      {hint && <p className={`mt-1 text-xs ${tone === "light" ? "text-navy/50" : "text-white/60"}`}>{hint}</p>}
+      {hint && <p className={`mt-1 text-xs ${tone === "light" ? "text-navy/70" : "text-white/60"}`}>{hint}</p>}
     </div>
   );
 }

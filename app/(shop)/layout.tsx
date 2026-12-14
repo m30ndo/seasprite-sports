@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CartCount, CartProvider } from "@/components/cart";
+import { CartButton, CartProvider } from "@/components/cart";
 import { Wordmark } from "@/components/ui";
 import { LOGO_PATH, LOGO_VIEWBOX } from "@/components/logo-path";
 import { getMenu } from "@/lib/catalog";
@@ -39,13 +39,13 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
           <Link href="/" className="shrink-0 text-[1.35rem] sm:text-[1.6rem]" aria-label="Seasprite home"><Wordmark className="text-ocean! [[data-theme=dark]_&]:text-white!" /></Link>
           <div className="ml-auto flex items-center gap-0.5 text-sm font-semibold sm:gap-1">
             <form action="/search" className="relative hidden xl:block">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ink/45" aria-hidden />
-              <input name="q" placeholder={t("header.search")} className="w-44 rounded-full bg-ink/[.07] py-2.5 pl-10 pr-4 text-ink placeholder:text-ink/45 outline-none ring-1 ring-transparent transition-[width,box-shadow] duration-300 focus:w-72 focus:ring-accent" aria-label={t("header.search")} />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ink/65" aria-hidden />
+              <input name="q" placeholder={t("header.search")} className="w-44 rounded-full bg-ink/[.07] py-2.5 pl-10 pr-4 text-ink placeholder:text-ink/65 outline-none ring-1 ring-transparent transition-[width,box-shadow] duration-300 focus:w-72 focus:ring-accent" aria-label={t("header.search")} />
             </form>
             <Link href="/search" className="grid size-10 place-items-center rounded-full hover:bg-ink/10 xl:hidden" aria-label={t("header.search")}><Search className="size-5" /></Link>
             <Link href="/trade" className="hidden items-center gap-2 rounded-full px-3 py-2 hover:bg-ink/10 md:inline-flex"><BriefcaseBusiness className="size-[18px]" aria-hidden />{t("header.trade")}</Link>
             <Link href="/account" className="hidden size-10 place-items-center rounded-full hover:bg-ink/10 sm:grid" aria-label={t("header.account")}><CircleUserRound className="size-5" aria-hidden /></Link>
-            <Link href="/basket" className="relative inline-flex items-center gap-2 rounded-full bg-accent px-3 py-2 text-on-accent transition hover:bg-ink sm:px-4" aria-label={t("header.basket")}><ShoppingBag className="size-[18px]" aria-hidden /><span className="hidden sm:inline">{t("header.basket")}</span><CartCount /></Link>
+            <CartButton label={t("header.basket")} />
             <div className="hidden sm:block"><ThemeToggle initial={theme} labels={{ light: t("header.lightMode"), dark: t("header.darkMode") }} /></div>
             <div className="ml-1 hidden sm:block"><LanguageSwitcher /></div>
             <MobileMenu brands={nav} contact={{ phone: SITE.phone, email: SITE.tradeEmail, address: SITE.address }}
@@ -81,12 +81,12 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
             <ul className="mt-4 space-y-3">
               <li><a href={`tel:${SITE.phone.replace(/\s/g, "")}`} className="inline-flex items-center gap-2 hover:text-ink"><Phone className="size-4 text-sun" aria-hidden />{SITE.phone}</a></li>
               <li><a href={`mailto:${SITE.tradeEmail}`} className="inline-flex items-center gap-2 hover:text-ink"><Mail className="size-4 text-sun" aria-hidden />{SITE.tradeEmail}</a></li>
-              <li className="flex gap-2 text-ink/55"><MapPin className="mt-0.5 size-4 shrink-0 text-sun" aria-hidden />{SITE.address}</li>
+              <li className="flex gap-2 text-ink/70"><MapPin className="mt-0.5 size-4 shrink-0 text-sun" aria-hidden />{SITE.address}</li>
             </ul>
           </div>
         </div>
         <svg aria-hidden className="pointer-events-none mx-auto block w-full max-w-7xl select-none px-5 pb-6 text-ink/[.045]" viewBox={LOGO_VIEWBOX}><path fill="currentColor" fillRule="evenodd" d={LOGO_PATH} /></svg>
-        <p className="border-t border-ink/10 px-5 py-5 text-center text-xs text-ink/45">© {new Date().getFullYear()} Seasprite Ltd</p>
+        <p className="border-t border-ink/10 px-5 py-5 text-center text-xs text-ink/65">© {new Date().getFullYear()} Seasprite Ltd</p>
       </footer>
     </div>
     </MotionProvider>

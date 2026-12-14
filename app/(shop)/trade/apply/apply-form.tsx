@@ -10,7 +10,7 @@ export function ApplyForm({ email }: { email: string }) {
     <form action={action} className="card space-y-4 p-8">
       <p className="eyebrow text-ocean">{t("apply.eyebrow")}</p>
       <h1 className="display text-3xl">{t("apply.heading")}</h1>
-      <p className="text-sm text-navy/60">{t("apply.applyingAs", { email })}</p>
+      <p className="text-sm text-navy/72">{t("apply.applyingAs", { email })}</p>
       <div className="grid gap-4 sm:grid-cols-2">
         <div><label className="label" htmlFor="company_name">{t("apply.business")}</label><input id="company_name" name="company_name" required className="input" /></div>
         <div><label className="label" htmlFor="contact_name">{t("apply.yourName")}</label><input id="contact_name" name="contact_name" className="input" /></div>

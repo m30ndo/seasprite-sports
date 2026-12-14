@@ -16,6 +16,15 @@ export type Product = {
 export type ProductWithVariants = Product & { variants: Variant[]; brand?: Brand; category?: Category | null };
 
 /** Columns that are safe to show the public: no trade or dealer prices. */
+/** Public storefront rule (Jez, 14 Dec): never show sizes/colours that are out of stock or only due in.
+ *  Special-order and "call to check" lines stay visible because shop customers can still order them. */
+export const shownOnShop = (v: Parameters<typeof stockStatus>[0] & { active?: boolean }) => v.active !== false && !["out_of_stock", "due_in"].includes(stockStatus(v));
+/** Keep only the visible variants; drop products left with none. */
+function forShop<T extends { variants: Parameters<typeof shownOnShop>[0][] }>(list: T[]): T[] {
+  return list.map((p) => ({ ...p, variants: p.variants.filter(shownOnShop) })).filter((p) => p.variants.length > 0);
+}
+const STOCK_COLS = "active, track_stock, availability, stock_on_hand, stock_due, due_note, due_date";
+
 const PUBLIC_VARIANT = "id, product_id, sku, title, options, rrp_pence, track_stock, availability, stock_on_hand, stock_due, due_note, due_date, active, sort, updated_at";
 
 export async function getBrands() {
@@ -28,10 +37,10 @@ export async function getBrandsWithCounts() {
   const sb = supabaseAdmin();
   const [{ data: brands }, { data: products }] = await Promise.all([
     sb.from("brands").select("*").eq("active", true).order("sort"),
-    sb.from("products").select("brand_id").eq("status", "active").eq("show_retail", true),
+    sb.from("products").select(`brand_id, variants(${STOCK_COLS})`).eq("status", "active").eq("show_retail", true),
   ]);
   const counts = new Map<string, number>();
-  (products ?? []).forEach((p) => counts.set(p.brand_id, (counts.get(p.brand_id) ?? 0) + 1));
+  forShop((products ?? []) as unknown as { brand_id: string; variants: Variant[] }[]).forEach((p) => counts.set(p.brand_id, (counts.get(p.brand_id) ?? 0) + 1));
   return (brands as Brand[]).map((b) => ({ ...b, productCount: counts.get(b.id) ?? 0 }));
 }
 
@@ -44,7 +53,7 @@ export async function getBrandPage(slug: string) {
     sb.from("products").select(`*, variants(${PUBLIC_VARIANT})`).eq("brand_id", brand.id).eq("status", "active").eq("show_retail", true).order("sort"),
   ]);
   const cats = (categories ?? []) as Category[];
-  const list = ((products ?? []) as ProductWithVariants[]).map((p) => ({ ...p, brand: brand as Brand, category: cats.find((c) => c.id === p.category_id) ?? null }));
+  const list = forShop((products ?? []) as ProductWithVariants[]).map((p) => ({ ...p, brand: brand as Brand, category: cats.find((c) => c.id === p.category_id) ?? null }));
   return { brand: brand as Brand, categories: cats, products: list };
 }
 
@@ -55,17 +64,17 @@ export async function getProduct(slug: string) {
     .eq("slug", slug).eq("status", "active").eq("show_retail", true).maybeSingle();
   if (!data) return null;
   const p = data as ProductWithVariants;
-  p.variants = p.variants.filter((v) => v.active).sort((a, b) => a.sort - b.sort);
-  return p;
+  p.variants = p.variants.filter(shownOnShop).sort((a, b) => a.sort - b.sort);
+  return p.variants.length ? p : null;
 }
 
 export async function searchProducts(q: string, opts: { clearance?: boolean } = {}) {
   let query = supabaseAdmin().from("products").select(`*, brand:brands(*), category:categories(*), variants(${PUBLIC_VARIANT})`)
-    .eq("status", "active").eq("show_retail", true).order("sort").limit(60);
+    .eq("status", "active").eq("show_retail", true).order("sort").limit(250);
   if (q) query = query.ilike("name", `%${q.replace(/[%_]/g, "")}%`);
   if (opts.clearance) query = query.eq("clearance", true);
   const { data } = await query;
-  return (data ?? []) as ProductWithVariants[];
+  return forShop((data ?? []) as ProductWithVariants[]);
 }
 
 /** Lowest RRP and the overall stock picture for product cards. */
@@ -96,11 +105,11 @@ export async function getMenu(): Promise<MenuBrand[]> {
   const [{ data: brands }, { data: cats }, { data: products }] = await Promise.all([
     sb.from("brands").select("id, slug, name, tagline, sort").eq("active", true).order("sort"),
     sb.from("categories").select("id, brand_id, slug, name, sort").order("sort"),
-    sb.from("products").select("brand_id, category_id").eq("status", "active").eq("show_retail", true),
+    sb.from("products").select(`brand_id, category_id, variants(${STOCK_COLS})`).eq("status", "active").eq("show_retail", true),
   ]);
   const byCat = new Map<string, number>();
   const byBrand = new Map<string, number>();
-  (products ?? []).forEach((p) => {
+  forShop((products ?? []) as unknown as { brand_id: string; category_id: string | null; variants: Variant[] }[]).forEach((p) => {
     byBrand.set(p.brand_id, (byBrand.get(p.brand_id) ?? 0) + 1);
     if (p.category_id) byCat.set(p.category_id, (byCat.get(p.category_id) ?? 0) + 1);
   });

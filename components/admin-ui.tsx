@@ -109,3 +109,27 @@ export function Pager({ page, pages, total, per, href }: { page: number; pages: 
 export function Dot({ cls }: { cls: string }) {
   return <span className={`inline-block size-2 rounded-full ${cls}`} aria-hidden />;
 }
+
+/** Brand filter as a row of logo tiles with counts. Scrolls sideways on small screens. */
+export function BrandPicker({ brands, allHref, allCount, label = "Brand" }: { label?: string; allHref: string; allCount: number; brands: { slug: string; name: string; logo_url?: string | null; href: string; on: boolean; count: number; alert?: number }[] }) {
+  const none = !brands.some((b) => b.on);
+  const tile = (on: boolean) => `relative flex h-[76px] w-36 shrink-0 flex-col items-center justify-center gap-1 rounded-2xl border px-3 transition ${on ? "border-ocean bg-white shadow-[0_0_0_3px_rgba(0,79,159,.15)]" : "border-line/80 bg-white hover:border-ocean/40"}`;
+  return (
+    <nav aria-label={label} className="-mx-1 mb-4 flex gap-2 overflow-x-auto px-1 pt-1 pb-2 [scrollbar-width:thin]">
+      <Link href={allHref} aria-current={none ? "true" : undefined} className={tile(none)}>
+        <span className="display text-lg leading-none">All brands</span>
+        <span className="tnum text-xs text-navy/70">{allCount}</span>
+      </Link>
+      {brands.map((b) => (
+        <Link key={b.slug} href={b.href} aria-current={b.on ? "true" : undefined} aria-label={`${b.name}, ${b.count}`} className={tile(b.on)}>
+          {b.logo_url?.startsWith("http")
+            // eslint-disable-next-line @next/next/no-img-element
+            ? <img src={b.logo_url} alt="" className={`h-7 max-w-[100px] object-contain ${b.on ? "" : "opacity-80 grayscale"}`} />
+            : <span className="display line-clamp-2 text-center text-lg leading-none">{b.name}</span>}
+          <span className="tnum text-xs text-navy/70">{b.count}</span>
+          {!!b.alert && <span className="tnum absolute top-1.5 right-1.5 grid min-w-5 place-items-center rounded-full bg-coral/12 px-1 text-[10px] font-bold text-coral" title={`${b.alert} low or out`}>{b.alert}</span>}
+        </Link>
+      ))}
+    </nav>
+  );
+}

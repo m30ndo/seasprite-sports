@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { supabaseAdmin } from "@/lib/supabase";
-import { AdminTitle, EmptyRow, Pager, SearchField, Segmented, TableCard, Thumb, Toolbar } from "@/components/admin-ui";
+import { AdminTitle, BrandPicker, EmptyRow, Pager, SearchField, Segmented, TableCard, Thumb, Toolbar } from "@/components/admin-ui";
 import { ImageOff, Package, Plus } from "lucide-react";
 
 const PER = 40;
@@ -10,7 +10,7 @@ export default async function Products({ searchParams }: { searchParams: Promise
   const sp = await searchParams;
   const sb = supabaseAdmin();
   const [{ data: brands }, { data: all }] = await Promise.all([
-    sb.from("brands").select("id, slug, name").order("sort"),
+    sb.from("brands").select("id, slug, name, logo_url").order("sort"),
     sb.from("products").select("id, name, slug, status, image_url, show_retail, show_trade, clearance, special_order, brand_id, brand:brands(name), category:categories(name, slug), variants(stock_on_hand, track_stock, rrp_pence)").order("sort"),
   ]);
   const brand = brands?.find((b) => b.slug === sp.brand);
@@ -40,10 +40,8 @@ export default async function Products({ searchParams }: { searchParams: Promise
           { href: qs({ show: "hidden" }), label: "Hidden", on: sp.show === "hidden" },
         ]} />
       </Toolbar>
-      <div className="mb-4">
-        <Segmented label="Brand" options={[{ href: qs({ brand: undefined }), label: "All brands", on: !brand, count: all?.length ?? 0 },
-          ...(brands ?? []).map((b) => ({ href: qs({ brand: b.slug }), label: b.name, on: brand?.id === b.id, count: count.get(b.id) ?? 0 }))]} />
-      </div>
+      <BrandPicker allHref={qs({ brand: undefined })} allCount={all?.length ?? 0}
+        brands={(brands ?? []).filter((b) => count.get(b.id)).map((b) => ({ slug: b.slug, name: b.name, logo_url: b.logo_url, href: qs({ brand: b.slug }), on: brand?.id === b.id, count: count.get(b.id) ?? 0 }))} />
       <TableCard
         empty={!shown.length && <EmptyRow icon={<Package className="size-6" aria-hidden />} title="No products match" text="Try another search or brand." />}
         footer={<Pager page={page} pages={pages} total={rows.length} per={PER} href={(n) => qs({ page: String(n) })} />}>

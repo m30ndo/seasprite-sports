@@ -4,7 +4,7 @@ import { money } from "@/lib/format";
 import { stockStatus } from "@/lib/stock";
 import { StockPill } from "@/components/ui";
 import { setStock } from "@/app/admin/actions";
-import { AdminTitle, EmptyRow, Pager, SearchField, Segmented, TableCard, Thumb, Toolbar } from "@/components/admin-ui";
+import { AdminTitle, BrandPicker, EmptyRow, Pager, SearchField, Segmented, TableCard, Thumb, Toolbar } from "@/components/admin-ui";
 import { Boxes, Download, History } from "lucide-react";
 import { ImportForm } from "./import-form";
 
@@ -15,11 +15,14 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
   const sp = await searchParams;
   const sb = supabaseAdmin();
   const [{ data: brands }, { data }] = await Promise.all([
-    sb.from("brands").select("id, slug, name").order("sort"),
+    sb.from("brands").select("id, slug, name, logo_url").order("sort"),
     sb.from("variants").select("id, sku, title, track_stock, availability, stock_on_hand, stock_due, due_note, due_date, trade_pence, rrp_pence, sort, product:products!inner(id, name, sort, brand_id, image_url, category:categories(slug))").eq("active", true),
   ]);
   type Row = NonNullable<typeof data>[number] & { product: { id: string; name: string; sort: number; brand_id: string; image_url: string | null; category: { slug: string } | null } };
   let rows = (data ?? []) as Row[];
+  const perBrand = new Map<string, { n: number; alert: number }>();
+  for (const r of rows) { const c = perBrand.get(r.product.brand_id) ?? { n: 0, alert: 0 }; c.n++; if (r.track_stock && r.stock_on_hand <= 2) c.alert++; perBrand.set(r.product.brand_id, c); }
+  const allLines = rows.length;
   const brand = brands?.find((b) => b.slug === sp.brand);
   if (brand) rows = rows.filter((r) => r.product.brand_id === brand.id);
   if (sp.q) { const q = sp.q.toLowerCase(); rows = rows.filter((r) => `${r.product.name} ${r.title} ${r.sku}`.toLowerCase().includes(q)); }
@@ -55,10 +58,8 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
           { href: qs({ filter: "due" }), label: "Due in", on: sp.filter === "due", count: counts.due },
         ]} />
       </Toolbar>
-      <div className="mb-4">
-        <Segmented label="Brand" options={[{ href: qs({ brand: undefined }), label: "All brands", on: !brand },
-          ...(brands ?? []).map((b) => ({ href: qs({ brand: b.slug }), label: b.name, on: brand?.id === b.id }))]} />
-      </div>
+      <BrandPicker allHref={qs({ brand: undefined })} allCount={allLines}
+        brands={(brands ?? []).filter((b) => perBrand.get(b.id)?.n).map((b) => ({ slug: b.slug, name: b.name, logo_url: b.logo_url, href: qs({ brand: b.slug }), on: brand?.id === b.id, count: perBrand.get(b.id)!.n, alert: perBrand.get(b.id)!.alert }))} />
       <ImportForm />
       <TableCard
         empty={!shown.length && <EmptyRow icon={<Boxes className="size-6" aria-hidden />} title="Nothing matches" text="Try another filter or search." />}

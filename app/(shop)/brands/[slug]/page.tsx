@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getBrandPage } from "@/lib/catalog";
 import { ProductCard } from "@/components/product-card";
+import { CardIn } from "@/components/motion";
 import { PageTitle, Empty } from "@/components/ui";
 import { getT } from "@/lib/i18n/server";
 import { brandTagline, categoryName } from "@/lib/i18n/content";
@@ -30,7 +31,7 @@ export default async function BrandPage({ params, searchParams }: { params: Prom
         </div>
       )}
       {list.length ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{list.map((p) => <ProductCard key={p.id} p={p} brandName={brand.name} />)}</div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{list.map((p, i) => <CardIn key={p.id} index={i}><ProductCard p={p} brandName={brand.name} /></CardIn>)}</div>
       ) : <Empty>{t("brand.empty", { brand: brand.name })}</Empty>}
     </div>
   );

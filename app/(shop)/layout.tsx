@@ -4,6 +4,7 @@ import { Wordmark } from "@/components/ui";
 import { getBrandsWithCounts } from "@/lib/catalog";
 import { SITE } from "@/lib/format";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { MotionProvider } from "@/components/motion";
 import { I18nProvider } from "@/lib/i18n/client";
 import { MESSAGES } from "@/lib/i18n";
 import { getT } from "@/lib/i18n/server";
@@ -14,6 +15,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
   return (
     <I18nProvider locale={t.locale} messages={MESSAGES[t.locale]}>
     <CartProvider>
+    <MotionProvider>
       <div className="bg-deep px-4 py-2 text-center text-[13px] font-medium text-white">
         {t("header.announcement")}
       </div>
@@ -66,6 +68,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
         </div>
         <p className="border-t border-white/10 px-5 py-5 text-center text-xs text-white/50">© {new Date().getFullYear()} Seasprite Ltd</p>
       </footer>
+    </MotionProvider>
     </CartProvider>
     </I18nProvider>
   );

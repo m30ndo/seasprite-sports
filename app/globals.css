@@ -45,3 +45,8 @@
   .table tr:hover td { background: var(--color-foam); }
   .pill { display: inline-flex; align-items: center; border-radius: 999px; padding: .12rem .6rem; font-size: .78rem; font-weight: 600; white-space: nowrap; }
 }
+
+/* Hero entrance (components/motion.tsx HeroItem). CSS so it runs before hydration. */
+@keyframes hero-rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+.hero-rise { animation: hero-rise .7s cubic-bezier(.22,1,.36,1) both; animation-delay: calc(var(--i, 0) * 90ms + 50ms); }
+@media (prefers-reduced-motion: reduce) { .hero-rise { animation: none; } }

@@ -193,3 +193,14 @@
 .logo-shine:hover .logo-shine-sweep { animation-duration: 1.4s; animation-delay: 0s; }
 @keyframes logo-sheen { 0% { background-position: 160% 0; } 22%, 100% { background-position: -60% 0; } }
 @media (prefers-reduced-motion: reduce) { .logo-shine-sweep { animation: none; display: none; } }
+
+/* menu buttons: a sheen sweeps across on hover / focus / tap, matching the logo shine */
+.sheen { position: relative; overflow: hidden; isolation: isolate; }
+.sheen::after { content: ""; position: absolute; inset: -2px; z-index: 1; pointer-events: none;
+  background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,.55) 46%, rgba(255,255,255,.75) 50%, rgba(255,255,255,.55) 54%, transparent 70%);
+  transform: translateX(-120%); }
+[data-theme="dark"] .sheen::after { background: linear-gradient(105deg, transparent 30%, rgba(58,209,255,.28) 46%, rgba(255,255,255,.35) 50%, rgba(255,180,0,.22) 54%, transparent 70%); }
+.sheen:hover::after, .sheen:focus-visible::after, .sheen:active::after { transform: translateX(120%); transition: transform .75s cubic-bezier(.4,0,.2,1); }
+.sheen-intro::after { animation: sheen-once .9s cubic-bezier(.4,0,.2,1) var(--sheen-delay, .5s) 1 both; }
+@keyframes sheen-once { from { transform: translateX(-120%); } to { transform: translateX(120%); } }
+@media (prefers-reduced-motion: reduce) { .sheen::after { display: none; } }

@@ -63,7 +63,7 @@ export function MobileMenu({ brands, contact, extras }: { brands: NavBrand[]; co
                 className="absolute inset-0 bg-[#020c18]/60 backdrop-blur-sm" />
               <m.aside initial={wide ? { opacity: 0, y: -24 } : { x: "100%" }} animate={wide ? { opacity: 1, y: 0 } : { x: 0 }}
                 exit={wide ? { opacity: 0, y: -16, transition: { duration: 0.2 } } : { x: "100%", transition: { duration: 0.25, ease } }} transition={{ duration: 0.45, ease }}
-                className="absolute inset-y-0 right-0 flex w-full max-w-md flex-col overflow-y-auto bg-page shadow-2xl sm:max-w-lg lg:inset-0 lg:max-w-none">
+                className="fixed inset-0 flex h-dvh w-full flex-col overflow-y-auto overscroll-contain bg-page pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)]">
                 <div className="sticky top-0 z-10 border-b border-line bg-page/90 backdrop-blur"><div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3.5">
                   <Wordmark className="text-[1.35rem] text-ocean! [[data-theme=dark]_&]:text-white!" />
                   <button type="button" onClick={() => setOpen(false)} className="grid size-10 place-items-center rounded-full bg-foam text-navy transition hover:rotate-90" aria-label={t("header.closeMenu")}><X className="size-5" aria-hidden /></button>
@@ -77,8 +77,8 @@ export function MobileMenu({ brands, contact, extras }: { brands: NavBrand[]; co
                       <input name="q" autoFocus placeholder={t("header.searchPlaceholder")} aria-label={t("header.search")} className="w-full rounded-2xl border border-line bg-panel py-4 pl-12 pr-4 text-lg text-navy outline-none placeholder:text-navy/65 focus:ring-2 focus:ring-accent" />
                     </m.form>
                     <m.div variants={item} className="grid grid-cols-2 gap-3">
-                      {quick.map(({ href, label, Icon, tone }) => (
-                        <Link key={href} href={href} className={`flex items-center gap-3 rounded-2xl px-4 py-4 text-lg font-semibold transition hover:-translate-y-0.5 ${tone}`}>
+                      {quick.map(({ href, label, Icon, tone }, i) => (
+                        <Link key={href} href={href} style={{ ["--sheen-delay" as string]: `${0.45 + i * 0.08}s` }} className={`sheen sheen-intro flex items-center gap-3 rounded-2xl px-4 py-4 text-lg font-semibold transition hover:-translate-y-0.5 active:scale-[.98] ${tone}`}>
                           <Icon className="size-5 shrink-0" aria-hidden />{label}
                         </Link>
                       ))}
@@ -86,8 +86,8 @@ export function MobileMenu({ brands, contact, extras }: { brands: NavBrand[]; co
                     <m.div variants={item}>
                       <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[.2em] text-navy/70"><Phone className="size-4 text-accent" aria-hidden />{t("footer.talkToUs")}</p>
                       <div className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-panel text-sm">
-                        <a href={`tel:${contact.phone.replace(/\s/g, "")}`} className="flex items-center gap-3 px-4 py-3.5 font-semibold text-navy hover:text-accent"><Phone className="size-4 text-accent" aria-hidden />{contact.phone}</a>
-                        <a href={`mailto:${contact.email}`} className="flex items-center gap-3 px-4 py-3.5 font-semibold text-navy hover:text-accent"><Mail className="size-4 text-accent" aria-hidden />{contact.email}</a>
+                        <a href={`tel:${contact.phone.replace(/\s/g, "")}`} className="sheen flex items-center gap-3 px-4 py-3.5 font-semibold text-navy hover:text-accent"><Phone className="size-4 text-accent" aria-hidden />{contact.phone}</a>
+                        <a href={`mailto:${contact.email}`} className="sheen flex items-center gap-3 px-4 py-3.5 font-semibold text-navy hover:text-accent"><Mail className="size-4 text-accent" aria-hidden />{contact.email}</a>
                         <p className="flex items-start gap-3 px-4 py-3.5 text-navy/72"><MapPin className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />{contact.address}</p>
                       </div>
                     </m.div>
@@ -97,7 +97,7 @@ export function MobileMenu({ brands, contact, extras }: { brands: NavBrand[]; co
                     <m.p variants={item} className="mb-4 flex items-center gap-2 text-xs font-bold uppercase tracking-[.2em] text-navy/70"><Store className="size-4 text-accent" aria-hidden />{t("header.brands")}</m.p>
                     <div className="grid grid-cols-2 gap-4 xl:grid-cols-3">
                       {brands.map((b) => (
-                        <m.div key={b.id} variants={item} className="flex flex-col rounded-3xl border border-line bg-panel p-5 transition hover:border-accent/50 hover:shadow-[0_20px_40px_-24px_rgba(3,32,62,.35)]">
+                        <m.div key={b.id} variants={item} className="sheen flex flex-col rounded-3xl border border-line bg-panel p-5 transition hover:border-accent/50 hover:shadow-[0_20px_40px_-24px_rgba(3,32,62,.35)]">
                           <Link href={`/brands/${b.slug}`} className="group flex items-baseline justify-between gap-3">
                             <span className="display-i text-4xl text-navy transition group-hover:text-accent">{b.name}</span>
                             <ArrowUpRight className="size-5 shrink-0 text-navy/65 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" aria-hidden />
@@ -105,7 +105,7 @@ export function MobileMenu({ brands, contact, extras }: { brands: NavBrand[]; co
                           <ul className="mt-3 flex flex-wrap gap-1.5">
                             {b.collections.map((c) => (
                               <li key={c.slug}>
-                                <Link href={`/brands/${b.slug}?c=${c.slug}`} className="flex items-center gap-1.5 rounded-full bg-foam py-1 pl-1.5 pr-3 text-sm font-semibold text-navy transition hover:bg-accent hover:text-on-accent">
+                                <Link href={`/brands/${b.slug}?c=${c.slug}`} className="sheen flex items-center gap-1.5 rounded-full bg-foam py-1 pl-1.5 pr-3 text-sm font-semibold text-navy transition hover:bg-accent hover:text-on-accent">
                                   <CategoryGlyph slug={c.slug} className="size-5 shrink-0" />{c.name}
                                 </Link>
                               </li>
@@ -117,15 +117,15 @@ export function MobileMenu({ brands, contact, extras }: { brands: NavBrand[]; co
                   </div>
                 </m.div>
                 ) : (
-                <m.div variants={list} initial="hidden" animate="show" className="flex flex-col gap-7 px-5 pb-10 pt-5">
+                <m.div variants={list} initial="hidden" animate="show" className="mx-auto flex w-full max-w-2xl flex-col gap-7 px-5 pb-10 pt-5">
                   <m.form variants={item} action="/search" className="relative">
                     <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-navy/65" aria-hidden />
                     <input name="q" placeholder={t("header.searchPlaceholder")} aria-label={t("header.search")} className="w-full rounded-2xl border border-line bg-panel py-3.5 pl-11 pr-4 text-navy outline-none placeholder:text-navy/65 focus:ring-2 focus:ring-accent" />
                   </m.form>
 
                   <m.div variants={item} className="grid grid-cols-2 gap-2.5">
-                    {quick.map(({ href, label, Icon, tone }) => (
-                      <Link key={href} href={href} className={`flex items-center gap-3 rounded-2xl px-4 py-3.5 font-semibold transition active:scale-[.98] ${tone}`}>
+                    {quick.map(({ href, label, Icon, tone }, i) => (
+                      <Link key={href} href={href} style={{ ["--sheen-delay" as string]: `${0.45 + i * 0.08}s` }} className={`sheen sheen-intro flex items-center gap-3 rounded-2xl px-4 py-3.5 font-semibold transition active:scale-[.98] ${tone}`}>
                         <Icon className="size-5 shrink-0" aria-hidden />{label}
                       </Link>
                     ))}
@@ -139,7 +139,7 @@ export function MobileMenu({ brands, contact, extras }: { brands: NavBrand[]; co
                         return (
                           <m.li key={b.id} variants={item} className="border-b border-line last:border-b-0">
                             <button type="button" onClick={() => setBrand(on ? null : b.slug)} aria-expanded={on}
-                              className="flex w-full items-center gap-3 px-4 py-3.5 text-left">
+                              className="sheen flex w-full items-center gap-3 px-4 py-3.5 text-left">
                               <span className="display-i flex-1 text-3xl text-navy">{b.name}</span>
                               <span className="tnum rounded-full bg-foam px-2 py-0.5 text-xs font-bold text-navy/72">{b.count}</span>
                               <ChevronDown className={`size-5 text-navy/65 transition-transform duration-300 ${on ? "rotate-180 text-accent" : ""}`} aria-hidden />
@@ -148,9 +148,9 @@ export function MobileMenu({ brands, contact, extras }: { brands: NavBrand[]; co
                               {on && (
                                 <m.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease }} className="overflow-hidden">
                                   <div className="grid grid-cols-2 gap-2 px-4 pb-4">
-                                    <Link href={`/brands/${b.slug}`} className="col-span-2 flex items-center justify-between rounded-xl bg-accent px-4 py-3 font-semibold text-on-accent">{t("header.shopAll", { brand: b.name })}<ArrowUpRight className="size-4" aria-hidden /></Link>
+                                    <Link href={`/brands/${b.slug}`} className="sheen col-span-2 flex items-center justify-between rounded-xl bg-accent px-4 py-3 font-semibold text-on-accent">{t("header.shopAll", { brand: b.name })}<ArrowUpRight className="size-4" aria-hidden /></Link>
                                     {b.collections.map((c) => (
-                                      <Link key={c.slug} href={`/brands/${b.slug}?c=${c.slug}`} className="flex items-center gap-2.5 rounded-xl bg-foam p-2.5 text-sm font-semibold text-navy">
+                                      <Link key={c.slug} href={`/brands/${b.slug}?c=${c.slug}`} className="sheen flex items-center gap-2.5 rounded-xl bg-foam p-2.5 text-sm font-semibold text-navy transition active:scale-[.98]">
                                         <CategoryGlyph slug={c.slug} className="size-7 shrink-0 text-accent" /><span className="leading-tight">{c.name}</span>
                                       </Link>
                                     ))}
@@ -167,8 +167,8 @@ export function MobileMenu({ brands, contact, extras }: { brands: NavBrand[]; co
                   <section>
                     <m.p variants={item} className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[.2em] text-navy/70"><Phone className="size-4 text-accent" aria-hidden />{t("footer.talkToUs")}</m.p>
                     <m.div variants={item} className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-panel text-sm">
-                      <a href={`tel:${contact.phone.replace(/\s/g, "")}`} className="flex items-center gap-3 px-4 py-3.5 font-semibold text-navy"><Phone className="size-4 text-accent" aria-hidden />{contact.phone}</a>
-                      <a href={`mailto:${contact.email}`} className="flex items-center gap-3 px-4 py-3.5 font-semibold text-navy"><Mail className="size-4 text-accent" aria-hidden />{contact.email}</a>
+                      <a href={`tel:${contact.phone.replace(/\s/g, "")}`} className="sheen flex items-center gap-3 px-4 py-3.5 font-semibold text-navy"><Phone className="size-4 text-accent" aria-hidden />{contact.phone}</a>
+                      <a href={`mailto:${contact.email}`} className="sheen flex items-center gap-3 px-4 py-3.5 font-semibold text-navy"><Mail className="size-4 text-accent" aria-hidden />{contact.email}</a>
                       <p className="flex items-start gap-3 px-4 py-3.5 text-navy/70"><MapPin className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />{contact.address}</p>
                     </m.div>
                   </section>

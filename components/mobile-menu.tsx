@@ -65,8 +65,11 @@ export function MobileMenu({ brands, contact, extras }: { brands: NavBrand[]; co
                 exit={wide ? { opacity: 0, y: -16, transition: { duration: 0.2 } } : { x: "100%", transition: { duration: 0.25, ease } }} transition={{ duration: 0.45, ease }}
                 className="fixed inset-0 flex h-dvh w-full flex-col overflow-y-auto overscroll-contain bg-page pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)]">
                 <div className="sticky top-0 z-10 border-b border-line bg-page/90 backdrop-blur"><div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3.5">
-                  <Wordmark className="text-[1.35rem] text-ocean! [[data-theme=dark]_&]:text-white!" />
-                  <button type="button" onClick={() => setOpen(false)} className="grid size-10 place-items-center rounded-full bg-foam text-navy transition hover:rotate-90" aria-label={t("header.closeMenu")}><X className="size-5" aria-hidden /></button>
+                  <Wordmark className="text-[1.05rem] sm:text-[1.35rem] text-ocean! [[data-theme=dark]_&]:text-white!" />
+                  <div className="flex items-center gap-2">
+                    {extras && <div className="flex items-center gap-1 rounded-full border border-line bg-panel py-1 pl-1 pr-1.5 text-navy">{extras}</div>}
+                    <button type="button" onClick={() => setOpen(false)} className="grid size-11 place-items-center rounded-full bg-navy text-page transition hover:rotate-90" aria-label={t("header.closeMenu")}><X className="size-5" aria-hidden /></button>
+                  </div>
                 </div></div>
 
                 {wide ? (
@@ -91,7 +94,7 @@ export function MobileMenu({ brands, contact, extras }: { brands: NavBrand[]; co
                         <p className="flex items-start gap-3 px-4 py-3.5 text-navy/72"><MapPin className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />{contact.address}</p>
                       </div>
                     </m.div>
-                    {extras && <m.div variants={item} className="flex items-center justify-between rounded-2xl bg-foam px-4 py-2.5">{extras}</m.div>}
+                    
                   </div>
                   <div className="col-span-8">
                     <m.p variants={item} className="mb-4 flex items-center gap-2 text-xs font-bold uppercase tracking-[.2em] text-navy/70"><Store className="size-4 text-accent" aria-hidden />{t("header.brands")}</m.p>
@@ -173,7 +176,7 @@ export function MobileMenu({ brands, contact, extras }: { brands: NavBrand[]; co
                     </m.div>
                   </section>
 
-                  {extras && <m.div variants={item} className="flex items-center justify-between rounded-2xl bg-foam px-4 py-2.5">{extras}</m.div>}
+                  
                 </m.div>
                 )}
               </m.aside>

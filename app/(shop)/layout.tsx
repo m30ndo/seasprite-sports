@@ -92,7 +92,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
           </div>
         </div>
         <svg aria-hidden className="pointer-events-none mx-auto block w-full max-w-7xl select-none px-5 pb-6 text-ink/[.045]" viewBox={LOGO_VIEWBOX}><path fill="currentColor" fillRule="evenodd" d={LOGO_PATH} /></svg>
-        <p className="border-t border-ink/10 px-5 py-5 text-center text-xs text-ink/65">© {new Date().getFullYear()} Seasprite Ltd</p>
+        <div className="border-t border-ink/10"><div className="mx-auto flex max-w-7xl flex-col items-center gap-2 px-5 py-5 text-center text-xs text-ink/65 md:flex-row md:justify-between md:text-left"><p>© {new Date().getFullYear()} Seasprite Ltd</p><p>Design &amp; Build by <a href="https://www.distinktivedesign.co.uk" target="_blank" rel="noopener" className="font-semibold text-ink/80 underline-offset-4 hover:text-surf hover:underline">Distinktive Design</a></p></div></div>
       </footer>
     </div>
     </MotionProvider>

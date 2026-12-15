@@ -14,6 +14,14 @@ const BUCKET = "product-images";
 const BATCH = 25;
 /** Logo files on the old site that do not name their brand. */
 const LOGO_HINTS: Record<string, string[]> = { ezzy: ["eagle_4-18-16"] };
+/** Products whose names differ on the old site: our slug -> [old handle, preferred image file]. */
+const PRODUCT_HINTS: Record<string, [string, string]> = {
+  "mk-wave-cpw-mkii": ["mk-wave-140-190-slim-grip", "cpw_1"],
+  "mk-freewave-cpx-mkii": ["mk-freewave-150-210-pro-x", "IMG_8114"],
+  "mk-freeride-cpx-mkii": ["mk-wave-160-220", "cpw_1"],
+  "mk-freeride-cps-mkii": ["mk-wave-175-225", "cpsl_4"],
+  "mk-slalom-cpsl-mkii": ["mk-wave-190-250", "cpsl_1"],
+};
 const TRIED = "none"; // image_url marker for products with no match
 
 type SProduct = { title: string; handle: string; vendor: string; images: { src: string }[] };
@@ -143,7 +151,13 @@ export async function GET(req: Request) {
     const want = tokens(p.name);
     const brand = brandName.get(p.brand_id) ?? "";
     let best: { s: SProduct; v: number } | null = null;
-    const exact = shop.find((s) => s.handle === p.slug);
+    const hint = PRODUCT_HINTS[p.slug];
+    const hinted = hint && shop.find((s) => s.handle === hint[0]);
+    const exact = hinted || shop.find((s) => s.handle === p.slug);
+    if (hinted) {
+      const i = hinted.images.findIndex((im) => im.src.includes(`/${hint[1]}`));
+      if (i > 0) hinted.images.unshift(...hinted.images.splice(i, 1));
+    }
     if (exact) best = { s: exact, v: 1 };
     else for (const c of pool) {
       // same brand only: by vendor, or the brand's name in the Shopify title / handle

@@ -77,6 +77,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
           <div className="text-sm md:col-span-2">
             <p className="eyebrow text-surf">{t("footer.trade")}</p>
             <ul className="mt-4 space-y-2">
+              <li><Link href="/about" className="link-u hover:text-ink">About us</Link></li>
               <li><Link href="/trade" className="link-u hover:text-ink">{t("footer.tradePortal")}</Link></li>
               <li><Link href="/trade/apply" className="link-u hover:text-ink">{t("footer.openTradeAccount")}</Link></li>
               <li><Link href="/trade/api" className="link-u hover:text-ink">{t("footer.stockApi")}</Link></li>

@@ -38,7 +38,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
       </div>
       <header className="sticky top-0 z-30 border-b border-ink/[.06] bg-page/75 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-5 py-3 lg:gap-8">
-          <Link href="/" className="shrink-0 text-[1.85rem] sm:text-[1.9rem]" aria-label="Seasprite home"><span className="logo-shine relative inline-block"><svg viewBox={LOGO_VIEWBOX} role="img" aria-label="Seasprite" className="inline-block h-[0.8em] w-auto align-middle text-ocean [[data-theme=dark]_&]:text-white"><defs><clipPath id="logo-clip"><path fillRule="evenodd" d={LOGO_PATH} /></clipPath></defs><path fill="currentColor" fillRule="evenodd" d={LOGO_PATH} /><g clipPath="url(#logo-clip)" aria-hidden><path className="logo-wave" d="M0 60 V45 Q25 37 50 42 T100 42 T150 42 T200 45 V60 Z" /></g></svg><span aria-hidden className="logo-shine-sweep" /></span></Link>
+          <Link href="/" className="shrink-0 text-[1.85rem] sm:text-[1.9rem]" aria-label="Seasprite home"><span className="logo-shine relative inline-block"><Wordmark className="text-ocean! [[data-theme=dark]_&]:text-white!" /><span aria-hidden className="logo-shine-sweep" /></span></Link>
           <div className="ml-auto flex items-center gap-0.5 text-sm font-semibold sm:gap-1">
             <form action="/search" className="relative hidden xl:block">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ink/65" aria-hidden />

@@ -16,7 +16,7 @@ export async function ProductCard({ p, brandName, big = false }: { p: ProductWit
   const img = p.image_url?.startsWith("http") ? p.image_url : null;
   return (
     <Lift className="h-full">
-      <Link href={`/products/${p.slug}`} className="card group flex h-full flex-col overflow-hidden transition-[border-color,box-shadow] duration-300 hover:border-accent/40 hover:shadow-[0_24px_50px_-24px_rgba(58,209,255,.45)]">
+      <Link href={`/products/${p.slug}`} className="card group flex h-full flex-col overflow-hidden transition-[border-color,box-shadow] duration-300 hover:border-surf/60 hover:shadow-[0_24px_50px_-24px_rgba(5,177,197,.5)]">
         <div className={`relative ${big ? "aspect-[4/3] sm:aspect-auto sm:flex-1" : "aspect-[4/3]"} ${img ? "bg-white" : ""}`}>
           {img ? (
             // eslint-disable-next-line @next/next/no-img-element

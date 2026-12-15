@@ -10,12 +10,13 @@
 @import "@fontsource/barlow-condensed/900-italic.css";
 
 @theme {
+  --color-surf: #05b1c5;
   --font-sans: "Barlow", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Barlow Condensed", "Barlow", ui-sans-serif, sans-serif;
   --font-brand: "Archivo Variable", ui-sans-serif, sans-serif;
   --color-abyss: #020c18;
   --color-surface: #071a2e;
-  --color-spray: #3ad1ff;
+  --color-spray: #05b1c5;
   /* theme-aware (light by default; [data-theme=dark] re-points them) */
   --color-ink: #0e1b4d;
   --color-page: #f5f8fc;
@@ -136,7 +137,7 @@
   --color-ink: #ffffff;
   --color-page: #020c18;
   --color-panel: #071a2e;
-  --color-accent: #3ad1ff;
+  --color-accent: #05b1c5;
   --color-on-accent: #020c18;
   color-scheme: dark;
 }

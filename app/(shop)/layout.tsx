@@ -31,7 +31,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
         <ul className="marquee-track flex w-max items-center py-2.5 text-[13px] font-bold uppercase tracking-[.16em]">
           {[0, 1, 2, 3].flatMap((copy) => ([[Truck, t("ui.perkShipping")], [BadgePoundSterling, t("ui.perkPrice")], [MessagesSquare, t("ui.perkRiders")]] as const).map(([Icon, label], i) => (
             <li key={`${copy}-${i}`} aria-hidden={copy > 0 || undefined} className="flex items-center gap-2.5 px-8 whitespace-nowrap">
-              <Icon className="size-4 text-sun" aria-hidden />{label}<span className="ml-14 size-1 rounded-full bg-white/40" aria-hidden />
+              <Icon className="size-4 text-[#05b1c5]" aria-hidden />{label}<span className="ml-14 size-1 rounded-full bg-white/40" aria-hidden />
             </li>
           )))}
         </ul>
@@ -56,22 +56,26 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
         </div>
       </header>
       <main id="main" className="min-h-[60vh]">{children}</main>
-      <footer data-theme="dark" className="relative mt-28 overflow-hidden bg-[#03203e] text-ink/75">
-        <svg className="absolute -top-px left-0 w-full text-[var(--page-outer)]" viewBox="0 0 1440 48" preserveAspectRatio="none" aria-hidden><path fill="currentColor" d="M0 0 H1440 V18 C 1200 48 960 0 720 22 S 240 44 0 16 Z" /></svg>
-        <div className="mx-auto grid max-w-7xl gap-10 px-5 pb-10 pt-24 md:grid-cols-12">
+      <div className="footer-wave relative mt-28 h-24 overflow-hidden" aria-hidden>
+        <svg className="wave-layer absolute bottom-0 left-0 h-full w-[200%] [--d:18s]" viewBox="0 0 2880 96" preserveAspectRatio="none"><path fill="#05b1c5" opacity=".45" d="M0 40 Q180 4 360 40 T720 40 T1080 40 T1440 40 T1800 40 T2160 40 T2520 40 T2880 40 V96 H0 Z" transform="translate(0 -14)" /></svg>
+        <svg className="wave-layer absolute bottom-0 left-0 h-full w-[200%] [--d:11s] [animation-direction:reverse]" viewBox="0 0 2880 96" preserveAspectRatio="none"><path fill="#05b1c5" d="M0 40 Q180 4 360 40 T720 40 T1080 40 T1440 40 T1800 40 T2160 40 T2520 40 T2880 40 V96 H0 Z" transform="translate(0 6)" /></svg>
+        <svg className="wave-layer absolute bottom-0 left-0 h-full w-[200%] [--d:26s]" viewBox="0 0 2880 96" preserveAspectRatio="none"><path fill="#03203e" d="M0 40 Q180 4 360 40 T720 40 T1080 40 T1440 40 T1800 40 T2160 40 T2520 40 T2880 40 V96 H0 Z" transform="translate(0 30)" /></svg>
+      </div>
+      <footer data-theme="dark" className="relative -mt-px overflow-hidden bg-[#03203e] text-ink/75">
+        <div className="mx-auto grid max-w-7xl gap-10 px-5 pb-10 pt-14 md:grid-cols-12">
           <div className="md:col-span-4">
             <Wordmark className="text-3xl text-ink!" />
             <p className="mt-4 max-w-xs text-sm leading-relaxed">{t("footer.about")}</p>
             
           </div>
           <div className="text-sm md:col-span-3">
-            <p className="eyebrow text-sun">{t("footer.shop")}</p>
+            <p className="eyebrow text-surf">{t("footer.shop")}</p>
             <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 md:grid-cols-1">
               {brands.map((b) => <li key={b.id}><Link href={`/brands/${b.slug}`} className="link-u hover:text-ink">{b.name}</Link></li>)}
             </ul>
           </div>
           <div className="text-sm md:col-span-2">
-            <p className="eyebrow text-sun">{t("footer.trade")}</p>
+            <p className="eyebrow text-surf">{t("footer.trade")}</p>
             <ul className="mt-4 space-y-2">
               <li><Link href="/trade" className="link-u hover:text-ink">{t("footer.tradePortal")}</Link></li>
               <li><Link href="/trade/apply" className="link-u hover:text-ink">{t("footer.openTradeAccount")}</Link></li>
@@ -79,11 +83,11 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
             </ul>
           </div>
           <div className="text-sm md:col-span-3">
-            <p className="eyebrow text-sun">{t("footer.talkToUs")}</p>
+            <p className="eyebrow text-surf">{t("footer.talkToUs")}</p>
             <ul className="mt-4 space-y-3">
-              <li><a href={`tel:${SITE.phone.replace(/\s/g, "")}`} className="inline-flex items-center gap-2 hover:text-ink"><Phone className="size-4 text-sun" aria-hidden />{SITE.phone}</a></li>
-              <li><a href={`mailto:${SITE.tradeEmail}`} className="inline-flex items-center gap-2 hover:text-ink"><Mail className="size-4 text-sun" aria-hidden />{SITE.tradeEmail}</a></li>
-              <li className="flex gap-2 text-ink/70"><MapPin className="mt-0.5 size-4 shrink-0 text-sun" aria-hidden />{SITE.address}</li>
+              <li><a href={`tel:${SITE.phone.replace(/\s/g, "")}`} className="inline-flex items-center gap-2 hover:text-ink"><Phone className="size-4 text-surf" aria-hidden />{SITE.phone}</a></li>
+              <li><a href={`mailto:${SITE.tradeEmail}`} className="inline-flex items-center gap-2 hover:text-ink"><Mail className="size-4 text-surf" aria-hidden />{SITE.tradeEmail}</a></li>
+              <li className="flex gap-2 text-ink/70"><MapPin className="mt-0.5 size-4 shrink-0 text-surf" aria-hidden />{SITE.address}</li>
             </ul>
           </div>
         </div>

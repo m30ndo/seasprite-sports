@@ -127,13 +127,13 @@ export function ProductArt({ brandSlug, brandName, categorySlug, size = "card" }
   return (
     <div className="art relative h-full w-full overflow-hidden" style={{ background: `radial-gradient(90% 80% at 70% 15%, ${a} 0%, ${b} 75%)` }} aria-hidden>
       <div className="art-grid absolute inset-0 opacity-40 [background-image:linear-gradient(rgba(255,255,255,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.05)_1px,transparent_1px)] [background-size:28px_28px] [mask-image:radial-gradient(70%_70%_at_50%_40%,#000,transparent)]" />
-      <svg className="art-wave absolute inset-x-0 bottom-0 w-full text-[#3ad1ff]/10" viewBox="0 0 400 60" preserveAspectRatio="none">
+      <svg className="art-wave absolute inset-x-0 bottom-0 w-full text-[#05b1c5]/10" viewBox="0 0 400 60" preserveAspectRatio="none">
         <path fill="currentColor" d="M0 30 C 60 10 120 50 200 30 S 340 10 400 30 V60 H0Z" />
       </svg>
       <span className={`art-name display-i pointer-events-none absolute -bottom-3 left-3 whitespace-nowrap text-transparent [-webkit-text-stroke:1px_rgba(58,209,255,.16)] ${size === "hero" ? "text-[9rem]" : "text-7xl"}`}>
         {brandName}
       </span>
-      <div className="art-glow absolute left-1/2 top-[45%] size-[46%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#3ad1ff]/15 blur-3xl" />
+      <div className="art-glow absolute left-1/2 top-[45%] size-[46%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#05b1c5]/15 blur-3xl" />
       <svg viewBox="0 0 100 100" className={`art-glyph absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-[#7fe2ff] drop-shadow-[0_0_14px_rgba(58,209,255,.55)] ${size === "hero" ? "h-[64%]" : "h-[60%]"}`}>
         <Glyph kind={kind} />
       </svg>

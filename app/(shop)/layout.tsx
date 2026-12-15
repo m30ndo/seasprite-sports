@@ -56,10 +56,10 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
         </div>
       </header>
       <main id="main" className="min-h-[60vh]">{children}</main>
-      <div className="footer-wave relative mt-28 h-24 overflow-hidden" aria-hidden>
-        <svg className="wave-layer absolute bottom-0 left-0 h-full w-[200%] [--d:18s]" viewBox="0 0 2880 96" preserveAspectRatio="none"><path fill="#05b1c5" opacity=".45" d="M0 40 Q180 4 360 40 T720 40 T1080 40 T1440 40 T1800 40 T2160 40 T2520 40 T2880 40 V96 H0 Z" transform="translate(0 -14)" /></svg>
-        <svg className="wave-layer absolute bottom-0 left-0 h-full w-[200%] [--d:11s] [animation-direction:reverse]" viewBox="0 0 2880 96" preserveAspectRatio="none"><path fill="#05b1c5" d="M0 40 Q180 4 360 40 T720 40 T1080 40 T1440 40 T1800 40 T2160 40 T2520 40 T2880 40 V96 H0 Z" transform="translate(0 6)" /></svg>
-        <svg className="wave-layer absolute bottom-0 left-0 h-full w-[200%] [--d:26s]" viewBox="0 0 2880 96" preserveAspectRatio="none"><path fill="#03203e" d="M0 40 Q180 4 360 40 T720 40 T1080 40 T1440 40 T1800 40 T2160 40 T2520 40 T2880 40 V96 H0 Z" transform="translate(0 30)" /></svg>
+      <div className="footer-wave relative mt-28 h-14 overflow-hidden md:h-24" aria-hidden>
+        <svg className="wave-layer absolute bottom-0 left-0 h-full w-[1680px] md:w-[max(2880px,200%)] [--d:18s]" viewBox="0 0 2880 96" preserveAspectRatio="none"><path fill="#05b1c5" opacity=".45" d="M0 40 Q180 4 360 40 T720 40 T1080 40 T1440 40 T1800 40 T2160 40 T2520 40 T2880 40 V96 H0 Z" transform="translate(0 -14)" /></svg>
+        <svg className="wave-layer absolute bottom-0 left-0 h-full w-[1680px] md:w-[max(2880px,200%)] [--d:11s] [animation-direction:reverse]" viewBox="0 0 2880 96" preserveAspectRatio="none"><path fill="#05b1c5" d="M0 40 Q180 4 360 40 T720 40 T1080 40 T1440 40 T1800 40 T2160 40 T2520 40 T2880 40 V96 H0 Z" transform="translate(0 6)" /></svg>
+        <svg className="wave-layer absolute bottom-0 left-0 h-full w-[1680px] md:w-[max(2880px,200%)] [--d:26s]" viewBox="0 0 2880 96" preserveAspectRatio="none"><path fill="#03203e" d="M0 40 Q180 4 360 40 T720 40 T1080 40 T1440 40 T1800 40 T2160 40 T2520 40 T2880 40 V96 H0 Z" transform="translate(0 30)" /></svg>
       </div>
       <footer data-theme="dark" className="relative -mt-px overflow-hidden bg-[#03203e] text-ink/75">
         <div className="mx-auto grid max-w-7xl gap-10 px-5 pb-10 pt-14 md:grid-cols-12">

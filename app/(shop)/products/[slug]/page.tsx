@@ -48,7 +48,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         <div className="lg:col-span-5">
           <Link href={`/brands/${p.brand!.slug}`} className="eyebrow inline-flex items-center gap-1.5 text-ocean hover:underline">{p.brand!.name}{p.category && <span className="text-navy/65">· {categoryName(t.locale, p.category.slug, p.category.name)}</span>}</Link>
           <h1 className="display mt-3 text-4xl [text-wrap:balance] md:text-[3.4rem]">{p.name}</h1>
-          {description && <p className="mt-5 max-w-prose leading-relaxed text-navy/70">{description}</p>}
+          {description && <p className="mt-5 max-w-prose whitespace-pre-line leading-relaxed text-navy/70">{description}</p>}
           <VariantPicker product={{ name: p.name, slug: p.slug, optionNames: p.option_names, specialOrder: p.special_order }} variants={variants} />
           <ul className="mt-8 grid gap-3 rounded-2xl bg-foam p-5 text-sm">
             <li className="flex items-center gap-3"><Truck className="size-5 text-ocean" aria-hidden />{t("product.perkShipping").replace(/^✓\s*/, "")}</li>

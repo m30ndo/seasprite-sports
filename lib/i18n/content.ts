@@ -11,30 +11,35 @@ const categories: Table = {
     accessories: "Accessoires", bags: "Sacs", bases: "Pieds de mât", "board-building": "Construction de planches", "boom-parts": "Pièces de wishbone",
     booms: "Wishbones", "build-and-repair": "Construction et réparation", clothing: "Vêtements", extensions: "Rallonges", "harness-lines": "Bouts de harnais",
     "kitesurf-packs": "Packs kitesurf", masts: "Mâts", "rig-packages": "Gréements complets", sails: "Voiles", wings: "Wings",
+    scooters: "Scooters sous-marins", "batteries-charging": "Batteries et charge", mounts: "Supports et fixations", "spare-parts": "Pièces détachées",
   },
   de: {
     "3mm-wetsuit-boots": "3-mm-Neoprenschuhe (hoch)", "3mm-wetsuit-shoes": "3-mm-Neoprenschuhe", "6mm-wetsuit-boots": "6-mm-Neoprenschuhe (hoch)",
     accessories: "Zubehör", bags: "Taschen", bases: "Mastfüße", "board-building": "Boardbau", "boom-parts": "Gabelbaumteile",
     booms: "Gabelbäume", "build-and-repair": "Bau & Reparatur", clothing: "Bekleidung", extensions: "Verlängerungen", "harness-lines": "Trapeztampen",
     "kitesurf-packs": "Kitesurf-Sets", masts: "Masten", "rig-packages": "Komplettriggs", sails: "Segel", wings: "Wings",
+    scooters: "Unterwasser-Scooter", "batteries-charging": "Akkus und Laden", mounts: "Halterungen", "spare-parts": "Ersatzteile",
   },
   es: {
     "3mm-wetsuit-boots": "Botas de neopreno 3 mm", "3mm-wetsuit-shoes": "Escarpines de neopreno 3 mm", "6mm-wetsuit-boots": "Botas de neopreno 6 mm",
     accessories: "Accesorios", bags: "Bolsas", bases: "Pies de mástil", "board-building": "Construcción de tablas", "boom-parts": "Piezas de botavara",
     booms: "Botavaras", "build-and-repair": "Construcción y reparación", clothing: "Ropa", extensions: "Alargadores", "harness-lines": "Cabos de arnés",
     "kitesurf-packs": "Packs de kitesurf", masts: "Mástiles", "rig-packages": "Aparejos completos", sails: "Velas", wings: "Wings",
+    scooters: "Scooters submarinos", "batteries-charging": "Baterías y carga", mounts: "Soportes y anclajes", "spare-parts": "Repuestos",
   },
   it: {
     "3mm-wetsuit-boots": "Calzari in neoprene 3 mm", "3mm-wetsuit-shoes": "Scarpette in neoprene 3 mm", "6mm-wetsuit-boots": "Calzari in neoprene 6 mm",
     accessories: "Accessori", bags: "Borse", bases: "Piedi d'albero", "board-building": "Costruzione tavole", "boom-parts": "Ricambi boma",
     booms: "Boma", "build-and-repair": "Costruzione e riparazione", clothing: "Abbigliamento", extensions: "Prolunghe", "harness-lines": "Cime trapezio",
     "kitesurf-packs": "Pacchetti kitesurf", masts: "Alberi", "rig-packages": "Rig completi", sails: "Vele", wings: "Wing",
+    scooters: "Scooter subacquei", "batteries-charging": "Batterie e ricarica", mounts: "Supporti e attacchi", "spare-parts": "Ricambi",
   },
   nl: {
     "3mm-wetsuit-boots": "Neopreen laarzen 3 mm", "3mm-wetsuit-shoes": "Neopreen schoenen 3 mm", "6mm-wetsuit-boots": "Neopreen laarzen 6 mm",
     accessories: "Accessoires", bags: "Tassen", bases: "Mastvoeten", "board-building": "Boards bouwen", "boom-parts": "Giek-onderdelen",
     booms: "Gieken", "build-and-repair": "Bouw & reparatie", clothing: "Kleding", extensions: "Verlengers", "harness-lines": "Trapeziumlijnen",
     "kitesurf-packs": "Kitesurfsets", masts: "Masten", "rig-packages": "Complete tuigen", sails: "Zeilen", wings: "Wings",
+    scooters: "Onderwaterscooters", "batteries-charging": "Accu's en opladen", mounts: "Bevestigingen", "spare-parts": "Reserveonderdelen",
   },
 };
 

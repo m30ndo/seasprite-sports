@@ -53,3 +53,17 @@ export async function tradeCatalog(account: TradeAccount, opts: { updatedSince?:
   type S = TradeRow & { _b: number; _p: number; _v: number };
   return (rows as S[]).sort((a, b) => a._b - b._b || a._p - b._p || a._v - b._v).map(({ _b, _p, _v, ...r }) => (void _b, void _p, void _v, r));
 }
+
+/** Trade prices (ex VAT) for one product's variants, if this signed-in user has an approved account that can see it. */
+export async function tradePricesForProduct(productId: string, variantIds: string[]) {
+  const { currentUser, tradeAccountFor } = await import("./auth");
+  const user = await currentUser();
+  if (!user) return null;
+  const account = await tradeAccountFor(user.id);
+  if (!account || account.status !== "approved") return null;
+  const sb = supabaseAdmin();
+  const { data: ids } = await sb.rpc("account_product_ids", { p_account: account.id });
+  if (!(ids ?? []).some((r: { product_id: string }) => r.product_id === productId)) return null;
+  const { data } = await sb.from("variants").select("id, trade_pence, dealer_pence").in("id", variantIds);
+  return Object.fromEntries((data ?? []).map((v) => [v.id, tradePrice(v, account)])) as Record<string, number | null>;
+}

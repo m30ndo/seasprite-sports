@@ -8,7 +8,7 @@ import { retailBuyable, type StockStatus } from "@/lib/stock";
 import { useT } from "@/lib/i18n/client";
 import type { MessageKey } from "@/lib/i18n/translate";
 
-type V = { id: string; sku: string; title: string; options: Record<string, string>; rrp_pence: number | null; status: StockStatus; due: string | null };
+type V = { id: string; sku: string; title: string; options: Record<string, string>; rrp_pence: number | null; status: StockStatus; due: string | null; trade_pence?: number | null };
 
 export function VariantPicker({ product, variants }: { product: { name: string; slug: string; optionNames: string[]; specialOrder: boolean }; variants: V[] }) {
   const cart = useCart();
@@ -40,7 +40,23 @@ export function VariantPicker({ product, variants }: { product: { name: string; 
 
   return (
     <div className="mt-8 space-y-7">
-      <p className="tnum display text-4xl normal-case!">{current ? (current.rrp_pence === null ? t("common.callForPrice") : money(current.rrp_pence)) : t("product.chooseOptions")}</p>
+      {current && typeof current.trade_pence === "number" && current.rrp_pence !== null ? (() => {
+        const rrpEx = Math.round(current.rrp_pence / 1.2);
+        const save = rrpEx - current.trade_pence;
+        return (
+          <div>
+            <p className="eyebrow text-accent">Your trade price</p>
+            <p className="tnum display mt-1 text-4xl normal-case!">{money(current.trade_pence)} <span className="text-base font-semibold text-ink/65">ex VAT</span></p>
+            <p className="tnum mt-2 text-sm text-ink/70">
+              <span className="line-through decoration-ink/40">RRP {money(rrpEx)} ex VAT</span> ({money(current.rrp_pence)} inc VAT)
+              {save > 0 && <span className="ml-2 rounded-full bg-surf/15 px-2.5 py-0.5 font-semibold text-ink">Save {money(save)} ({Math.round((save / rrpEx) * 100)}%)</span>}
+            </p>
+            <Link href="/trade/catalog" className="mt-2 inline-block text-sm font-semibold text-accent underline-offset-4 hover:underline">Order at trade price in the trade portal</Link>
+          </div>
+        );
+      })() : (
+        <p className="tnum display text-4xl normal-case!">{current ? (current.rrp_pence === null ? t("common.callForPrice") : money(current.rrp_pence)) : t("product.chooseOptions")}</p>
+      )}
       {names.map((n) => (
         <div key={n}>
           <p className="label">{optLabel(n)}</p>

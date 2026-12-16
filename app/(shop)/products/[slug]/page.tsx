@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProduct } from "@/lib/catalog";
+import { tradePricesForProduct } from "@/lib/trade";
 import { VariantPicker } from "./variant-picker";
 import { stockStatus } from "@/lib/stock";
 import { getT } from "@/lib/i18n/server";
@@ -21,8 +22,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   if (!p) notFound();
   const t = await getT();
   const description = productDescription(t.locale, p.slug, p.description);
+  const trade = await tradePricesForProduct(p.id, p.variants.map((v) => v.id));
   const variants = p.variants.map((v) => ({
     id: v.id, sku: v.sku, title: v.title, options: v.options, rrp_pence: v.rrp_pence, status: stockStatus(v),
+    trade_pence: trade ? trade[v.id] ?? null : undefined,
     due: v.due_date ?? v.due_note,
   }));
   return (

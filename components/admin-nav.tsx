@@ -1,22 +1,24 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpenText, PanelTop, Boxes, Building2, Calculator, Clapperboard, LayoutDashboard, Package, Smartphone, Receipt, Settings, Users } from "lucide-react";
+import { BookOpenText, PanelTop, Boxes, Building2, Calculator, Clapperboard, LayoutDashboard, Package, Smartphone, Receipt, Settings, ShieldCheck, Users } from "lucide-react";
 
 const GROUPS: { label: string; items: [string, string, React.ComponentType<{ className?: string }>][] }[] = [
   { label: "Sell", items: [["/admin", "Overview", LayoutDashboard], ["/admin/orders", "Orders", Receipt], ["/admin/customers", "Customers", Users]] },
   { label: "Catalogue", items: [["/admin/stock", "Stock", Boxes], ["/admin/products", "Products", Package], ["/admin/catalogs", "Catalogues", BookOpenText]] },
   { label: "Website", items: [["/admin/homepage", "Home page", Clapperboard], ["/admin/headers", "Page headers", PanelTop]] },
   { label: "Trade", items: [["/admin/trade", "Trade accounts", Building2]] },
-  { label: "Business", items: [["/admin/xero", "Xero", Calculator], ["/admin/settings", "Settings", Settings], ["/hq", "HQ phone app", Smartphone]] },
+  { label: "Business", items: [["/admin/xero", "Xero", Calculator], ["/admin/settings", "Settings", Settings], ["/admin/team", "Team logins", ShieldCheck], ["/hq", "HQ phone app", Smartphone]] },
 ];
 
-export function AdminNav() {
+/** `allowed` lists the links this login may open (the layout works it out from their role and sections). */
+export function AdminNav({ allowed }: { allowed: string[] }) {
   const path = usePathname();
+  const groups = GROUPS.map((g) => ({ ...g, items: g.items.filter(([href]) => allowed.includes(href)) })).filter((g) => g.items.length);
   const on = (href: string) => (href === "/admin" ? path === "/admin" : path.startsWith(href));
   return (
     <nav aria-label="Admin" className="flex gap-1 overflow-x-auto [scrollbar-width:none] lg:mt-8 lg:flex-col lg:gap-6">
-      {GROUPS.map((g) => (
+      {groups.map((g) => (
         <div key={g.label} className="flex gap-1 lg:flex-col">
           <p className="hidden px-3 pb-1 text-[11px] font-semibold uppercase tracking-[.14em] text-white/35 lg:block">{g.label}</p>
           {g.items.map(([href, label, Icon]) => (

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
-import { requireStaff } from "@/lib/auth";
+import { requireSection } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase";
 import { OPEN } from "@/lib/hq/data";
 import { HqNav } from "./nav";
@@ -21,7 +21,7 @@ export async function generateViewport(): Promise<Viewport> {
 }
 
 export default async function HqLayout({ children }: { children: React.ReactNode }) {
-  await requireStaff("/hq");
+  const { staff } = await requireSection("hq", "/hq");
   const [{ count }, jar] = await Promise.all([
     supabaseAdmin().from("orders").select("id", { count: "exact", head: true }).in("status", OPEN.filter((s) => s !== "pending_payment")),
     cookies(),
@@ -31,7 +31,10 @@ export default async function HqLayout({ children }: { children: React.ReactNode
     <MotionProvider>
       <div data-theme={theme} className="hq relative min-h-dvh overflow-x-clip text-ink">
         <div aria-hidden className="hq-aurora pointer-events-none fixed inset-0 -z-10"><span /><span /><span /></div>
-        <div className="mx-auto max-w-md pb-[calc(6.5rem+env(safe-area-inset-bottom))]">{children}</div>
+        <div className="mx-auto max-w-md pb-[calc(6.5rem+env(safe-area-inset-bottom))]">
+          {staff.role === "demo" && <p className="mx-4 mt-[calc(.75rem+env(safe-area-inset-top))] rounded-2xl bg-[#ffcf5c]/90 px-4 py-2 text-center text-xs font-semibold text-[#03203e]">Demo login: look around, nothing you change is saved.</p>}
+          {children}
+        </div>
         <HqNav toDo={count ?? 0} />
       </div>
     </MotionProvider>

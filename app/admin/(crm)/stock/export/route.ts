@@ -1,9 +1,9 @@
-import { requireStaff } from "@/lib/auth";
+import { requireSection } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase";
 import { toCsv } from "@/lib/csv";
 
 export async function GET(req: Request) {
-  await requireStaff();
+  await requireSection("stock");
   const brand = new URL(req.url).searchParams.get("brand");
   let q = supabaseAdmin().from("variants").select("sku, title, track_stock, availability, stock_on_hand, stock_due, due_note, trade_pence, dealer_pence, rrp_pence, sort, product:products!inner(name, sort, brand:brands!inner(slug, name))").eq("active", true);
   if (brand) q = q.eq("product.brand.slug", brand);

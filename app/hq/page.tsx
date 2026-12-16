@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { supabaseAdmin } from "@/lib/supabase";
-import { requireStaff } from "@/lib/auth";
+import { requireSection } from "@/lib/auth";
 import { OrderPill } from "@/components/ui";
 import { gbp, OPEN, salesByDay, stockRows, stockTotals } from "@/lib/hq/data";
 import { receivables } from "@/lib/xero/sync";
@@ -52,7 +52,7 @@ function Swell() {
 }
 
 export default async function HqHome() {
-  const { staff } = await requireStaff("/hq");
+  const { staff } = await requireSection("hq", "/hq");
   const sb = supabaseAdmin();
   const [days, rows, owed, { data: orders }, { count: pendingTrade }] = await Promise.all([
     salesByDay(14), stockRows(), receivables(),

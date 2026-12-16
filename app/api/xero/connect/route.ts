@@ -1,12 +1,12 @@
 import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
-import { requireStaff } from "@/lib/auth";
+import { requireEdit } from "@/lib/auth";
 import { SITE } from "@/lib/format";
 import { XERO, redirectUri, xeroConfigured } from "@/lib/xero/config";
 
 /** Staff click "Connect Xero": send them to Xero to sign in and pick the organisation. */
 export async function GET() {
-  await requireStaff();
+  await requireEdit("xero");
   if (!xeroConfigured()) return NextResponse.redirect(`${SITE.url}/admin/xero?error=not-configured`);
   const state = randomBytes(24).toString("base64url");
   const url = new URL(XERO.authorizeUrl);

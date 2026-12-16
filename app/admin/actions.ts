@@ -1,7 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireStaff } from "@/lib/auth";
+import { requireEdit } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase";
 import { notifyStockChange } from "@/lib/webhooks";
 import { applyOrderStock, markRetailPaid, returnOrderStock } from "@/lib/orders";
@@ -15,7 +15,7 @@ const str = (v: FormDataEntryValue | null) => (v === null || String(v).trim() ==
 
 /* ---------- Stock ---------- */
 export async function setStock(variantId: string, fd: FormData) {
-  const { user } = await requireStaff();
+  const { user } = await requireEdit(["stock", "hq"]);
   const sb = supabaseAdmin();
   const { data: v } = await sb.from("variants").select("stock_on_hand, stock_due, track_stock").eq("id", variantId).single();
   if (!v) return;
@@ -37,7 +37,7 @@ export async function setStock(variantId: string, fd: FormData) {
 
 /** "Goods in": move due stock onto the shelf. */
 export async function receiveDelivery(variantId: string, fd: FormData) {
-  const { user } = await requireStaff();
+  const { user } = await requireEdit("stock");
   const qty = num(fd.get("qty"));
   if (!qty || qty <= 0) return;
   const sb = supabaseAdmin();
@@ -52,7 +52,7 @@ export async function receiveDelivery(variantId: string, fd: FormData) {
  * sku, on_hand, due_quantity, due_note, trade_price, dealer_price, rrp
  */
 export async function importStockCsv(_: unknown, fd: FormData) {
-  const { user } = await requireStaff();
+  const { user } = await requireEdit("stock");
   const file = fd.get("file") as File | null;
   if (!file || !file.size) return { error: "Choose a CSV file." };
   const rows = parseCsv(await file.text());
@@ -86,7 +86,7 @@ export async function importStockCsv(_: unknown, fd: FormData) {
 
 /* ---------- Products ---------- */
 export async function saveProduct(id: string | null, fd: FormData) {
-  await requireStaff();
+  await requireEdit("products");
   const sb = supabaseAdmin();
   const name = String(fd.get("name") || "").trim();
   if (!name) return;
@@ -112,7 +112,7 @@ export async function saveProduct(id: string | null, fd: FormData) {
 }
 
 export async function saveVariant(productId: string, variantId: string | null, fd: FormData) {
-  const { user } = await requireStaff();
+  const { user } = await requireEdit("products");
   const sb = supabaseAdmin();
   const { data: product } = await sb.from("products").select("option_names").eq("id", productId).single();
   const options: Record<string, string> = {};
@@ -134,7 +134,7 @@ export async function saveVariant(productId: string, variantId: string | null, f
 
 /* ---------- Orders ---------- */
 export async function setOrderStatus(orderId: string, fd: FormData) {
-  const { user } = await requireStaff();
+  const { user } = await requireEdit(["orders", "hq"]);
   const to = String(fd.get("to"));
   const sb = supabaseAdmin();
   const { data: o } = await sb.from("orders").select("channel, status, number, account_id").eq("id", orderId).single();
@@ -149,7 +149,7 @@ export async function setOrderStatus(orderId: string, fd: FormData) {
 
 /* ---------- Trade accounts ---------- */
 export async function saveTradeAccount(id: string, fd: FormData) {
-  const { user } = await requireStaff();
+  const { user } = await requireEdit("trade");
   const sb = supabaseAdmin();
   const { data: before } = await sb.from("trade_accounts").select("status").eq("id", id).single();
   const status = String(fd.get("status"));
@@ -168,7 +168,7 @@ export async function saveTradeAccount(id: string, fd: FormData) {
 }
 
 export async function createTradeAccount(fd: FormData) {
-  await requireStaff();
+  await requireEdit("trade");
   const { data } = await supabaseAdmin().from("trade_accounts").insert({
     company_name: String(fd.get("company_name")), email: String(fd.get("email")).toLowerCase(), status: "approved", approved_at: new Date().toISOString(),
   }).select("id").single();
@@ -177,7 +177,7 @@ export async function createTradeAccount(fd: FormData) {
 
 /** Give a person a login on a trade account (creates the user if needed). */
 export async function addTradeUser(accountId: string, fd: FormData) {
-  await requireStaff();
+  await requireEdit("trade");
   const email = String(fd.get("email")).trim().toLowerCase();
   const sb = supabaseAdmin();
   const { data: list } = await sb.auth.admin.listUsers({ perPage: 1000 });
@@ -195,19 +195,19 @@ export async function addTradeUser(accountId: string, fd: FormData) {
 }
 
 export async function removeTradeUser(accountId: string, userId: string) {
-  await requireStaff();
+  await requireEdit("trade");
   await supabaseAdmin().from("trade_users").delete().eq("user_id", userId).eq("account_id", accountId);
   revalidatePath(`/admin/trade/${accountId}`);
 }
 
 export async function revokeKeyAdmin(accountId: string, keyId: string) {
-  await requireStaff();
+  await requireEdit("trade");
   await supabaseAdmin().from("api_keys").update({ revoked_at: new Date().toISOString() }).eq("id", keyId);
   revalidatePath(`/admin/trade/${accountId}`);
 }
 
 export async function addNote(accountId: string, fd: FormData) {
-  const { user } = await requireStaff();
+  const { user } = await requireEdit("trade");
   const body = str(fd.get("body"));
   if (!body) return;
   await supabaseAdmin().from("activities").insert({ account_id: accountId, kind: String(fd.get("kind") || "note"), body, created_by: user.id });
@@ -216,7 +216,7 @@ export async function addNote(accountId: string, fd: FormData) {
 
 /* ---------- Catalogs ---------- */
 export async function saveCatalog(id: string | null, fd: FormData) {
-  await requireStaff();
+  await requireEdit("catalogs");
   const sb = supabaseAdmin();
   const row = { name: String(fd.get("name")), description: str(fd.get("description")) };
   let catalogId = id;
@@ -233,7 +233,7 @@ export async function saveCatalog(id: string | null, fd: FormData) {
 }
 
 export async function saveSettings(fd: FormData) {
-  await requireStaff();
+  await requireEdit("settings");
   await supabaseAdmin().from("settings").upsert({ key: "shipping", value: { free_over_pence: pence(fd.get("free_over")) ?? 5000, flat_pence: pence(fd.get("flat")) ?? 795 } });
   revalidatePath("/admin/settings");
 }
@@ -241,7 +241,7 @@ export async function saveSettings(fd: FormData) {
 /* ---------- Home page hero ---------- */
 const MEDIA = "site-media";
 export async function heroUploadUrl(kind: "video" | "poster" | "product" | "banner", filename: string) {
-  await requireStaff();
+  await requireEdit(kind === "product" ? ["products", "website"] : "website");
   const sb = supabaseAdmin();
   const { data: buckets } = await sb.storage.listBuckets();
   if (!buckets?.some((b) => b.name === MEDIA)) await sb.storage.createBucket(MEDIA, { public: true });
@@ -253,7 +253,7 @@ export async function heroUploadUrl(kind: "video" | "poster" | "product" | "bann
 }
 
 export async function saveHero(fd: FormData) {
-  await requireStaff();
+  await requireEdit("website");
   const s = (k: string) => String(fd.get(k) ?? "").trim();
   await supabaseAdmin().from("settings").upsert({ key: "hero", value: {
     video_url: s("video_url"), poster_url: s("poster_url"), heading: s("heading"), subtext: s("subtext"),
@@ -266,7 +266,7 @@ export async function saveHero(fd: FormData) {
 
 /* ---------- Page header banners ---------- */
 export async function savePageHeader(key: string, fd: FormData) {
-  await requireStaff();
+  await requireEdit("website");
   if (!/^[a-z0-9-]+$/.test(key)) return;
   const s = (k: string) => String(fd.get(k) ?? "").trim();
   const tint = s("tint") === "dark" || s("tint") === "none" ? (s("tint") as "dark" | "none") : "blue";

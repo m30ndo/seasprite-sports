@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { requireStaff } from "@/lib/auth";
+import { requireEdit } from "@/lib/auth";
 import { SITE } from "@/lib/format";
 import { supabaseAdmin } from "@/lib/supabase";
 import { XERO, redirectUri } from "@/lib/xero/config";
@@ -7,7 +7,7 @@ import { tokenRequest } from "@/lib/xero/client";
 
 /** Xero sends staff back here with a one-time code: swap it for tokens and remember which organisation to use. */
 export async function GET(req: NextRequest) {
-  const { user } = await requireStaff();
+  const { user } = await requireEdit("xero");
   const back = (q: string) => { const r = NextResponse.redirect(`${SITE.url}/admin/xero?${q}`); r.cookies.delete({ name: "xero_state", path: "/api/xero" }); return r; };
   const p = req.nextUrl.searchParams;
   if (p.get("error")) return back(`error=${encodeURIComponent(p.get("error")!)}`);

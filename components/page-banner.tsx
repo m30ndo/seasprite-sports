@@ -18,7 +18,7 @@ export function BannerMedia({ h }: { h: PageHeader }) {
     <>
       {h.video_url ? <BannerVideo src={h.video_url} poster={h.image_url} className={cls} />
         // eslint-disable-next-line @next/next/no-img-element
-        : <img src={h.image_url} alt="" className={cls} />}
+        : <img src={h.image_url} alt="" className={`${cls} kenburns`} />}
       {h.tint !== "none" && (
         <div className="absolute inset-0 -z-10 mix-blend-multiply" style={{ backgroundColor: h.tint === "dark" ? `rgba(2,12,24,${s})` : `rgba(0,79,159,${s})` }} aria-hidden />
       )}
@@ -52,9 +52,9 @@ export function PageBanner({ h, eyebrow, heading, subtext, icon, children }: {
     <section data-theme="dark" className="relative isolate overflow-hidden bg-[#03203e] text-white">
       <BannerMedia h={h} />
       <div className={`mx-auto max-w-7xl px-5 ${media ? "py-24 md:py-32" : "py-14 md:py-20"}`}>
-        {t.eyebrow && <p className="eyebrow inline-flex items-center gap-2 text-surf">{icon}{t.eyebrow}</p>}
-        <h1 className="display mt-3 max-w-3xl text-5xl [text-wrap:balance] md:text-6xl">{t.heading}</h1>
-        {t.subtext && <p className="mt-5 max-w-2xl whitespace-pre-line text-white/85">{t.subtext}</p>}
+        {t.eyebrow && <p className="hero-rise eyebrow inline-flex items-center gap-2 text-surf">{icon}{t.eyebrow}</p>}
+        <h1 style={{ ["--i" as string]: 1 }} className="hero-rise display mt-3 max-w-3xl text-5xl [text-wrap:balance] md:text-6xl">{t.heading}</h1>
+        {t.subtext && <p style={{ ["--i" as string]: 2 }} className="hero-rise mt-5 max-w-2xl whitespace-pre-line text-white/85">{t.subtext}</p>}
         <BannerButton h={h} />
         {children}
       </div>

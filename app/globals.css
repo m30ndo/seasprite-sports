@@ -216,3 +216,113 @@
 .perk-ticker .marquee-track { animation-duration: 45s; }
 .perk-ticker:hover .marquee-track { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .perk-ticker .marquee-track { width: auto; flex-wrap: wrap; justify-content: center; } .perk-ticker li[aria-hidden] { display: none; } .perk-ticker li span.ml-14 { display: none; } }
+
+/* ================= Round 3: polish (Dec 2026) =================
+   Magazine-style product tiles, a header that tucks away on scroll, scroll progress,
+   pointer spotlights, slow Ken Burns on banners and livelier buttons. */
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Product tiles */
+.pcard { border-radius: 24px; }
+.pcard-media { border-radius: 22px; isolation: isolate;
+  background: radial-gradient(120% 90% at 50% 0%, #ffffff 0%, #eef3f9 70%, #e5ecf5 100%);
+  box-shadow: inset 0 0 0 1px rgba(14,27,77,.06); transition: box-shadow .45s cubic-bezier(.22,1,.36,1); }
+[data-theme="dark"] .pcard-media { background: radial-gradient(120% 90% at 50% 0%, #0f2c4d 0%, #081d33 70%, #061527 100%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
+[data-theme="dark"] .pcard-media.pcard-photo { background: radial-gradient(120% 90% at 50% 10%, #ffffff 0%, #eef3f9 100%); }
+.pcard-photo .pcard-img { mix-blend-mode: multiply; }
+.pcard .art { background: transparent !important; }
+.pcard-img { transition: transform .8s cubic-bezier(.22,1,.36,1); }
+.pcard:hover .pcard-img, .pcard:focus-visible .pcard-img { transform: scale(1.07); }
+.pcard:hover .pcard-media { box-shadow: inset 0 0 0 1px rgba(5,177,197,.45), 0 30px 60px -30px rgba(0,79,159,.45); }
+[data-theme="dark"] .pcard:hover .pcard-media { box-shadow: inset 0 0 0 1px rgba(5,177,197,.6), 0 30px 70px -30px rgba(5,177,197,.45); }
+.pcard-go { position: absolute; right: .85rem; bottom: .85rem; z-index: 10; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px;
+  background: var(--color-accent); color: var(--color-on-accent); box-shadow: 0 10px 24px -10px rgba(0,0,0,.45);
+  opacity: 0; transform: translateY(10px) scale(.8) rotate(-45deg); transition: opacity .35s, transform .45s cubic-bezier(.22,1,.36,1); }
+.pcard:hover .pcard-go, .pcard:focus-visible .pcard-go { opacity: 1; transform: none; }
+.pcard-name { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; transition: background-size .4s cubic-bezier(.22,1,.36,1), color .2s; display: inline; }
+.pcard:hover .pcard-name { background-size: 100% 1.5px; color: var(--color-accent); }
+.pcard-big .pcard-name { background: none; }
+.pcard:focus-visible { outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) { .pcard-img, .pcard-go { transition: none; } .pcard:hover .pcard-img { transform: none; } }
+
+/* Header: solid glass once scrolled, tucks away scrolling down, back on scrolling up */
+.site-header { position: sticky; top: 0; z-index: 30; transition: transform .45s cubic-bezier(.22,1,.36,1), background-color .3s, box-shadow .3s, border-color .3s;
+  background: color-mix(in srgb, var(--color-page) 72%, transparent); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  border-bottom: 1px solid transparent; }
+.site-header[data-scrolled="true"] { background: color-mix(in srgb, var(--color-page) 88%, transparent); border-color: color-mix(in srgb, var(--color-ink) 8%, transparent); box-shadow: 0 10px 30px -18px rgba(2,12,24,.35); }
+.site-header[data-hidden="true"] { transform: translateY(-100%); }
+@media (prefers-reduced-motion: reduce) { .site-header { transition: none; } .site-header[data-hidden="true"] { transform: none; } }
+.scroll-progress { position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 60; transform-origin: 0 50%; pointer-events: none;
+  background: linear-gradient(90deg, #05b1c5, #5cb0ff 55%, #ffb400); }
+
+/* Desktop brand menu (hover / focus opens the collections) */
+.brand-nav > li { position: relative; }
+.brand-drop { position: absolute; left: 50%; top: 100%; min-width: 15rem; padding-top: .75rem; opacity: 0; visibility: hidden; transform: translate(-50%, 8px);
+  transition: opacity .25s, transform .35s cubic-bezier(.22,1,.36,1), visibility .25s; }
+.brand-nav > li:hover .brand-drop, .brand-nav > li:focus-within .brand-drop { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+.brand-drop-panel { border-radius: 18px; padding: .5rem; background: var(--color-panel); border: 1px solid color-mix(in srgb, var(--color-ink) 9%, transparent);
+  box-shadow: 0 30px 60px -24px rgba(2,12,24,.45); }
+.nav-top::before { content: ""; position: absolute; left: .8rem; right: .8rem; bottom: .15rem; height: 2px; border-radius: 2px; background: var(--color-accent);
+  transform: scaleX(0); transform-origin: right; transition: transform .35s cubic-bezier(.22,1,.36,1); }
+.nav-top:hover::before, li:focus-within > .nav-top::before { transform: scaleX(1); transform-origin: left; }
+
+/* Buttons: a touch of lift and an arrow that travels */
+.btn { will-change: transform; }
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(0) scale(.98); }
+.btn svg { transition: transform .3s cubic-bezier(.22,1,.36,1); }
+.btn:hover svg { transform: translateX(3px); }
+.btn-sun { box-shadow: 0 14px 34px -14px rgba(255,180,0,.75); }
+@media (prefers-reduced-motion: reduce) { .btn:hover, .btn:active, .btn:hover svg { transform: none; } }
+
+/* Pointer spotlight on dark panels (components/motion.tsx Spotlight) */
+.spotlight { position: relative; }
+.spotlight::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .4s; z-index: 1;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(92,176,255,.16), transparent 60%); }
+.spotlight:hover::after { opacity: 1; }
+
+/* Banners: slow Ken Burns drift on photos, copy rises in */
+@keyframes kenburns { from { transform: scale(1.04); } to { transform: scale(1.14) translate(-1.5%, -1%); } }
+.kenburns { animation: kenburns 22s ease-out both; transform-origin: 60% 40%; }
+@media (prefers-reduced-motion: reduce) { .kenburns { animation: none; } }
+
+/* Section labels: "01 — Rider favourites" */
+.sec-index { display: inline-flex; align-items: center; gap: .75rem; font-family: var(--font-display); font-weight: 700; font-size: .95rem; letter-spacing: .2em; text-transform: uppercase; color: var(--color-accent); }
+.sec-index b { font-weight: 800; color: var(--color-ink); opacity: .35; letter-spacing: .05em; }
+.sec-index i { display: block; width: 2.5rem; height: 1px; background: currentColor; }
+
+/* Brand tiles on the home page */
+.brand-tile { position: relative; isolation: isolate; overflow: hidden; border-radius: 26px; min-height: 15rem;
+  background: radial-gradient(120% 120% at 0% 0%, #0a4f96 0%, #03203e 60%, #021426 100%); color: #fff; }
+.brand-tile .bt-bg { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; opacity: .5; transition: transform 1s cubic-bezier(.22,1,.36,1), opacity .5s; }
+.brand-tile::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgba(2,12,24,.92), rgba(2,12,24,.25) 60%, rgba(2,12,24,.05)); }
+.brand-tile:hover .bt-bg { transform: scale(1.08); opacity: .7; }
+.brand-tile .bt-logo { filter: brightness(0) invert(1); opacity: .95; transition: transform .6s cubic-bezier(.22,1,.36,1); }
+.brand-tile:hover .bt-logo { transform: translateY(-4px) scale(1.04); }
+.brand-tile .bt-arrow { transition: transform .45s cubic-bezier(.22,1,.36,1), background-color .3s, color .3s; }
+.brand-tile:hover .bt-arrow { transform: rotate(-45deg); background: #05b1c5; color: #020c18; }
+@media (prefers-reduced-motion: reduce) { .brand-tile .bt-bg, .brand-tile .bt-logo, .brand-tile .bt-arrow { transition: none; } .brand-tile:hover .bt-bg, .brand-tile:hover .bt-logo { transform: none; } }
+
+/* Hero: scroll cue */
+@keyframes cue { 0% { transform: translateY(-100%); } 60%, 100% { transform: translateY(220%); } }
+.scroll-cue { position: relative; width: 1px; height: 3.5rem; overflow: hidden; background: rgba(255,255,255,.18); }
+.scroll-cue::after { content: ""; position: absolute; inset: 0 0 auto 0; height: 45%; background: #05b1c5; animation: cue 2.2s cubic-bezier(.65,0,.35,1) infinite; }
+@media (prefers-reduced-motion: reduce) { .scroll-cue::after { animation: none; } }
+
+/* Hero headline: each word rises out of a mask on first load (CSS, so it runs before JavaScript) */
+.hero-word { display: inline-block; overflow: hidden; vertical-align: bottom; padding: 0 .1em .06em 0; margin-bottom: -.06em; }
+.hero-word > span { display: inline-block; animation: word-up 1s cubic-bezier(.22,1,.36,1) both; animation-delay: calc(var(--w, 0) * 80ms + 150ms); }
+@keyframes word-up { from { transform: translateY(110%); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .hero-word > span { animation: none; } }
+
+/* Gradient-shimmer text for the hero's last word */
+@keyframes shimmer { to { background-position: 200% 50%; } }
+.text-shimmer { background-image: linear-gradient(90deg, #05b1c5, #e8f1ff, #ffb400, #05b1c5); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 6s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .text-shimmer { animation: none; } }
+
+/* Footer giant wordmark: a light sweeps through it */
+.footer-mark { background: linear-gradient(100deg, rgba(232,241,255,.05) 30%, rgba(92,176,255,.22) 50%, rgba(232,241,255,.05) 70%); background-size: 250% 100%;
+  animation: footer-sweep 9s ease-in-out infinite; -webkit-mask: url(/seasprite-logo.svg) center / contain no-repeat; mask: url(/seasprite-logo.svg) center / contain no-repeat; }
+@keyframes footer-sweep { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0% 0; } }
+@media (prefers-reduced-motion: reduce) { .footer-mark { animation: none; } }

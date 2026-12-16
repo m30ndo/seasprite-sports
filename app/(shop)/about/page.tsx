@@ -2,7 +2,6 @@ import Link from "next/link";
 import { ArrowRight, Globe2, Truck } from "lucide-react";
 import { getBrandsWithCounts } from "@/lib/catalog";
 import { supabaseAdmin } from "@/lib/supabase";
-import { ProductArt } from "@/components/art";
 
 export const metadata = { title: "About us | Seasprite Sports" };
 
@@ -62,19 +61,12 @@ export default async function AboutPage() {
         <div className="mt-10 grid gap-5 md:grid-cols-2">
           {stories.map(({ slug, kicker, name, line, body, brand, hero, photo }, i) => (
             <Link key={slug} href={`/brands/${slug}`}
-              className={`group relative flex min-h-72 flex-col justify-end overflow-hidden rounded-[24px] bg-[#03203e] p-7 text-white ring-1 ring-ink/10 transition hover:-translate-y-1 hover:shadow-[0_24px_50px_-24px_rgba(5,177,197,.55)] ${i === 0 ? "md:col-span-2" : ""}`}>
-              {hero?.startsWith("http") ? (<>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={hero} alt="" className="absolute inset-0 h-full w-full object-cover opacity-40 transition duration-700 group-hover:scale-105" />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#03203e] via-[#03203e]/70 to-transparent" />
-              </>) : (
-                <div className={`relative mb-6 overflow-hidden rounded-2xl bg-white ${i === 0 ? "aspect-[16/10] md:aspect-[21/7]" : "aspect-[16/10]"}`}>
-                  {photo
-                    // eslint-disable-next-line @next/next/no-img-element
-                    ? <img src={photo} alt="" className="h-full w-full object-contain p-6 transition duration-700 group-hover:scale-105" />
-                    : <ProductArt brandSlug={slug} brandName={brand!.name} size="hero" />}
-                </div>
-              )}
+              className={`group relative flex min-h-72 flex-col justify-end overflow-hidden rounded-[24px] bg-[#03203e] p-7 text-white ring-1 ring-ink/10 transition hover:-translate-y-1 hover:shadow-[0_24px_50px_-24px_rgba(5,177,197,.55)] ${i === 0 ? "md:col-span-2 md:min-h-96" : ""}`}>
+              {(hero?.startsWith("http") ? hero : photo) ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={(hero?.startsWith("http") ? hero : photo)!} alt="" className="absolute inset-0 h-full w-full object-cover opacity-40 transition duration-700 group-hover:scale-105" />
+              ) : null}
+              <div className="absolute inset-0 bg-gradient-to-t from-[#03203e] via-[#03203e]/70 to-transparent" />
               <div className="relative">
                 <p className="eyebrow text-surf">{kicker}</p>
                 <h3 className="display mt-2 text-3xl md:text-4xl">{name}</h3>

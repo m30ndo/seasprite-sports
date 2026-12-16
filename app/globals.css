@@ -387,7 +387,7 @@ html { scroll-behavior: smooth; }
   .hq-draw { stroke-dasharray: none; }
 }
 
-/* Pop-out menu: deep-sea backdrop with drifting glows, the Seasprite mark and rolling waves */
+/* Pop-out menu: deep-sea backdrop with drifting glows and rolling waves */
 .menu-sea { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0;
   background:
     radial-gradient(80% 60% at 100% 0%, color-mix(in srgb, var(--color-ocean) 20%, transparent), transparent 65%),
@@ -397,12 +397,8 @@ html { scroll-behavior: smooth; }
 .menu-sea .glow { position: absolute; border-radius: 999px; filter: blur(80px); will-change: transform; }
 .menu-sea .glow:nth-child(1) { width: 30rem; height: 30rem; right: -8rem; top: -10rem; background: #004f9f; opacity: .22; animation: aur2 20s ease-in-out infinite alternate; }
 .menu-sea .glow:nth-child(2) { width: 24rem; height: 24rem; left: -8rem; bottom: 4rem; background: #05b1c5; opacity: .16; animation: aur1 24s ease-in-out infinite alternate; }
-.menu-sea .mark { position: absolute; right: 4%; bottom: 8%; width: min(60vw, 820px); aspect-ratio: var(--logo-ar);
-  background: linear-gradient(100deg, color-mix(in srgb, var(--color-ink) 4%, transparent) 30%, color-mix(in srgb, var(--color-ocean) 16%, transparent) 50%, color-mix(in srgb, var(--color-ink) 4%, transparent) 70%);
-  background-size: 250% 100%; animation: footer-sweep 9s ease-in-out infinite;
-  -webkit-mask: url(/seasprite-logo.svg) center / contain no-repeat; mask: url(/seasprite-logo.svg) center / contain no-repeat; }
 .menu-sea .waves { position: absolute; left: 0; right: 0; bottom: 0; height: 7rem; }
 .menu-sea .waves svg { position: absolute; bottom: 0; left: 0; height: 100%; width: max(2880px, 200%); }
 [data-theme="dark"] .menu-sea .glow:nth-child(1) { opacity: .35; }
 [data-theme="dark"] .menu-sea .glow:nth-child(2) { opacity: .2; }
-@media (prefers-reduced-motion: reduce) { .menu-sea .glow, .menu-sea .mark { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .menu-sea .glow { animation: none; } }

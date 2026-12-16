@@ -10,7 +10,6 @@ import {
 import { useI18n } from "@/lib/i18n/client";
 import { CategoryGlyph } from "./art";
 import { Wordmark } from "./ui";
-import { LOGO_VIEWBOX } from "./logo-path";
 export type NavBrand = { id: string; slug: string; name: string; tagline: string; count: number; collections: { slug: string; name: string; count: number }[] };
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -66,9 +65,8 @@ export function MobileMenu({ brands, contact, extras }: { brands: NavBrand[]; co
               <m.aside initial={wide ? { opacity: 0, y: -24 } : { x: "100%" }} animate={wide ? { opacity: 1, y: 0 } : { x: 0 }}
                 exit={wide ? { opacity: 0, y: -16, transition: { duration: 0.2 } } : { x: "100%", transition: { duration: 0.25, ease } }} transition={{ duration: 0.45, ease }}
                 className="fixed inset-0 h-dvh w-full overflow-hidden bg-page">
-                <div aria-hidden className="menu-sea" style={{ ["--logo-ar" as string]: LOGO_VIEWBOX.split(" ").slice(2).join(" / ") }}>
+                <div aria-hidden className="menu-sea">
                   <span className="glow" /><span className="glow" />
-                  <div className="mark" />
                   <div className="waves">
                     <svg className="wave-layer [--d:20s]" viewBox="0 0 2880 96" preserveAspectRatio="none"><path fill="#05b1c5" opacity=".12" d="M0 40 Q180 4 360 40 T720 40 T1080 40 T1440 40 T1800 40 T2160 40 T2520 40 T2880 40 V96 H0 Z" /></svg>
                     <svg className="wave-layer [--d:13s] [animation-direction:reverse]" viewBox="0 0 2880 96" preserveAspectRatio="none"><path fill="#004f9f" opacity=".12" d="M0 40 Q180 4 360 40 T720 40 T1080 40 T1440 40 T1800 40 T2160 40 T2520 40 T2880 40 V96 H0 Z" transform="translate(0 22)" /></svg>

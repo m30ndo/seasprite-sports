@@ -10,6 +10,7 @@ import { getT } from "@/lib/i18n/server";
 import { brandTagline, categoryName } from "@/lib/i18n/content";
 import { brandKey, getPageHeader, hasMedia } from "@/lib/page-headers";
 import { BannerButton, BannerMedia, bannerText } from "@/components/page-banner";
+import { LefeetBatteries, LefeetBottom, LefeetTop } from "@/components/brand-stories/lefeet";
 
 export const revalidate = 60;
 
@@ -52,6 +53,7 @@ export default async function BrandPage({ params, searchParams }: { params: Prom
         <BannerButton h={header} />
       </div>
     </section>
+    {slug === "lefeet" && <><LefeetTop products={products} /><LefeetBatteries /></>}
     <div className="mx-auto max-w-7xl px-5 py-10">
       {used.length > 1 && (
         <>
@@ -80,6 +82,7 @@ export default async function BrandPage({ params, searchParams }: { params: Prom
         <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-10 lg:grid-cols-4">{list.map((p, i) => <CardIn key={p.id} index={i}><ProductCard p={p} brandName={brand.name} /></CardIn>)}</div>
       ) : <Empty>{t("brand.empty", { brand: brand.name })}</Empty>}
     </div>
+    {slug === "lefeet" && <LefeetBottom />}
     </>
   );
 }

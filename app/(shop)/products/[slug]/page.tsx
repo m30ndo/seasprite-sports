@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getProduct } from "@/lib/catalog";
 import { tradePricesForProduct } from "@/lib/trade";
 import { VariantPicker } from "./variant-picker";
+import { Gallery } from "./gallery";
 import { stockStatus } from "@/lib/stock";
 import { getT } from "@/lib/i18n/server";
 import { categoryName, productDescription } from "@/lib/i18n/content";
@@ -22,6 +23,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   if (!p) notFound();
   const t = await getT();
   const description = productDescription(t.locale, p.slug, p.description);
+  // Gallery photos when set (own copies), otherwise the single main photo.
+  const photos = (p.images?.length ? p.images : [p.image_url]).filter((u, n, a): u is string => !!u && (u.startsWith("http") || u.startsWith("/")) && a.indexOf(u) === n);
   const trade = await tradePricesForProduct(p.id, p.variants.map((v) => v.id));
   const variants = p.variants.map((v) => ({
     id: v.id, sku: v.sku, title: v.title, options: v.options, rrp_pence: v.rrp_pence, status: stockStatus(v),
@@ -37,13 +40,12 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       </nav>
       <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
         <div className="lg:col-span-7">
-          <div className="sticky top-24 aspect-square overflow-hidden rounded-[28px] border border-line">
-            {p.image_url?.startsWith("http")
-              // eslint-disable-next-line @next/next/no-img-element
-              ? <img src={p.image_url!} alt={p.name} className="h-full w-full bg-white object-contain p-6" />
-              : <ProductArt brandSlug={p.brand!.slug} brandName={p.brand!.name} categorySlug={p.category?.slug} size="hero" />}
-            {p.clearance && <span className="pill absolute left-5 top-5 bg-[#b8322a] text-white">{t("common.clearance")}</span>}
-          </div>
+          {photos.length > 0
+            ? <Gallery images={photos} alt={p.name} photoLabel={t("product.photo", { n: "{n}" })} badge={p.clearance && <span className="pill absolute left-5 top-5 bg-[#b8322a] text-white">{t("common.clearance")}</span>} />
+            : <div className="sticky top-24 aspect-square overflow-hidden rounded-[28px] border border-line">
+                <ProductArt brandSlug={p.brand!.slug} brandName={p.brand!.name} categorySlug={p.category?.slug} size="hero" />
+                {p.clearance && <span className="pill absolute left-5 top-5 bg-[#b8322a] text-white">{t("common.clearance")}</span>}
+              </div>}
         </div>
         <div className="lg:col-span-5">
           <Link href={`/brands/${p.brand!.slug}`} className="eyebrow inline-flex items-center gap-1.5 text-ocean hover:underline">{p.brand!.name}{p.category && <span className="text-navy/65">· {categoryName(t.locale, p.category.slug, p.category.name)}</span>}</Link>

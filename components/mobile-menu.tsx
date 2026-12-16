@@ -10,6 +10,7 @@ import {
 import { useI18n } from "@/lib/i18n/client";
 import { CategoryGlyph } from "./art";
 import { Wordmark } from "./ui";
+import { LOGO_VIEWBOX } from "./logo-path";
 export type NavBrand = { id: string; slug: string; name: string; tagline: string; count: number; collections: { slug: string; name: string; count: number }[] };
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -44,10 +45,10 @@ export function MobileMenu({ brands, contact, extras }: { brands: NavBrand[]; co
 
   const quick = [
     { href: "/clearance", label: t("common.clearance"), Icon: Tag, tone: "bg-coral text-white" },
-    { href: "/build-repair", label: "Build & repair", Icon: Hammer, tone: "border border-line bg-panel text-navy" },
-    { href: "/trade", label: t("header.trade"), Icon: BriefcaseBusiness, tone: "border border-line bg-panel text-navy" },
-    { href: "/account", label: t("header.account"), Icon: CircleUserRound, tone: "border border-line bg-panel text-navy" },
-    { href: "/basket", label: t("header.basket"), Icon: ShoppingBag, tone: "border border-line bg-panel text-navy" },
+    { href: "/build-repair", label: "Build & repair", Icon: Hammer, tone: "border border-line bg-panel/75 backdrop-blur-md text-navy" },
+    { href: "/trade", label: t("header.trade"), Icon: BriefcaseBusiness, tone: "border border-line bg-panel/75 backdrop-blur-md text-navy" },
+    { href: "/account", label: t("header.account"), Icon: CircleUserRound, tone: "border border-line bg-panel/75 backdrop-blur-md text-navy" },
+    { href: "/basket", label: t("header.basket"), Icon: ShoppingBag, tone: "border border-line bg-panel/75 backdrop-blur-md text-navy" },
   ];
 
   return (
@@ -64,11 +65,20 @@ export function MobileMenu({ brands, contact, extras }: { brands: NavBrand[]; co
                 className="absolute inset-0 bg-[#020c18]/60 backdrop-blur-sm" />
               <m.aside initial={wide ? { opacity: 0, y: -24 } : { x: "100%" }} animate={wide ? { opacity: 1, y: 0 } : { x: 0 }}
                 exit={wide ? { opacity: 0, y: -16, transition: { duration: 0.2 } } : { x: "100%", transition: { duration: 0.25, ease } }} transition={{ duration: 0.45, ease }}
-                className="fixed inset-0 flex h-dvh w-full flex-col overflow-y-auto overscroll-contain bg-page pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)]">
-                <div className="sticky top-0 z-10 border-b border-line bg-page/90 backdrop-blur"><div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3.5">
+                className="fixed inset-0 h-dvh w-full overflow-hidden bg-page">
+                <div aria-hidden className="menu-sea" style={{ ["--logo-ar" as string]: LOGO_VIEWBOX.split(" ").slice(2).join(" / ") }}>
+                  <span className="glow" /><span className="glow" />
+                  <div className="mark" />
+                  <div className="waves">
+                    <svg className="wave-layer [--d:20s]" viewBox="0 0 2880 96" preserveAspectRatio="none"><path fill="#05b1c5" opacity=".12" d="M0 40 Q180 4 360 40 T720 40 T1080 40 T1440 40 T1800 40 T2160 40 T2520 40 T2880 40 V96 H0 Z" /></svg>
+                    <svg className="wave-layer [--d:13s] [animation-direction:reverse]" viewBox="0 0 2880 96" preserveAspectRatio="none"><path fill="#004f9f" opacity=".12" d="M0 40 Q180 4 360 40 T720 40 T1080 40 T1440 40 T1800 40 T2160 40 T2520 40 T2880 40 V96 H0 Z" transform="translate(0 22)" /></svg>
+                  </div>
+                </div>
+                <div className="relative z-[1] flex h-full flex-col overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)]">
+                <div className="sticky top-0 z-10 border-b border-line/70 bg-page/60 backdrop-blur-xl"><div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3.5">
                   <Wordmark className="text-[1.05rem] sm:text-[1.35rem] text-ocean! [[data-theme=dark]_&]:text-white!" />
                   <div className="flex items-center gap-2">
-                    {extras && <div className="flex items-center gap-1 rounded-full border border-line bg-panel py-1 pl-1 pr-1.5 text-navy">{extras}</div>}
+                    {extras && <div className="flex items-center gap-1 rounded-full border border-line bg-panel/75 backdrop-blur-md py-1 pl-1 pr-1.5 text-navy">{extras}</div>}
                     <button type="button" onClick={() => setOpen(false)} className="grid size-11 place-items-center rounded-full bg-navy text-page transition hover:rotate-90" aria-label={t("header.closeMenu")}><X className="size-5" aria-hidden /></button>
                   </div>
                 </div></div>
@@ -77,8 +87,8 @@ export function MobileMenu({ brands, contact, extras }: { brands: NavBrand[]; co
                 <m.div variants={list} initial="hidden" animate="show" className="mx-auto grid w-full max-w-7xl flex-1 grid-cols-12 gap-10 px-5 py-10">
                   <div className="col-span-4 flex flex-col gap-6">
                     <m.form variants={item} action="/search" className="relative">
-                      <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-navy/65" aria-hidden />
-                      <input name="q" autoFocus placeholder={t("header.searchPlaceholder")} aria-label={t("header.search")} className="w-full rounded-2xl border border-line bg-panel py-4 pl-12 pr-4 text-lg text-navy outline-none placeholder:text-navy/65 focus:ring-2 focus:ring-accent" />
+                      <Search className="pointer-events-none absolute left-4 top-1/2 z-10 size-5 -translate-y-1/2 text-navy/65" aria-hidden />
+                      <input name="q" autoFocus placeholder={t("header.searchPlaceholder")} aria-label={t("header.search")} className="w-full rounded-2xl border border-line bg-panel/75 backdrop-blur-md py-4 pl-12 pr-4 text-lg text-navy outline-none placeholder:text-navy/65 focus:ring-2 focus:ring-accent" />
                     </m.form>
                     <m.div variants={item} className="grid grid-cols-2 gap-3">
                       {quick.map(({ href, label, Icon, tone }, i) => (
@@ -89,7 +99,7 @@ export function MobileMenu({ brands, contact, extras }: { brands: NavBrand[]; co
                     </m.div>
                     <m.div variants={item}>
                       <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[.2em] text-navy/70"><Phone className="size-4 text-accent" aria-hidden />{t("footer.talkToUs")}</p>
-                      <div className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-panel text-sm">
+                      <div className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-panel/75 backdrop-blur-md text-sm">
                         <a href={`tel:${contact.phone.replace(/\s/g, "")}`} className="sheen flex items-center gap-3 px-4 py-3.5 font-semibold text-navy hover:text-accent"><Phone className="size-4 text-accent" aria-hidden />{contact.phone}</a>
                         <a href={`mailto:${contact.email}`} className="sheen flex items-center gap-3 px-4 py-3.5 font-semibold text-navy hover:text-accent"><Mail className="size-4 text-accent" aria-hidden />{contact.email}</a>
                         <p className="flex items-start gap-3 px-4 py-3.5 text-navy/72"><MapPin className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />{contact.address}</p>
@@ -101,7 +111,7 @@ export function MobileMenu({ brands, contact, extras }: { brands: NavBrand[]; co
                     <m.p variants={item} className="mb-4 flex items-center gap-2 text-xs font-bold uppercase tracking-[.2em] text-navy/70"><Store className="size-4 text-accent" aria-hidden />{t("header.brands")}</m.p>
                     <div className="grid grid-cols-2 gap-4 xl:grid-cols-3">
                       {brands.map((b) => (
-                        <m.div key={b.id} variants={item} className="sheen flex flex-col rounded-3xl border border-line bg-panel p-5 transition hover:border-accent/50 hover:shadow-[0_20px_40px_-24px_rgba(3,32,62,.35)]">
+                        <m.div key={b.id} variants={item} className="sheen flex flex-col rounded-3xl border border-line bg-panel/75 backdrop-blur-md p-5 transition hover:border-accent/50 hover:shadow-[0_20px_40px_-24px_rgba(3,32,62,.35)]">
                           <Link href={`/brands/${b.slug}`} className="group flex items-baseline justify-between gap-3">
                             <span className="display-i text-4xl text-navy transition group-hover:text-accent">{b.name}</span>
                             <ArrowUpRight className="size-5 shrink-0 text-navy/65 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" aria-hidden />
@@ -123,8 +133,8 @@ export function MobileMenu({ brands, contact, extras }: { brands: NavBrand[]; co
                 ) : (
                 <m.div variants={list} initial="hidden" animate="show" className="mx-auto flex w-full max-w-2xl flex-col gap-7 px-5 pb-10 pt-5">
                   <m.form variants={item} action="/search" className="relative">
-                    <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-navy/65" aria-hidden />
-                    <input name="q" placeholder={t("header.searchPlaceholder")} aria-label={t("header.search")} className="w-full rounded-2xl border border-line bg-panel py-3.5 pl-11 pr-4 text-navy outline-none placeholder:text-navy/65 focus:ring-2 focus:ring-accent" />
+                    <Search className="pointer-events-none absolute left-4 top-1/2 z-10 size-4 -translate-y-1/2 text-navy/65" aria-hidden />
+                    <input name="q" placeholder={t("header.searchPlaceholder")} aria-label={t("header.search")} className="w-full rounded-2xl border border-line bg-panel/75 backdrop-blur-md py-3.5 pl-11 pr-4 text-navy outline-none placeholder:text-navy/65 focus:ring-2 focus:ring-accent" />
                   </m.form>
 
                   <m.div variants={item} className="grid grid-cols-2 gap-2.5">
@@ -137,7 +147,7 @@ export function MobileMenu({ brands, contact, extras }: { brands: NavBrand[]; co
 
                   <section>
                     <m.p variants={item} className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[.2em] text-navy/70"><Store className="size-4 text-accent" aria-hidden />{t("header.brands")}</m.p>
-                    <ul className="overflow-hidden rounded-2xl border border-line bg-panel">
+                    <ul className="overflow-hidden rounded-2xl border border-line bg-panel/75 backdrop-blur-md">
                       {brands.map((b) => {
                         const on = brand === b.slug;
                         return (
@@ -170,7 +180,7 @@ export function MobileMenu({ brands, contact, extras }: { brands: NavBrand[]; co
 
                   <section>
                     <m.p variants={item} className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[.2em] text-navy/70"><Phone className="size-4 text-accent" aria-hidden />{t("footer.talkToUs")}</m.p>
-                    <m.div variants={item} className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-panel text-sm">
+                    <m.div variants={item} className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-panel/75 backdrop-blur-md text-sm">
                       <a href={`tel:${contact.phone.replace(/\s/g, "")}`} className="sheen flex items-center gap-3 px-4 py-3.5 font-semibold text-navy"><Phone className="size-4 text-accent" aria-hidden />{contact.phone}</a>
                       <a href={`mailto:${contact.email}`} className="sheen flex items-center gap-3 px-4 py-3.5 font-semibold text-navy"><Mail className="size-4 text-accent" aria-hidden />{contact.email}</a>
                       <p className="flex items-start gap-3 px-4 py-3.5 text-navy/70"><MapPin className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />{contact.address}</p>
@@ -180,6 +190,7 @@ export function MobileMenu({ brands, contact, extras }: { brands: NavBrand[]; co
                   
                 </m.div>
                 )}
+                </div>
               </m.aside>
             </div>
           )}

@@ -2,29 +2,9 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { canSee, homeFor, isExpired, sectionForPath, type StaffAccess } from "./lib/access";
 
-const GATE_COOKIE = "ss_preview";
-
-async function gateToken(password: string) {
-  const data = new TextEncoder().encode(`seasprite-preview:${password}`);
-  const hash = await crypto.subtle.digest("SHA-256", data);
-  return Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, "0")).join("");
-}
-
 export async function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
-
-  // Private preview: when PREVIEW_PASSWORD is set, the whole site needs the password. Not the API (it uses keys),
-  // and not the back office or HQ app, which have their own logins (so a demo login works on its own).
   const backOffice = path === "/admin" || path.startsWith("/admin/") || path === "/hq" || path.startsWith("/hq/");
-  const pw = process.env.PREVIEW_PASSWORD;
-  if (pw && !backOffice && !path.startsWith("/api/") && path !== "/preview") {
-    if (request.cookies.get(GATE_COOKIE)?.value !== (await gateToken(pw))) {
-      const to = request.nextUrl.clone();
-      to.pathname = "/preview";
-      to.search = `?next=${encodeURIComponent(path + request.nextUrl.search)}`;
-      return NextResponse.redirect(to);
-    }
-  }
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;

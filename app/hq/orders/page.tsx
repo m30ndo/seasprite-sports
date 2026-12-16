@@ -1,7 +1,7 @@
 import { supabaseAdmin } from "@/lib/supabase";
 import { OrderPill } from "@/components/ui";
 import { gbp, OPEN } from "@/lib/hq/data";
-import { Card, HqHeader, Segments } from "../ui";
+import { Avatar, Card, HqHeader, Segments } from "../ui";
 import { ChevronRight } from "lucide-react";
 
 export const metadata = { title: "Orders" };
@@ -24,14 +24,14 @@ export default async function HqOrders({ searchParams }: { searchParams: Promise
             const acct = o.account as unknown as { company_name: string } | null;
             return (
               <Card key={o.id} href={`/hq/orders/${o.id}`} className="flex items-center gap-3">
-                <span className={`grid size-11 shrink-0 place-items-center rounded-2xl text-[10px] font-extrabold tracking-wider ${o.channel === "trade" ? "bg-sun/15 text-sun" : "bg-[#05b1c5]/15 text-[#3ad1e0]"}`}>{o.channel === "trade" ? "TRD" : "SHOP"}</span>
-                <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{acct?.company_name ?? o.name}</span><span className="text-xs text-white/50">#{o.number} · {new Date(o.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Europe/London" })}</span></span>
+                <Avatar name={acct?.company_name ?? o.name ?? "Customer"} />
+                <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{acct?.company_name ?? o.name}</span><span className="text-xs text-ink/50">#{o.number} · <span className={o.channel === "trade" ? "font-bold text-sun-ink" : ""}>{o.channel === "trade" ? "Trade" : "Shop"}</span> · {new Date(o.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Europe/London" })}</span></span>
                 <span className="text-right"><span className="tnum block font-bold">{gbp(o.total_pence, 2)}</span><OrderPill status={o.status} label={o.status.replace("_", " ")} /></span>
-                <ChevronRight className="size-4 shrink-0 text-white/30" aria-hidden />
+                <ChevronRight className="size-4 shrink-0 text-ink/30" aria-hidden />
               </Card>
             );
           })}
-          {!data?.length && <Card className="py-8 text-center text-sm text-white/50">{tab === "todo" ? "All caught up. Nothing waiting." : "No orders here."}</Card>}
+          {!data?.length && <Card className="py-8 text-center text-sm text-ink/50">{tab === "todo" ? "All caught up. Nothing waiting." : "No orders here."}</Card>}
         </div>
       </main>
     </>

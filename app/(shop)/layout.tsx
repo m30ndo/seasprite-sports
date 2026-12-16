@@ -72,6 +72,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
             <p className="eyebrow text-surf">{t("footer.shop")}</p>
             <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 md:grid-cols-1">
               {brands.map((b) => <li key={b.id}><Link href={`/brands/${b.slug}`} className="link-u hover:text-ink">{b.name}</Link></li>)}
+              <li><Link href="/build-repair" className="link-u hover:text-ink">Build & repair</Link></li>
             </ul>
           </div>
           <div className="text-sm md:col-span-2">

@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, m } from "motion/react";
 import {
-  ArrowUpRight, BriefcaseBusiness, ChevronDown, CircleUserRound, Mail, MapPin, Menu, Phone, Search, ShoppingBag, Store, Tag, X,
+  ArrowUpRight, BriefcaseBusiness, Hammer, ChevronDown, CircleUserRound, Mail, MapPin, Menu, Phone, Search, ShoppingBag, Store, Tag, X,
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n/client";
 import { CategoryGlyph } from "./art";
@@ -44,6 +44,7 @@ export function MobileMenu({ brands, contact, extras }: { brands: NavBrand[]; co
 
   const quick = [
     { href: "/clearance", label: t("common.clearance"), Icon: Tag, tone: "bg-coral text-white" },
+    { href: "/build-repair", label: "Build & repair", Icon: Hammer, tone: "border border-line bg-panel text-navy" },
     { href: "/trade", label: t("header.trade"), Icon: BriefcaseBusiness, tone: "border border-line bg-panel text-navy" },
     { href: "/account", label: t("header.account"), Icon: CircleUserRound, tone: "border border-line bg-panel text-navy" },
     { href: "/basket", label: t("header.basket"), Icon: ShoppingBag, tone: "border border-line bg-panel text-navy" },

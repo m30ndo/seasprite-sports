@@ -21,6 +21,18 @@ const PRODUCT_HINTS: Record<string, [string, string]> = {
   "mk-freeride-cpx-mkii": ["mk-wave-160-220", "cpw_1"],
   "mk-freeride-cps-mkii": ["mk-wave-175-225", "cpsl_4"],
   "mk-slalom-cpsl-mkii": ["mk-wave-190-250", "cpsl_1"],
+  // Chinook build & repair parts (16 Dec)
+  "chinook-10-fin-box": ["chinook-8-us-fin-box", "300TeninFinBox"],
+  "chinook-10-mast-box": ["chinook-8-mast-track", "301-10_Inch_Mastbox"],
+  "chinook-10-vented-mast-box-with-screw": ["chinook-8-mast-track", "299-10infinbox"],
+  "chinook-8-mast-box": ["chinook-8-mast-track", "304-8_Inch_Mastbox"],
+  "chinook-8-vented-mast-box-with-screw": ["chinook-8-mast-track", "302-8inventedbox"],
+  "chinook-16-foil-track-single": ["chinook-foil-box", "331_-_Foil_Box"],
+  "chinook-5-8-retrofit-vent-with-slot-screw": ["5-8-retro-fit-vent-w-slot", "309-5-8"],
+  "chinook-alu-vent-slot-screw-with-o-ring": ["chinook-vent-screws", "319-VentScrew"],
+  "chinook-slot-box": ["standard-slot-box-w-hardware", "ScreenShot2020-04-07at12.55.50"],
+  "chinook-re-dek-8fl-oz": ["chinook-board-repair-items", "CM040"],
+  "chinook-sail-repair-tape-clear-2-5in-x-120ft": ["chinook-sail-repair-tape-x-ply", "Screenshot_2026-08-26"],
 };
 const TRIED = "none"; // image_url marker for products with no match
 

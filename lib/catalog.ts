@@ -77,6 +77,24 @@ export async function searchProducts(q: string, opts: { clearance?: boolean } = 
   return forShop((data ?? []) as ProductWithVariants[]);
 }
 
+/** Build & repair collection (old site /collections/build-repair): Chinook board-building and repair
+ *  categories plus the PowerPlates and Pro-1 boom head. */
+const BUILD_REPAIR_EXTRA = ["chinook-powerplate-foil-plate-power-box", "chinook-powerplate-foil-plate-tuttle-box",
+  "chinook-powerplate-foil-plate-deep-tuttle-box", "chinook-pro-1-alloy-boom-head-gate-rope-hook"];
+export async function getBuildRepair() {
+  const sb = supabaseAdmin();
+  const { data: cats } = await sb.from("categories").select("id").in("slug", ["board-building", "build-and-repair"]);
+  const sel = `*, brand:brands(*), category:categories(*), variants(${PUBLIC_VARIANT})`;
+  const [a, b] = await Promise.all([
+    sb.from("products").select(sel).in("category_id", (cats ?? []).map((c) => c.id)).eq("status", "active").eq("show_retail", true),
+    sb.from("products").select(sel).in("slug", BUILD_REPAIR_EXTRA).eq("status", "active").eq("show_retail", true),
+  ]);
+  const all = [...((a.data ?? []) as ProductWithVariants[]), ...((b.data ?? []) as ProductWithVariants[])];
+  // repair kits first, then parts; photos before placeholders
+  const rank = (p: ProductWithVariants) => (p.category?.slug === "build-and-repair" ? 0 : 1) * 2 + (p.image_url?.startsWith("http") ? 0 : 1);
+  return forShop(all).sort((x, y) => rank(x) - rank(y) || x.sort - y.sort);
+}
+
 /** Lowest RRP and the overall stock picture for product cards. */
 export function summarise(p: ProductWithVariants) {
   const vs = p.variants.filter((v) => v.active);

@@ -33,6 +33,7 @@ export const pagePath = (key: string) => key.startsWith("brand-") ? `/brands/${k
 // Headers that were set in code before the editor existed; an admin save replaces them.
 const BUILT_IN: Record<string, Partial<PageHeader>> = {
   "brand-ezzy": { image_url: "/brands/ezzy-hero.webp", focus: "center" },
+  "brand-lefeet": { image_url: "/brands/lefeet/page/lefeet_header.webp", focus: "center" },
 };
 
 const SETTINGS_KEY = "page_headers";

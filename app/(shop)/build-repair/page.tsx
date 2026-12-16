@@ -16,7 +16,7 @@ export default async function BuildRepair() {
       <PageBanner h={header} icon={<Hammer className="size-4" aria-hidden />} eyebrow="Build & repair" heading="Fix it, build it, ride it again"
         subtext="Ding repair kits, sail tape, fin and mast boxes, footstrap inserts, vents and foil plates from Chinook, the parts board builders and repairers trust." />
       <div className="mx-auto max-w-7xl px-5 py-12">
-        {results.length ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{results.map((p, i) => <CardIn key={p.id} index={i}><ProductCard p={p} /></CardIn>)}</div>
+        {results.length ? <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-10 lg:grid-cols-4">{results.map((p, i) => <CardIn key={p.id} index={i}><ProductCard p={p} /></CardIn>)}</div>
           : <Empty>Nothing in stock in this range right now.</Empty>}
       </div>
     </>

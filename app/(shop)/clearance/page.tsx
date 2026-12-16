@@ -17,7 +17,7 @@ export default async function Clearance() {
     {banner && <PageBanner h={header} eyebrow={t("clearance.eyebrow")} heading={t("clearance.title")} />}
     <div className="mx-auto max-w-7xl px-5 py-12">
       {!banner && <PageTitle eyebrow={t("clearance.eyebrow")} title={t("clearance.title")} />}
-      {results.length ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{results.map((p, i) => <CardIn key={p.id} index={i}><ProductCard p={p} /></CardIn>)}</div>
+      {results.length ? <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-10 lg:grid-cols-4">{results.map((p, i) => <CardIn key={p.id} index={i}><ProductCard p={p} /></CardIn>)}</div>
         : <Empty>{t("clearance.empty")}</Empty>}
     </div>
     </>

@@ -36,7 +36,7 @@ export default async function BrandPage({ params, searchParams }: { params: Prom
         <>
           {brand.hero_url?.startsWith("http") && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={brand.hero_url} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover opacity-45" />
+            <img src={brand.hero_url} alt="" className="kenburns absolute inset-0 -z-20 h-full w-full object-cover opacity-45" />
           )}
           <div className="absolute inset-0 -z-10 bg-gradient-to-r from-page via-page/80 to-page/20" aria-hidden />
         </>
@@ -45,10 +45,10 @@ export default async function BrandPage({ params, searchParams }: { params: Prom
       <div className="absolute inset-0 -z-10 bg-[radial-gradient(50%_80%_at_90%_0%,#0a63c4_0,transparent_60%)]" aria-hidden />
       <span aria-hidden className="display outline-text pointer-events-none absolute -bottom-6 right-0 whitespace-nowrap text-[16vw] leading-none text-ink/[.07]">{brand.name}</span>
       <div className={`mx-auto max-w-7xl px-5 ${heroPhoto ? "pb-24 pt-24 md:pb-32 md:pt-32" : "pb-16 pt-14"}`}>
-        {text.eyebrow && <p className="eyebrow text-sun">{text.eyebrow}</p>}
-        <h1 className="display mt-3 text-6xl md:text-8xl">{text.heading}</h1>
-        {text.subtext && <p className="mt-5 max-w-2xl whitespace-pre-line text-lg text-ink/85">{text.subtext}</p>}
-        <p className="mt-4 text-sm text-ink/72">{t("home.productCount", { n: products.length }).replace(" →", "")}</p>
+        {text.eyebrow && <p className="hero-rise eyebrow text-sun">{text.eyebrow}</p>}
+        <h1 className="display mt-3 text-6xl md:text-8xl"><span className="hero-word"><span>{text.heading}</span></span></h1>
+        {text.subtext && <p style={{ ["--i" as string]: 2 }} className="hero-rise mt-5 max-w-2xl whitespace-pre-line text-lg text-ink/85">{text.subtext}</p>}
+        <p style={{ ["--i" as string]: 3 }} className="hero-rise mt-4 text-sm text-ink/72">{t("home.productCount", { n: products.length }).replace(" →", "")}</p>
         <BannerButton h={header} />
       </div>
     </section>
@@ -77,7 +77,7 @@ export default async function BrandPage({ params, searchParams }: { params: Prom
         </>
       )}
       {list.length ? (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{list.map((p, i) => <CardIn key={p.id} index={i}><ProductCard p={p} brandName={brand.name} /></CardIn>)}</div>
+        <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-10 lg:grid-cols-4">{list.map((p, i) => <CardIn key={p.id} index={i}><ProductCard p={p} brandName={brand.name} /></CardIn>)}</div>
       ) : <Empty>{t("brand.empty", { brand: brand.name })}</Empty>}
     </div>
     </>

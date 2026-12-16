@@ -20,7 +20,7 @@ export default async function Search({ searchParams }: { searchParams: Promise<{
     {banner && <PageBanner h={h} eyebrow={t("search.title")} heading={q ? `“${q}”` : t("search.allProducts")}><div className="mt-8">{box}</div></PageBanner>}
     <div className="mx-auto max-w-7xl px-5 py-12">
       {!banner && <PageTitle eyebrow={t("search.title")} title={q ? `“${q}”` : t("search.allProducts")}>{box}</PageTitle>}
-      {results.length ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{results.map((p, i) => <CardIn key={p.id} index={i}><ProductCard p={p} /></CardIn>)}</div>
+      {results.length ? <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-10 lg:grid-cols-4">{results.map((p, i) => <CardIn key={p.id} index={i}><ProductCard p={p} /></CardIn>)}</div>
         : <Empty>{t("search.empty")}</Empty>}
     </div>
     </>

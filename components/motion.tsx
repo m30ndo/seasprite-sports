@@ -5,8 +5,8 @@
  * MotionConfig reducedMotion="user" turns transforms off for people who ask
  * their OS for reduced motion; opacity fades still run, briefly.
  */
-import { Children, cloneElement, isValidElement, useEffect } from "react";
-import { LazyMotion, MotionConfig, domAnimation, m, type Variants } from "motion/react";
+import { Children, cloneElement, isValidElement, useEffect, useRef, useState } from "react";
+import { LazyMotion, MotionConfig, domAnimation, m, useInView, useReducedMotion, useScroll, useSpring, useTransform, type Variants } from "motion/react";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -124,5 +124,117 @@ export function CardIn({ children, index = 0, className }: { children: React.Rea
     >
       {children}
     </m.div>
+  );
+}
+
+/** Thin accent bar along the top of the window that fills as the page scrolls. */
+export function ScrollProgress() {
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.3 });
+  return <m.div aria-hidden style={{ scaleX }} className="scroll-progress" />;
+}
+
+/**
+ * Sticky header wrapper: tucks away when scrolling down, slides back when scrolling up,
+ * and gains a solid backdrop once the page has moved. State lives in data attributes; CSS does the look.
+ */
+export function HeaderShell({ children, className }: { children: React.ReactNode; className?: string }) {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let last = window.scrollY;
+    let raf = 0;
+    const tick = () => {
+      raf = 0;
+      const y = window.scrollY;
+      el.dataset.scrolled = y > 8 ? "true" : "false";
+      // only hide once well past the top, and never while something in the header has focus
+      const hide = y > 320 && y > last + 4 && !el.contains(document.activeElement);
+      if (hide) el.dataset.hidden = "true";
+      else if (y < last - 4 || y < 320) el.dataset.hidden = "false";
+      last = y;
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    tick();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => { window.removeEventListener("scroll", on); if (raf) cancelAnimationFrame(raf); };
+  }, []);
+  return <header ref={ref} className={`site-header ${className ?? ""}`}>{children}</header>;
+}
+
+/**
+ * Heading whose words slide up out of a mask when it scrolls into view.
+ * Server-rendered text stays in the HTML (readable before JavaScript and by search engines).
+ */
+const wordsParent: Variants = { hidden: {}, show: { transition: { staggerChildren: 0.07 } } };
+const wordChild: Variants = { hidden: { y: "105%" }, show: { y: "0%", transition: { duration: 0.8, ease } } };
+export function WordsReveal({ text, as = "h2", className }: { text: string; as?: "h1" | "h2" | "h3"; className?: string }) {
+  const Tag = m[as];
+  const words = text.split(" ");
+  return (
+    <Tag className={className} variants={wordsParent} initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.4 }}>
+      <span className="sr-only">{text}</span>
+      {words.map((w, i) => (
+        <span key={i} aria-hidden className="inline-block overflow-hidden pb-[.08em] pr-[.12em] align-bottom -mb-[.08em]">
+          <m.span className="inline-block" variants={wordChild}>{w}</m.span>
+        </span>
+      ))}
+    </Tag>
+  );
+}
+
+/** Counts up from zero the first time it is seen. Shows the real number before JavaScript runs. */
+export function CountUp({ to, className }: { to: number; className?: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.6 });
+  const reduce = useReducedMotion();
+  const [n, setN] = useState(to);
+  useEffect(() => {
+    if (!inView || reduce) return;
+    const start = performance.now();
+    const dur = 1400;
+    let raf = requestAnimationFrame(function step(now) {
+      const p = Math.min(1, (now - start) / dur);
+      setN(Math.round(to * (1 - Math.pow(1 - p, 4))));
+      if (p < 1) raf = requestAnimationFrame(step);
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [inView, reduce, to]);
+  return <span ref={ref} className={className}>{n}</span>;
+}
+
+/** A soft light that follows the pointer across a dark panel (CSS vars --mx/--my; see .spotlight). */
+export function Spotlight({ children, className, theme }: { children: React.ReactNode; className?: string; theme?: "dark" | "light" }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const move = (e: React.PointerEvent) => {
+    const el = ref.current;
+    if (!el || e.pointerType !== "mouse") return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty("--mx", `${e.clientX - r.left}px`);
+    el.style.setProperty("--my", `${e.clientY - r.top}px`);
+  };
+  return (
+    <m.div ref={ref} onPointerMove={move} data-theme={theme} className={`spotlight ${className ?? ""}`}
+      initial={{ opacity: 0, y: 32 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.6, ease }}>
+      {children}
+    </m.div>
+  );
+}
+
+/** Picture that wipes in from the bottom as it scrolls into view, then drifts gently with scroll. */
+export function ImageReveal({ src, className, imgClassName }: { src: string; className?: string; imgClassName?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  const seen = useInView(ref, { once: true, amount: 0.25 });
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const y = useTransform(scrollYProgress, [0, 1], reduce ? ["0%", "0%"] : ["-6%", "6%"]);
+  return (
+    <div ref={ref} className={`overflow-hidden ${className ?? ""}`} aria-hidden>
+      <m.div className="h-full w-full" initial={false} animate={{ clipPath: seen || reduce ? "inset(0% 0% 0% 0%)" : "inset(100% 0% 0% 0%)" }} transition={{ duration: 1.1, ease }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <m.img src={src} alt="" loading="lazy" style={{ y }} className={`h-[112%] w-full -translate-y-[6%] object-cover ${imgClassName ?? ""}`} />
+      </m.div>
+    </div>
   );
 }

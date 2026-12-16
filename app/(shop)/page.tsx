@@ -5,22 +5,28 @@ import { HeroVideo } from "@/components/hero-video";
 import { getHero } from "@/lib/hero";
 import { money } from "@/lib/format";
 import { getT } from "@/lib/i18n/server";
-import { HeroItem, HeroStagger, Reveal, StaggerGrid, StaggerItem, Lift } from "@/components/motion";
-import { ArrowRight, Wrench } from "lucide-react";
+import { CountUp, HeroItem, HeroStagger, ImageReveal, Reveal, Spotlight, StaggerGrid, StaggerItem, WordsReveal } from "@/components/motion";
+import { getAllPageHeaders, brandKey } from "@/lib/page-headers";
+import { brandTagline } from "@/lib/i18n/content";
+import { ArrowRight, ArrowUpRight, Wrench } from "lucide-react";
 
 export const revalidate = 60;
 
 const FEATURED = ["ezzy-wave", "ezzy-flight-wing-v3", "mk-wave-cpw-mkii", "atan-hot-mistral-boot", "chinook-rdg-carbon-boom-135-185cm-24-5mm", "rrd-religion-y30-pack", "ezzy-zeta", "chinook-1-bolt-tendon-base-euro-pin"];
 
 export default async function Home() {
-  const [brandsAll, all, t, hero] = await Promise.all([getBrandsWithCounts(), searchProducts(""), getT(), getHero()]);
+  const [brandsAll, all, t, hero, headers] = await Promise.all([getBrandsWithCounts(), searchProducts(""), getT(), getHero(), getAllPageHeaders()]);
   const brands = brandsAll.filter((b) => b.productCount > 0);
   const picked = FEATURED.map((s) => all.find((p) => p.slug === s)).filter((p): p is NonNullable<typeof p> => !!p);
   const featured = [...picked, ...all.filter((p) => !picked.includes(p) && summarise(p).status === "in_stock" && summarise(p).from !== null)].slice(0, 9);
   const totalProducts = brands.reduce((n, b) => n + b.productCount, 0);
   const ticker = featured.concat(all.filter((p) => !featured.includes(p) && summarise(p).from !== null)).slice(0, 14);
   const words = (hero.heading || t("home.title")).split(" ");
-  const last = words.pop();
+  const tilePic = (b: (typeof brands)[number]) => {
+    const h = headers[brandKey(b.slug)];
+    const pic = h?.image_url || b.hero_url || "";
+    return pic.startsWith("http") || pic.startsWith("/") ? pic : "";
+  };
 
   return (
     <>
@@ -31,8 +37,11 @@ export default async function Home() {
           <HeroStagger>
             <HeroItem><p className="inline-flex items-center gap-2.5 text-sm font-semibold uppercase tracking-[.22em] text-accent"><span className="h-px w-10 bg-accent" aria-hidden />{t("home.eyebrow")}</p></HeroItem>
             <HeroItem>
-              <h1 className="display-i mt-6 max-w-[12ch] text-[clamp(3.6rem,9vw,9.5rem)] text-ink [text-wrap:balance]">
-                {words.join(" ")} <span className="bg-gradient-to-r from-accent via-ink to-sun bg-clip-text pr-4 text-transparent">{last}</span>
+              <h1 className="display-i mt-6 max-w-[12ch] text-[clamp(3.6rem,9vw,9.5rem)] text-ink">
+                <span className="sr-only">{words.join(" ")}</span>
+                {words.map((w, i) => (
+                  <span key={i} aria-hidden className="hero-word"><span style={{ ["--w" as string]: i }} className={i === words.length - 1 ? "text-shimmer pr-3" : ""}>{w}</span>{" "}</span>
+                ))}
               </h1>
             </HeroItem>
             <HeroItem><p className="mt-8 max-w-xl text-lg leading-relaxed text-ink/80 md:text-xl [text-shadow:0_1px_12px_rgba(0,0,0,.4)]">{hero.subtext || t("home.intro")}</p></HeroItem>
@@ -42,12 +51,14 @@ export default async function Home() {
             <HeroItem>
               <dl className="mt-16 flex flex-wrap gap-x-14 gap-y-6">
                 {[[totalProducts, t("ui.statProducts")], [brands.length, t("ui.statBrands")]].map(([n, l], i) => (
-                  <div key={i}><dd className={`display-i tnum text-6xl ${i === 1 ? "text-sun" : "text-ink"}`}>{n}</dd><dt className="mt-1 text-sm uppercase tracking-[.14em] text-ink/70">{l}</dt></div>
+                  <div key={i}><dd className={`display-i tnum text-6xl ${i === 1 ? "text-sun" : "text-ink"}`}><CountUp to={Number(n)} /></dd><dt className="mt-1 text-sm uppercase tracking-[.14em] text-ink/70">{l}</dt></div>
                 ))}
               </dl>
             </HeroItem>
           </HeroStagger>
         </div>
+
+        <a href="#favourites" aria-hidden tabIndex={-1} className="hero-rise absolute bottom-28 right-6 hidden flex-col items-center gap-3 [--i:6] md:flex md:right-10"><span className="scroll-cue" /></a>
 
         {/* live stock ticker */}
         <div className="relative z-10 border-y border-ink/10 bg-page/70 backdrop-blur">
@@ -69,19 +80,22 @@ export default async function Home() {
       </section>
 
       {/* ───────── FAVOURITES ───────── */}
-      <section className="mx-auto max-w-7xl px-5 pt-20">
+      <section id="favourites" className="mx-auto max-w-7xl scroll-mt-24 px-5 pt-24">
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <div><p className="text-sm font-semibold uppercase tracking-[.22em] text-accent">{t("home.inShop")}</p><h2 className="display-i mt-3 text-[clamp(3.5rem,8vw,7.5rem)] text-ink">{t("home.favourites")}</h2></div>
+          <div><p className="sec-index"><b>01</b><i aria-hidden />{t("home.inShop")}</p><WordsReveal text={t("home.favourites")} className="display-i mt-4 text-[clamp(3.5rem,8vw,7.5rem)] text-ink" /></div>
           <Link href="/search" className="btn btn-ghost">{t("home.browseAll")}</Link>
         </div>
-        <StaggerGrid className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {featured.map((p, i) => <StaggerItem key={p.id} className={i === 0 ? "sm:col-span-2 sm:row-span-2" : ""}><ProductCard p={p} big={i === 0} /></StaggerItem>)}
+        <StaggerGrid className="mt-12 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-10 lg:grid-cols-4">
+          {featured.map((p, i) => <StaggerItem key={p.id} className={i === 0 ? "col-span-2 sm:row-span-2" : ""}><ProductCard p={p} big={i === 0} /></StaggerItem>)}
         </StaggerGrid>
       </section>
 
       {/* ───────── TRADE + REPAIR ───────── */}
-      <section className="mx-auto mt-24 grid max-w-7xl gap-5 px-5 lg:grid-cols-12">
-        <Reveal theme="dark" className="noise relative overflow-hidden rounded-[30px] bg-[radial-gradient(120%_120%_at_0%_0%,#0a4f96_0%,#03203e_55%,#021426_100%)] p-8 ring-1 ring-ink/10 md:p-14 lg:col-span-8">
+      <section className="mx-auto mt-32 max-w-7xl px-5">
+        <p className="sec-index mb-8"><b>02</b><i aria-hidden />{t("header.trade")}</p>
+      </section>
+      <section className="mx-auto grid max-w-7xl gap-5 px-5 lg:grid-cols-12">
+        <Spotlight theme="dark" className="noise relative overflow-hidden rounded-[30px] bg-[radial-gradient(120%_120%_at_0%_0%,#0a4f96_0%,#03203e_55%,#021426_100%)] p-8 ring-1 ring-ink/10 md:p-14 lg:col-span-8">
           <div className="grid-lines absolute inset-0 [mask-image:radial-gradient(80%_80%_at_100%_0%,#000,transparent)]" aria-hidden />
           <div className="relative grid gap-12 md:grid-cols-2">
             <div>
@@ -101,10 +115,9 @@ export default async function Home() {
               <p className="text-ink/65">{"}"}</p>
             </div>
           </div>
-        </Reveal>
+        </Spotlight>
         <Reveal theme="dark" className="relative flex flex-col justify-between overflow-hidden rounded-[30px] bg-[#03203e] p-8 text-white ring-1 ring-ink/10 md:p-10 lg:col-span-4" delay={0.08}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/sd-sails.webp" alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-top opacity-40" />
+          <ImageReveal src="/sd-sails.webp" className="absolute inset-0" imgClassName="object-top opacity-45" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#03203e] via-[#03203e]/70 to-transparent" />
           <span className="relative grid size-14 place-items-center rounded-2xl bg-white/10 text-surf"><Wrench className="size-7" aria-hidden /></span>
           <div className="relative mt-10">
@@ -115,26 +128,34 @@ export default async function Home() {
         </Reveal>
       </section>
 
-      {/* ───────── BRANDS (logo marquee) ───────── */}
-      <section className="pt-24" aria-labelledby="brands-h">
-        <div className="mx-auto flex max-w-7xl items-end justify-between gap-6 px-5">
-          <h2 id="brands-h" className="text-sm font-semibold uppercase tracking-[.22em] text-accent">{t("home.ourBrands")}</h2>
-        </div>
-        <div className="logo-marquee group relative mt-6 overflow-hidden border-y border-line py-8 [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">
-          <ul className="marquee-track flex w-max items-center gap-6 [animation-duration:40s] group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused]">
-            {[0, 1].flatMap((copy) => brands.map((b) => (
-              <li key={`${copy}-${b.id}`} aria-hidden={copy === 1 || undefined}>
-                <Link href={`/brands/${b.slug}`} tabIndex={copy === 1 ? -1 : undefined} aria-label={b.name}
-                  className="flex h-20 w-48 items-center justify-center rounded-2xl px-6 transition hover:bg-ink/[.04] md:w-56">
-                  {b.logo_url?.startsWith("http")
-                    // eslint-disable-next-line @next/next/no-img-element
-                    ? <img src={b.logo_url} alt="" loading="lazy" className="brand-logo max-h-12 w-auto max-w-full object-contain" />
-                    : <span className="display-i whitespace-nowrap text-4xl text-navy/70 transition group-hover:text-navy/65 hover:text-navy!">{b.name}</span>}
+      {/* ───────── BRANDS ───────── */}
+      <section className="mx-auto max-w-7xl px-5 pt-32" aria-labelledby="brands-h">
+        <p className="sec-index"><b>03</b><i aria-hidden /><span id="brands-h">{t("home.ourBrands")}</span></p>
+        <StaggerGrid className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {brands.map((b, i) => {
+            const pic = tilePic(b);
+            return (
+              <StaggerItem key={b.id} className={i === 0 ? "sm:col-span-2 lg:row-span-2" : ""}>
+                <Link href={`/brands/${b.slug}`} className={`brand-tile group flex h-full flex-col justify-between p-7 ${i === 0 ? "min-h-[22rem] lg:min-h-[32rem] lg:p-10" : ""}`}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {pic ? <img src={pic} alt="" loading="lazy" className="bt-bg" /> : <span aria-hidden className="grid-lines absolute inset-0 -z-[1] [mask-image:radial-gradient(90%_90%_at_100%_0%,#000,transparent)]" />}
+                  <div className="flex items-start justify-between gap-4">
+                    {b.logo_url?.startsWith("http")
+                      // eslint-disable-next-line @next/next/no-img-element
+                      ? <img src={b.logo_url} alt="" loading="lazy" className={`bt-logo w-auto object-contain object-left ${i === 0 ? "max-h-16 max-w-[60%]" : "max-h-10 max-w-[70%]"}`} />
+                      : <span />}
+                    <span className="bt-arrow grid size-11 shrink-0 place-items-center rounded-full bg-white/10 backdrop-blur"><ArrowUpRight className="size-5" aria-hidden /></span>
+                  </div>
+                  <div className="mt-10">
+                    <h3 className={`display-i ${i === 0 ? "text-6xl md:text-8xl" : "text-4xl"}`}>{b.name}</h3>
+                    {brandTagline(t.locale, b.slug, b.tagline) && <p className="mt-2 max-w-sm text-sm text-white/75">{brandTagline(t.locale, b.slug, b.tagline)}</p>}
+                    <p className="mt-4 text-xs font-bold uppercase tracking-[.2em] text-surf">{t("home.productCount", { n: b.productCount })}</p>
+                  </div>
                 </Link>
-              </li>
-            )))}
-          </ul>
-        </div>
+              </StaggerItem>
+            );
+          })}
+        </StaggerGrid>
       </section>
 
     </>

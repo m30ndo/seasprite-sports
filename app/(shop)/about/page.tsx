@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ArrowRight, Globe2, Truck } from "lucide-react";
 import { getBrandsWithCounts } from "@/lib/catalog";
+import { supabaseAdmin } from "@/lib/supabase";
+import { ProductArt } from "@/components/art";
 
 export const metadata = { title: "About us | Seasprite Sports" };
 
@@ -18,7 +20,13 @@ const STORY: { slug: string; kicker: string; name: string; line: string; body?: 
 export default async function AboutPage() {
   const brands = await getBrandsWithCounts();
   const bySlug = new Map(brands.map((b) => [b.slug, b]));
-  const stories = STORY.map((s) => ({ ...s, brand: bySlug.get(s.slug) })).filter((s) => s.brand);
+  // One product photo per brand (first by sort) for brands without a lifestyle hero; Lefeet keeps its hero.
+  const { data: shots } = await supabaseAdmin().from("products").select("brand_id, image_url, sort")
+    .like("image_url", "http%").eq("status", "active").eq("show_retail", true).order("sort");
+  const photo = new Map<string, string>();
+  for (const r of shots ?? []) if (!photo.has(r.brand_id)) photo.set(r.brand_id, r.image_url!);
+  const stories = STORY.map((s) => ({ ...s, brand: bySlug.get(s.slug) })).filter((s) => s.brand)
+    .map((s) => ({ ...s, hero: s.slug === "lefeet" ? s.brand!.hero_url : null, photo: photo.get(s.brand!.id) ?? null }));
 
   return (
     <main>
@@ -52,14 +60,21 @@ export default async function AboutPage() {
         <p className="eyebrow text-accent">Our brands</p>
         <h2 className="display mt-2 text-4xl md:text-5xl">The kit we stand behind</h2>
         <div className="mt-10 grid gap-5 md:grid-cols-2">
-          {stories.map(({ slug, kicker, name, line, body, brand }, i) => (
+          {stories.map(({ slug, kicker, name, line, body, brand, hero, photo }, i) => (
             <Link key={slug} href={`/brands/${slug}`}
-              className={`group relative flex min-h-72 flex-col justify-end overflow-hidden rounded-[24px] bg-[#03203e] p-7 text-white ring-1 ring-ink/10 transition hover:-translate-y-1 hover:shadow-[0_24px_50px_-24px_rgba(5,177,197,.55)] ${i === 0 ? "md:col-span-2 md:min-h-96" : ""}`}>
-              {brand?.hero_url?.startsWith("http") && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={brand.hero_url} alt="" className="absolute inset-0 h-full w-full object-cover opacity-40 transition duration-700 group-hover:scale-105" />
+              className={`group relative flex min-h-72 flex-col justify-end overflow-hidden rounded-[24px] bg-[#03203e] p-7 text-white ring-1 ring-ink/10 transition hover:-translate-y-1 hover:shadow-[0_24px_50px_-24px_rgba(5,177,197,.55)] ${i === 0 ? "md:col-span-2" : ""}`}>
+              {hero?.startsWith("http") ? (<>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={hero} alt="" className="absolute inset-0 h-full w-full object-cover opacity-40 transition duration-700 group-hover:scale-105" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#03203e] via-[#03203e]/70 to-transparent" />
+              </>) : (
+                <div className={`relative mb-6 overflow-hidden rounded-2xl bg-white ${i === 0 ? "aspect-[16/10] md:aspect-[21/7]" : "aspect-[16/10]"}`}>
+                  {photo
+                    // eslint-disable-next-line @next/next/no-img-element
+                    ? <img src={photo} alt="" className="h-full w-full object-contain p-6 transition duration-700 group-hover:scale-105" />
+                    : <ProductArt brandSlug={slug} brandName={brand!.name} size="hero" />}
+                </div>
               )}
-              <div className="absolute inset-0 bg-gradient-to-t from-[#03203e] via-[#03203e]/70 to-transparent" />
               <div className="relative">
                 <p className="eyebrow text-surf">{kicker}</p>
                 <h3 className="display mt-2 text-3xl md:text-4xl">{name}</h3>

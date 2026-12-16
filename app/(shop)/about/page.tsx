@@ -25,7 +25,7 @@ export default async function AboutPage() {
   const photo = new Map<string, string>();
   for (const r of shots ?? []) if (!photo.has(r.brand_id)) photo.set(r.brand_id, r.image_url!);
   const stories = STORY.map((s) => ({ ...s, brand: bySlug.get(s.slug) })).filter((s) => s.brand)
-    .map((s) => ({ ...s, hero: s.slug === "lefeet" ? s.brand!.hero_url : null, photo: photo.get(s.brand!.id) ?? null }));
+    .map((s) => ({ ...s, hero: s.slug === "lefeet" ? s.brand!.hero_url : null, photo: photo.get(s.brand!.id) ?? (s.brand!.hero_url?.startsWith("http") ? s.brand!.hero_url : null) }));
 
   return (
     <main>

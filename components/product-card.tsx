@@ -21,6 +21,12 @@ export async function ProductCard({ p, brandName, big = false }: { p: ProductWit
           {img ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={img} alt="" loading="lazy" className="h-full w-full object-contain p-4 transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100" />
+          ) : p.brand?.hero_url?.startsWith("http") ? (
+            <div className="absolute inset-0 overflow-hidden bg-[#03203e]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={p.brand.hero_url} alt="" loading="lazy" className="h-full w-full object-cover opacity-40 transition-transform duration-500 group-hover:scale-[1.04]" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#03203e] via-[#03203e]/60 to-transparent" />
+            </div>
           ) : (
             <ProductArt brandSlug={p.brand?.slug} brandName={brand} categorySlug={p.category?.slug} size={big ? "hero" : "card"} />
           )}

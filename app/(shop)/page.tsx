@@ -102,12 +102,15 @@ export default async function Home() {
             </div>
           </div>
         </Reveal>
-        <Reveal className="flex flex-col justify-between rounded-[30px] bg-panel p-8 ring-1 ring-ink/10 md:p-10 lg:col-span-4" delay={0.08}>
-          <span className="grid size-14 place-items-center rounded-2xl bg-accent/10 text-accent"><Wrench className="size-7" aria-hidden /></span>
-          <div className="mt-10">
-            <p className="text-sm font-semibold uppercase tracking-[.22em] text-accent">{t("home.repairEyebrow")}</p>
-            <h2 className="display-i mt-3 text-6xl text-ink">SD Sails</h2>
-            <p className="mt-4 text-sm leading-relaxed text-ink/72">{t("home.repairText")}</p>
+        <Reveal theme="dark" className="relative flex flex-col justify-between overflow-hidden rounded-[30px] bg-[#03203e] p-8 text-white ring-1 ring-ink/10 md:p-10 lg:col-span-4" delay={0.08}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/sd-sails.webp" alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-top opacity-40" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#03203e] via-[#03203e]/70 to-transparent" />
+          <span className="relative grid size-14 place-items-center rounded-2xl bg-white/10 text-surf"><Wrench className="size-7" aria-hidden /></span>
+          <div className="relative mt-10">
+            <p className="text-sm font-semibold uppercase tracking-[.22em] text-surf">{t("home.repairEyebrow")}</p>
+            <h2 className="display-i mt-3 text-6xl text-white">SD Sails</h2>
+            <p className="mt-4 text-sm leading-relaxed text-white/85">{t("home.repairText")}</p>
           </div>
         </Reveal>
       </section>

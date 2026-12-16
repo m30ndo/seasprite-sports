@@ -2,6 +2,8 @@ import Link from "next/link";
 import { ArrowRight, Globe2, Truck } from "lucide-react";
 import { getBrandsWithCounts } from "@/lib/catalog";
 import { supabaseAdmin } from "@/lib/supabase";
+import { getPageHeader, hasMedia } from "@/lib/page-headers";
+import { BannerButton, BannerMedia, bannerText } from "@/components/page-banner";
 
 export const metadata = { title: "About us | Seasprite Sports" };
 
@@ -17,7 +19,9 @@ const STORY: { slug: string; kicker: string; name: string; line: string; body?: 
 ];
 
 export default async function AboutPage() {
-  const brands = await getBrandsWithCounts();
+  const [brands, header] = await Promise.all([getBrandsWithCounts(), getPageHeader("about")]);
+  const text = bannerText(header, { eyebrow: "About us", heading: "UK distributor and brand ambassador",
+    subtext: "Seasprite are the official UK distributor for RRD, Ezzy, MK, AV Boards, Chinook, Atan and Lefeet Water Scooters." });
   const bySlug = new Map(brands.map((b) => [b.slug, b]));
   // One product photo per brand (first by sort) for brands without a lifestyle hero; Lefeet keeps its hero.
   const { data: shots } = await supabaseAdmin().from("products").select("brand_id, image_url, sort")
@@ -29,13 +33,13 @@ export default async function AboutPage() {
 
   return (
     <main>
-      <section data-theme="dark" className="relative overflow-hidden bg-[#03203e] text-white">
-        <div className="mx-auto max-w-7xl px-5 py-20 md:py-28">
-          <p className="eyebrow text-surf">About us</p>
-          <h1 className="display mt-3 max-w-4xl text-5xl [text-wrap:balance] md:text-7xl">UK distributor and brand ambassador</h1>
-          <p className="mt-6 max-w-2xl text-lg text-white/80">
-            Seasprite are the official UK distributor for RRD, Ezzy, MK, AV Boards, Chinook, Atan and Lefeet Water Scooters.
-          </p>
+      <section data-theme="dark" className="relative isolate overflow-hidden bg-[#03203e] text-white">
+        <BannerMedia h={header} />
+        <div className={`mx-auto max-w-7xl px-5 ${hasMedia(header) ? "py-24 md:py-32" : "py-20 md:py-28"}`}>
+          {text.eyebrow && <p className="eyebrow text-surf">{text.eyebrow}</p>}
+          <h1 className="display mt-3 max-w-4xl text-5xl [text-wrap:balance] md:text-7xl">{text.heading}</h1>
+          {text.subtext && <p className="mt-6 max-w-2xl whitespace-pre-line text-lg text-white/85">{text.subtext}</p>}
+          <BannerButton h={header} />
           <div className="mt-10 grid max-w-3xl gap-4 sm:grid-cols-2">
             <div className="flex gap-4 rounded-2xl bg-white/[.07] p-5 ring-1 ring-white/10">
               <Truck className="size-6 shrink-0 text-surf" aria-hidden />

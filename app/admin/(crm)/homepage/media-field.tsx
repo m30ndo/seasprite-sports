@@ -1,11 +1,12 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { heroUploadUrl } from "@/app/admin/actions";
 
 /** Uploads straight from the browser to Supabase Storage (videos are too big to pass through the server). */
-export function MediaField({ name, kind, label, initial, accept, hint }: { name: string; kind: "video" | "poster" | "product"; label: string; initial: string; accept: string; hint: string }) {
+export function MediaField({ name, kind, label, initial, accept, hint, onChange, video }: { name: string; kind: "video" | "poster" | "product" | "banner"; label: string; initial: string; accept: string; hint: string; onChange?: (url: string) => void; video?: boolean }) {
   const [url, setUrl] = useState(initial);
+  useEffect(() => { onChange?.(url); }, [url]); // eslint-disable-line react-hooks/exhaustive-deps
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const upload = async (file: File) => {
@@ -23,7 +24,7 @@ export function MediaField({ name, kind, label, initial, accept, hint }: { name:
     <div className="space-y-2">
       <label className="label" htmlFor={name}>{label}</label>
       <div className="overflow-hidden rounded-xl border border-line bg-foam">
-        {url ? (kind === "video"
+        {url ? (kind === "video" || video
           ? <video src={url} className="aspect-video w-full object-cover" muted loop autoPlay playsInline />
           // eslint-disable-next-line @next/next/no-img-element
           : <img src={url} alt="" className={kind === "product" ? "aspect-square w-full bg-white object-contain p-4" : "aspect-video w-full object-cover"} />)

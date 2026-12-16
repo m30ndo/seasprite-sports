@@ -8,13 +8,10 @@ import { CategoryGlyph } from "@/components/art";
 import { LayoutGrid } from "lucide-react";
 import { getT } from "@/lib/i18n/server";
 import { brandTagline, categoryName } from "@/lib/i18n/content";
+import { brandKey, getPageHeader, hasMedia } from "@/lib/page-headers";
+import { BannerButton, BannerMedia, bannerText } from "@/components/page-banner";
 
 export const revalidate = 60;
-
-// Brand pages with their own hero photo, shown under a blue see-through overlay.
-const HERO_PHOTOS: Record<string, string> = {
-  ezzy: "/brands/ezzy-hero.webp",
-};
 
 export default async function BrandPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ c?: string }> }) {
   const { slug } = await params;
@@ -26,17 +23,15 @@ export default async function BrandPage({ params, searchParams }: { params: Prom
   const used = categories.filter((cat) => products.some((p) => p.category_id === cat.id));
   const active = used.find((cat) => cat.slug === c);
   const list = active ? products.filter((p) => p.category_id === active.id) : products;
-  const heroPhoto = HERO_PHOTOS[brand.slug];
+  // Header photo/video and text are set in Admin > Page headers (Ezzy's windsurf photo is the built-in default).
+  const header = await getPageHeader(brandKey(brand.slug));
+  const heroPhoto = hasMedia(header);
+  const text = bannerText(header, { eyebrow: brandTagline(t.locale, brand.slug, brand.tagline) ?? "", heading: brand.name });
   return (
     <>
     <section data-theme="dark" className="relative isolate overflow-hidden bg-[#03203e] text-ink">
       {heroPhoto ? (
-        <>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={heroPhoto} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover object-[center_40%]" />
-          <div className="absolute inset-0 -z-10 bg-[#004f9f]/55 mix-blend-multiply" aria-hidden />
-          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#03203e]/85 via-[#03203e]/45 to-transparent" aria-hidden />
-        </>
+        <BannerMedia h={header} />
       ) : (
         <>
           {brand.hero_url?.startsWith("http") && (
@@ -50,9 +45,11 @@ export default async function BrandPage({ params, searchParams }: { params: Prom
       <div className="absolute inset-0 -z-10 bg-[radial-gradient(50%_80%_at_90%_0%,#0a63c4_0,transparent_60%)]" aria-hidden />
       <span aria-hidden className="display outline-text pointer-events-none absolute -bottom-6 right-0 whitespace-nowrap text-[16vw] leading-none text-ink/[.07]">{brand.name}</span>
       <div className={`mx-auto max-w-7xl px-5 ${heroPhoto ? "pb-24 pt-24 md:pb-32 md:pt-32" : "pb-16 pt-14"}`}>
-        <p className="eyebrow text-sun">{brandTagline(t.locale, brand.slug, brand.tagline)}</p>
-        <h1 className="display mt-3 text-6xl md:text-8xl">{brand.name}</h1>
+        {text.eyebrow && <p className="eyebrow text-sun">{text.eyebrow}</p>}
+        <h1 className="display mt-3 text-6xl md:text-8xl">{text.heading}</h1>
+        {text.subtext && <p className="mt-5 max-w-2xl whitespace-pre-line text-lg text-ink/85">{text.subtext}</p>}
         <p className="mt-4 text-sm text-ink/72">{t("home.productCount", { n: products.length }).replace(" →", "")}</p>
+        <BannerButton h={header} />
       </div>
     </section>
     <div className="mx-auto max-w-7xl px-5 py-10">

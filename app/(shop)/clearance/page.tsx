@@ -3,18 +3,23 @@ import { ProductCard } from "@/components/product-card";
 import { CardIn } from "@/components/motion";
 import { PageTitle, Empty } from "@/components/ui";
 import { getT } from "@/lib/i18n/server";
+import { getPageHeader, isCustom } from "@/lib/page-headers";
+import { PageBanner } from "@/components/page-banner";
 
 export const revalidate = 60;
 export async function generateMetadata() { const t = await getT(); return { title: t("clearance.title") }; }
 
 export default async function Clearance() {
-  const results = await searchProducts("", { clearance: true });
-  const t = await getT();
+  const [results, t, header] = await Promise.all([searchProducts("", { clearance: true }), getT(), getPageHeader("clearance")]);
+  const banner = isCustom(header);
   return (
+    <>
+    {banner && <PageBanner h={header} eyebrow={t("clearance.eyebrow")} heading={t("clearance.title")} />}
     <div className="mx-auto max-w-7xl px-5 py-12">
-      <PageTitle eyebrow={t("clearance.eyebrow")} title={t("clearance.title")} />
+      {!banner && <PageTitle eyebrow={t("clearance.eyebrow")} title={t("clearance.title")} />}
       {results.length ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{results.map((p, i) => <CardIn key={p.id} index={i}><ProductCard p={p} /></CardIn>)}</div>
         : <Empty>{t("clearance.empty")}</Empty>}
     </div>
+    </>
   );
 }

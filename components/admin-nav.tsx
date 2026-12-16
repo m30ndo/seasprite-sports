@@ -1,12 +1,12 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpenText, Boxes, Building2, Calculator, Clapperboard, LayoutDashboard, Package, Smartphone, Receipt, Settings, Users } from "lucide-react";
+import { BookOpenText, PanelTop, Boxes, Building2, Calculator, Clapperboard, LayoutDashboard, Package, Smartphone, Receipt, Settings, Users } from "lucide-react";
 
 const GROUPS: { label: string; items: [string, string, React.ComponentType<{ className?: string }>][] }[] = [
   { label: "Sell", items: [["/admin", "Overview", LayoutDashboard], ["/admin/orders", "Orders", Receipt], ["/admin/customers", "Customers", Users]] },
   { label: "Catalogue", items: [["/admin/stock", "Stock", Boxes], ["/admin/products", "Products", Package], ["/admin/catalogs", "Catalogues", BookOpenText]] },
-  { label: "Website", items: [["/admin/homepage", "Home page", Clapperboard]] },
+  { label: "Website", items: [["/admin/homepage", "Home page", Clapperboard], ["/admin/headers", "Page headers", PanelTop]] },
   { label: "Trade", items: [["/admin/trade", "Trade accounts", Building2]] },
   { label: "Business", items: [["/admin/xero", "Xero", Calculator], ["/admin/settings", "Settings", Settings], ["/hq", "HQ phone app", Smartphone]] },
 ];

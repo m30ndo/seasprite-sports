@@ -7,6 +7,7 @@ import { notifyStockChange } from "@/lib/webhooks";
 import { applyOrderStock, markRetailPaid, returnOrderStock } from "@/lib/orders";
 import { parseCsv } from "@/lib/csv";
 import { slugify } from "@/lib/format";
+import { pagePath, savePageHeaderValue } from "@/lib/page-headers";
 
 const num = (v: FormDataEntryValue | null) => (v === null || String(v).trim() === "" ? null : Number(String(v).replace(/[£,]/g, "")));
 const pence = (v: FormDataEntryValue | null) => { const n = num(v); return n === null || Number.isNaN(n) ? null : Math.round(n * 100); };
@@ -239,13 +240,13 @@ export async function saveSettings(fd: FormData) {
 
 /* ---------- Home page hero ---------- */
 const MEDIA = "site-media";
-export async function heroUploadUrl(kind: "video" | "poster" | "product", filename: string) {
+export async function heroUploadUrl(kind: "video" | "poster" | "product" | "banner", filename: string) {
   await requireStaff();
   const sb = supabaseAdmin();
   const { data: buckets } = await sb.storage.listBuckets();
   if (!buckets?.some((b) => b.name === MEDIA)) await sb.storage.createBucket(MEDIA, { public: true });
   const ext = (filename.split(".").pop() || (kind === "video" ? "mp4" : "jpg")).toLowerCase().replace(/[^a-z0-9]/g, "");
-  const path = kind === "product" ? `products/${Date.now()}.${ext}` : `hero/${kind}-${Date.now()}.${ext}`;
+  const path = kind === "product" ? `products/${Date.now()}.${ext}` : kind === "banner" ? `banners/${Date.now()}.${ext}` : `hero/${kind}-${Date.now()}.${ext}`;
   const { data, error } = await sb.storage.from(MEDIA).createSignedUploadUrl(path);
   if (error || !data) return { error: error?.message ?? "Could not start the upload" };
   return { path, token: data.token, publicUrl: sb.storage.from(MEDIA).getPublicUrl(path).data.publicUrl };
@@ -261,4 +262,22 @@ export async function saveHero(fd: FormData) {
   } });
   revalidatePath("/");
   revalidatePath("/admin/homepage");
+}
+
+/* ---------- Page header banners ---------- */
+export async function savePageHeader(key: string, fd: FormData) {
+  await requireStaff();
+  if (!/^[a-z0-9-]+$/.test(key)) return;
+  const s = (k: string) => String(fd.get(k) ?? "").trim();
+  const tint = s("tint") === "dark" || s("tint") === "none" ? (s("tint") as "dark" | "none") : "blue";
+  const focus = s("focus") === "top" || s("focus") === "bottom" ? (s("focus") as "top" | "bottom") : "center";
+  const strength = Number(s("strength"));
+  await savePageHeaderValue(key, fd.get("reset") ? null : {
+    image_url: s("image_url"), video_url: s("video_url"), tint, focus,
+    strength: Math.min(90, Math.max(0, Number.isFinite(strength) && s("strength") !== "" ? strength : 55)),
+    eyebrow: s("eyebrow"), heading: s("heading"), subtext: s("subtext"), button_label: s("button_label"), button_href: s("button_href"),
+  });
+  revalidatePath(pagePath(key));
+  revalidatePath("/admin/headers", "layout");
+  redirect(`/admin/headers/${key}?saved=1`);
 }

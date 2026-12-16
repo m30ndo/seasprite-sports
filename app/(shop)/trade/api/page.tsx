@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { currentUser, tradeAccountFor } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase";
-import { date, SITE } from "@/lib/format";
-import { createApiKey, revokeApiKey, saveWebhook } from "../actions";
+import { date, dateTime, SITE } from "@/lib/format";
+import { createApiKey, revokeApiKey, saveWebhook, testWebhook } from "../actions";
 import { getT } from "@/lib/i18n/server";
 import { rich } from "@/lib/i18n/rich";
 
@@ -32,8 +32,8 @@ const sample = `{
   }]
 }`;
 
-export default async function ApiPage({ searchParams }: { searchParams: Promise<{ new?: string; error?: string }> }) {
-  const { new: newKey, error } = await searchParams;
+export default async function ApiPage({ searchParams }: { searchParams: Promise<{ new?: string; error?: string; test?: string }> }) {
+  const { new: newKey, error, test } = await searchParams;
   const user = await currentUser();
   const t = await getT();
   const account = user ? await tradeAccountFor(user.id) : null;
@@ -42,9 +42,11 @@ export default async function ApiPage({ searchParams }: { searchParams: Promise<
   const [{ data: keys }, { data: hook }] = approved
     ? await Promise.all([
         sb.from("api_keys").select("id, name, prefix, last_used_at, revoked_at, created_at").eq("account_id", account!.id).order("created_at", { ascending: false }),
-        sb.from("webhooks").select("url, secret, last_status, last_sent_at").eq("account_id", account!.id).maybeSingle(),
+        sb.from("webhooks").select("url, secret, last_status, last_sent_at, failing_since, retry:webhook_deliveries(skus, next_attempt_at, status)").eq("account_id", account!.id).maybeSingle(),
       ])
     : [{ data: null }, { data: null }];
+  const retry = (hook?.retry as { skus: string[]; next_attempt_at: string; status: string }[] | undefined)?.find((r) => r.status === "pending");
+  const testOk = test && /^2\d\d$/.test(test);
   const base = `${SITE.url}/api/v1`;
 
   return (
@@ -103,7 +105,18 @@ export default async function ApiPage({ searchParams }: { searchParams: Promise<
                 <input name="url" defaultValue={hook?.url ?? ""} placeholder="https://your-site.com/seasprite-hook" className="input" aria-label="Webhook URL" />
                 <button className="btn btn-ghost btn-sm">{t("api.save")}</button>
               </form>
-              {hook && <p className="break-all text-xs text-navy/72">{t("api.secret")} <code>{hook.secret}</code><br />{t("api.lastDelivery")} {hook.last_sent_at ? `${date(hook.last_sent_at)} (HTTP ${hook.last_status})` : t("api.none")}</p>}
+              {hook && <p className="break-all text-xs text-navy/72">{t("api.secret")} <code>{hook.secret}</code><br />{t("api.lastDelivery")} {hook.last_sent_at ? `${dateTime(hook.last_sent_at)} (HTTP ${hook.last_status})` : t("api.none")}</p>}
+              {hook && (
+                <form action={testWebhook}>
+                  <button className="btn btn-ghost btn-sm">{t("api.sendTest")}</button>
+                </form>
+              )}
+              {test && (
+                <p className={`rounded-lg p-3 text-sm ${testOk ? "bg-kelp/15 text-kelp" : "bg-coral/10 text-coral"}`}>
+                  {testOk ? t("api.testOk", { status: test }) : test === "0" ? t("api.testNoAnswer") : test === "none" ? t("api.testNoHook") : t("api.testFailed", { status: test })}
+                </p>
+              )}
+              {retry && <p className="rounded-lg bg-sun/20 p-3 text-sm">{t("api.retrying", { count: String(retry.skus.length), time: dateTime(retry.next_attempt_at) })}</p>}
             </div>
           </>
         )}

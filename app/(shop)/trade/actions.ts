@@ -8,6 +8,7 @@ import { supabaseAdmin } from "@/lib/supabase";
 import { tradeCatalog } from "@/lib/trade";
 import { tradeOrderable } from "@/lib/stock";
 import { getT } from "@/lib/i18n/server";
+import { sendTestWebhook } from "@/lib/webhooks";
 
 export async function applyForTrade(_: unknown, fd: FormData) {
   const user = await currentUser();
@@ -79,6 +80,14 @@ export async function revokeApiKey(id: string) {
   const { account } = await requireTrade();
   await supabaseAdmin().from("api_keys").update({ revoked_at: new Date().toISOString() }).eq("id", id).eq("account_id", account.id);
   revalidatePath("/trade/api");
+}
+
+/** Send a signed test update to the account's webhook and show what their server answered. */
+export async function testWebhook() {
+  const { account } = await requireTrade();
+  if (account.status !== "approved") return;
+  const res = await sendTestWebhook(account.id);
+  redirect(`/trade/api?test=${res ? res.status : "none"}`);
 }
 
 export async function saveWebhook(fd: FormData) {

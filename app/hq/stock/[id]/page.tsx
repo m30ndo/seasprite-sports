@@ -19,15 +19,15 @@ export default async function HqProduct({ params }: { params: Promise<{ id: stri
     <>
       <HqHeader title={p.name} sub={`${brand?.name ?? ""} · ${units} units on hand`} back="/hq/stock" />
       <main className="hq-main relative space-y-2.5 px-4">
-        <Card className="flex items-center gap-4"><Thumb src={p.image_url} size="size-20" /><p className="text-sm text-white/65">Tap − or + as you count, then Save. Every change is logged in the stock history.</p></Card>
+        <Card className="flex items-center gap-4"><Thumb src={p.image_url} size="size-20" /><p className="text-sm text-ink/65">Tap − or + as you count, then Save. Every change is logged in the stock history.</p></Card>
         {vs.map((v) => (
           <Card key={v.id}>
             <div className="mb-3 flex items-start justify-between gap-3">
-              <div className="min-w-0"><p className="font-bold">{v.title === "Default" ? "Standard" : v.title}</p><p className="font-mono text-xs text-white/50">{v.sku}</p></div>
-              <div className="text-right"><StockPill status={stockStatus(v as never)} /><p className="tnum mt-1 text-xs text-white/50">Trade {gbp(v.trade_pence ?? 0, 2)} · RRP {gbp(v.rrp_pence ?? 0, 2)}</p></div>
+              <div className="min-w-0"><p className="font-bold">{v.title === "Default" ? "Standard" : v.title}</p><p className="font-mono text-xs text-ink/50">{v.sku}</p></div>
+              <div className="text-right"><StockPill status={stockStatus(v as never)} /><p className="tnum mt-1 text-xs text-ink/50">Trade {gbp(v.trade_pence ?? 0, 2)} · RRP {gbp(v.rrp_pence ?? 0, 2)}</p></div>
             </div>
             {v.track_stock ? <Stepper id={v.id} label={v.title} onHand={v.stock_on_hand} due={v.stock_due} />
-              : <p className="rounded-xl bg-white/[.06] px-3 py-2 text-sm text-white/65">Not counted. Change availability in the <Link href={`/admin/products/${p.id}`} className="font-semibold text-surf">full admin</Link>.</p>}
+              : <p className="rounded-xl bg-ink/[.06] px-3 py-2 text-sm text-ink/65">Not counted. Change availability in the <Link href={`/admin/products/${p.id}`} className="font-semibold text-accent">full admin</Link>.</p>}
           </Card>
         ))}
       </main>

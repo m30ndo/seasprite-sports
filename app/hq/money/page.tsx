@@ -26,14 +26,14 @@ export default async function HqMoney() {
       <HqHeader title="Money" sub="Sales, what you're owed, and where your stock value sits" />
       <main className="hq-main relative px-4">
         <div className="grid grid-cols-2 gap-3">
-          <Card><K>Owed to you</K><p className="display mt-2 text-[1.9rem] leading-none"><Count value={owed.outstanding_pence} money /></p><p className="mt-1 text-xs text-white/55">{owed.open_invoices} open invoice{owed.open_invoices === 1 ? "" : "s"}</p></Card>
-          <Card><K>Overdue</K><p className={`display mt-2 text-[1.9rem] leading-none ${owed.overdue_pence ? "text-coral" : ""}`}><Count value={owed.overdue_pence} money /></p><p className="mt-1 text-xs text-white/55">{owed.overdue_invoices} invoice{owed.overdue_invoices === 1 ? "" : "s"}</p></Card>
+          <Card><K>Owed to you</K><p className="display mt-2 text-[1.9rem] leading-none"><Count value={owed.outstanding_pence} money /></p><p className="mt-1 text-xs text-ink/55">{owed.open_invoices} open invoice{owed.open_invoices === 1 ? "" : "s"}</p></Card>
+          <Card><K>Overdue</K><p className={`display mt-2 text-[1.9rem] leading-none ${owed.overdue_pence ? "text-coral" : ""}`}><Count value={owed.overdue_pence} money /></p><p className="mt-1 text-xs text-ink/55">{owed.overdue_invoices} invoice{owed.overdue_invoices === 1 ? "" : "s"}</p></Card>
         </div>
-        <p className="mt-2 px-1 text-xs text-white/55">{conn ? `From Xero (${conn.tenant_name ?? "connected"}).` : <>Xero isn&rsquo;t connected yet. <Link href="/admin/xero" className="font-semibold text-surf">Connect in admin</Link>.</>}</p>
+        <p className="mt-2 px-1 text-xs text-ink/55">{conn ? `From Xero (${conn.tenant_name ?? "connected"}).` : <>Xero isn&rsquo;t connected yet. <Link href="/admin/xero" className="font-semibold text-accent">Connect in admin</Link>.</>}</p>
 
         <Section title="Last 4 weeks">
           <Card>
-            <div className="flex items-end justify-between"><div><K>Total</K><p className="display mt-1 text-3xl"><Count value={total} money /></p></div><p className="text-right text-xs text-white/55">Trade {gbp(trade)}<br />Shop {gbp(total - trade)}</p></div>
+            <div className="flex items-end justify-between"><div><K>Total</K><p className="display mt-1 text-3xl"><Count value={total} money /></p></div><p className="text-right text-xs text-ink/55">Trade {gbp(trade)}<br />Shop {gbp(total - trade)}</p></div>
             <ul className="mt-4 flex h-40 items-end gap-3" aria-label="Sales by week">
               {wk.map((w, i) => (
                 <li key={w.from} className="flex h-full flex-1 flex-col justify-end gap-1 text-center">
@@ -41,11 +41,11 @@ export default async function HqMoney() {
                   <span className="hq-bar flex flex-col overflow-hidden rounded-xl shadow-[0_10px_30px_-10px_rgba(5,177,197,.6)]" style={{ height: `${((w.retail + w.trade) / max) * 100}%`, minHeight: 4, ["--d" as string]: i }}>
                     <span className="bg-[linear-gradient(180deg,#3ad1e0,#05b1c5)]" style={{ flex: w.retail || 0.0001 }} /><span className="bg-[linear-gradient(180deg,#5cb0ff,#0a63c4)]" style={{ flex: w.trade || 0.0001 }} />
                   </span>
-                  <span className="text-[11px] text-white/55">{new Date(w.from).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</span>
+                  <span className="text-[11px] text-ink/55">{new Date(w.from).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</span>
                 </li>
               ))}
             </ul>
-            <p className="mt-3 flex gap-4 text-xs text-white/55"><span className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-[#5cb0ff]" />Trade</span><span className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-[#3ad1e0]" />Shop</span></p>
+            <p className="mt-3 flex gap-4 text-xs text-ink/55"><span className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-[#5cb0ff]" />Trade</span><span className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-[#3ad1e0]" />Shop</span></p>
           </Card>
         </Section>
 
@@ -54,7 +54,7 @@ export default async function HqMoney() {
             {brands.map(([b, v], i) => (
               <div key={b}>
                 <div className="flex justify-between text-sm"><span className="font-semibold">{b}</span><span className="tnum">{gbp(v)}</span></div>
-                <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/[.07]"><div className="hq-barx h-full rounded-full bg-[linear-gradient(90deg,#0a63c4,#3ad1e0)] shadow-[0_0_12px_rgba(58,209,224,.5)]" style={{ width: `${(v / bmax) * 100}%`, ["--d" as string]: i }} /></div>
+                <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-ink/[.07]"><div className="hq-barx h-full rounded-full bg-[linear-gradient(90deg,#0a63c4,#3ad1e0)] shadow-[0_0_12px_rgba(58,209,224,.5)]" style={{ width: `${(v / bmax) * 100}%`, ["--d" as string]: i }} /></div>
               </div>
             ))}
           </Card>

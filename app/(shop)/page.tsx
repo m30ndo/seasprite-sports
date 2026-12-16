@@ -58,7 +58,7 @@ export default async function Home() {
           </HeroStagger>
         </div>
 
-        <a href="#favourites" aria-hidden tabIndex={-1} className="hero-rise absolute bottom-28 right-6 hidden flex-col items-center gap-3 [--i:6] md:flex md:right-10"><span className="scroll-cue" /></a>
+        <a href="#brands" aria-hidden tabIndex={-1} className="hero-rise absolute bottom-28 right-6 hidden flex-col items-center gap-3 [--i:6] md:flex md:right-10"><span className="scroll-cue" /></a>
 
         {/* live stock ticker */}
         <div className="relative z-10 border-y border-ink/10 bg-page/70 backdrop-blur">
@@ -79,10 +79,40 @@ export default async function Home() {
         </div>
       </section>
 
+      {/* ───────── BRANDS ───────── */}
+      <section id="brands" className="mx-auto max-w-7xl scroll-mt-24 px-5 pt-24" aria-labelledby="brands-h">
+        <p className="sec-index"><b>01</b><i aria-hidden /><span id="brands-h">{t("home.ourBrands")}</span></p>
+        <StaggerGrid className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {brands.map((b, i) => {
+            const pic = tilePic(b);
+            return (
+              <StaggerItem key={b.id} className={i === 0 ? "sm:col-span-2 lg:row-span-2" : ""}>
+                <Link href={`/brands/${b.slug}`} className={`brand-tile group flex h-full flex-col justify-between p-7 ${i === 0 ? "min-h-[22rem] lg:min-h-[32rem] lg:p-10" : ""}`}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {pic ? <img src={pic} alt="" loading="lazy" className="bt-bg" /> : <span aria-hidden className="grid-lines absolute inset-0 -z-[1] [mask-image:radial-gradient(90%_90%_at_100%_0%,#000,transparent)]" />}
+                  <div className="flex items-start justify-between gap-4">
+                    {b.logo_url?.startsWith("http")
+                      // eslint-disable-next-line @next/next/no-img-element
+                      ? <span className={`bt-logo ${i === 0 ? "max-w-[60%]" : "max-w-[70%]"}`}><img src={b.logo_url} alt="" loading="lazy" className={i === 0 ? "max-h-14" : "max-h-8"} /></span>
+                      : <span />}
+                    <span className="bt-arrow grid size-11 shrink-0 place-items-center rounded-full bg-white/10 backdrop-blur"><ArrowUpRight className="size-5" aria-hidden /></span>
+                  </div>
+                  <div className="mt-10">
+                    <h3 className={`display-i ${i === 0 ? "text-6xl md:text-8xl" : "text-4xl"}`}>{b.name}</h3>
+                    {brandTagline(t.locale, b.slug, b.tagline) && <p className="mt-2 max-w-sm text-sm text-white/75">{brandTagline(t.locale, b.slug, b.tagline)}</p>}
+                    <p className="mt-4 text-xs font-bold uppercase tracking-[.2em] text-surf">{t("home.productCount", { n: b.productCount })}</p>
+                  </div>
+                </Link>
+              </StaggerItem>
+            );
+          })}
+        </StaggerGrid>
+      </section>
+
       {/* ───────── FAVOURITES ───────── */}
-      <section id="favourites" className="mx-auto max-w-7xl scroll-mt-24 px-5 pt-24">
+      <section id="favourites" className="mx-auto max-w-7xl scroll-mt-24 px-5 pt-32">
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <div><p className="sec-index"><b>01</b><i aria-hidden />{t("home.inShop")}</p><WordsReveal text={t("home.favourites")} className="display-i mt-4 text-[clamp(3.5rem,8vw,7.5rem)] text-ink" /></div>
+          <div><p className="sec-index"><b>02</b><i aria-hidden />{t("home.inShop")}</p><WordsReveal text={t("home.favourites")} className="display-i mt-4 text-[clamp(3.5rem,8vw,7.5rem)] text-ink" /></div>
           <Link href="/search" className="btn btn-ghost">{t("home.browseAll")}</Link>
         </div>
         <StaggerGrid className="mt-12 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-10 lg:grid-cols-4">
@@ -92,7 +122,7 @@ export default async function Home() {
 
       {/* ───────── TRADE + REPAIR ───────── */}
       <section className="mx-auto mt-32 max-w-7xl px-5">
-        <p className="sec-index mb-8"><b>02</b><i aria-hidden />{t("header.trade")}</p>
+        <p className="sec-index mb-8"><b>03</b><i aria-hidden />{t("header.trade")}</p>
       </section>
       <section className="mx-auto grid max-w-7xl gap-5 px-5 lg:grid-cols-12">
         <Spotlight theme="dark" className="noise relative overflow-hidden rounded-[30px] bg-[radial-gradient(120%_120%_at_0%_0%,#0a4f96_0%,#03203e_55%,#021426_100%)] p-8 ring-1 ring-ink/10 md:p-14 lg:col-span-8">
@@ -127,37 +157,6 @@ export default async function Home() {
           </div>
         </Reveal>
       </section>
-
-      {/* ───────── BRANDS ───────── */}
-      <section className="mx-auto max-w-7xl px-5 pt-32" aria-labelledby="brands-h">
-        <p className="sec-index"><b>03</b><i aria-hidden /><span id="brands-h">{t("home.ourBrands")}</span></p>
-        <StaggerGrid className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {brands.map((b, i) => {
-            const pic = tilePic(b);
-            return (
-              <StaggerItem key={b.id} className={i === 0 ? "sm:col-span-2 lg:row-span-2" : ""}>
-                <Link href={`/brands/${b.slug}`} className={`brand-tile group flex h-full flex-col justify-between p-7 ${i === 0 ? "min-h-[22rem] lg:min-h-[32rem] lg:p-10" : ""}`}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {pic ? <img src={pic} alt="" loading="lazy" className="bt-bg" /> : <span aria-hidden className="grid-lines absolute inset-0 -z-[1] [mask-image:radial-gradient(90%_90%_at_100%_0%,#000,transparent)]" />}
-                  <div className="flex items-start justify-between gap-4">
-                    {b.logo_url?.startsWith("http")
-                      // eslint-disable-next-line @next/next/no-img-element
-                      ? <span className={`bt-logo ${i === 0 ? "max-w-[60%]" : "max-w-[70%]"}`}><img src={b.logo_url} alt="" loading="lazy" className={i === 0 ? "max-h-14" : "max-h-8"} /></span>
-                      : <span />}
-                    <span className="bt-arrow grid size-11 shrink-0 place-items-center rounded-full bg-white/10 backdrop-blur"><ArrowUpRight className="size-5" aria-hidden /></span>
-                  </div>
-                  <div className="mt-10">
-                    <h3 className={`display-i ${i === 0 ? "text-6xl md:text-8xl" : "text-4xl"}`}>{b.name}</h3>
-                    {brandTagline(t.locale, b.slug, b.tagline) && <p className="mt-2 max-w-sm text-sm text-white/75">{brandTagline(t.locale, b.slug, b.tagline)}</p>}
-                    <p className="mt-4 text-xs font-bold uppercase tracking-[.2em] text-surf">{t("home.productCount", { n: b.productCount })}</p>
-                  </div>
-                </Link>
-              </StaggerItem>
-            );
-          })}
-        </StaggerGrid>
-      </section>
-
     </>
   );
 }

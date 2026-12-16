@@ -17,7 +17,7 @@ export default async function TradeAccountPage({ params }: { params: Promise<{ i
     sb.from("api_keys").select("id, name, prefix, last_used_at, revoked_at, created_at").eq("account_id", id).order("created_at", { ascending: false }),
     sb.from("orders").select("id, number, status, total_pence, created_at").eq("account_id", id).order("created_at", { ascending: false }).limit(10),
     sb.from("activities").select("id, kind, body, created_at").eq("account_id", id).order("created_at", { ascending: false }).limit(30),
-    sb.from("webhooks").select("url, last_status, last_sent_at").eq("account_id", id).maybeSingle(),
+    sb.from("webhooks").select("url, last_status, last_sent_at, failing_since, retry:webhook_deliveries(skus, status)").eq("account_id", id).maybeSingle(),
   ]);
   if (!a) notFound();
   const emails = new Map<string, string>();
@@ -74,6 +74,10 @@ export default async function TradeAccountPage({ params }: { params: Promise<{ i
               <li key={k.id} className="flex justify-between gap-2"><span>{k.name} <span className="text-xs text-navy/70">{k.prefix}… · {k.revoked_at ? "revoked" : k.last_used_at ? `used ${dateTime(k.last_used_at)}` : "unused"}</span></span>{!k.revoked_at && <form action={revokeKeyAdmin.bind(null, a.id, k.id)}><button className="text-xs text-coral">Revoke</button></form>}</li>
             ))}{!keys?.length && <li className="text-navy/70">The customer creates keys in their portal.</li>}</ul>
             {hook && <p className="mt-2 break-all text-xs text-navy/70">Webhook: {hook.url} {hook.last_sent_at && `(last HTTP ${hook.last_status})`}</p>}
+            {hook?.failing_since && (() => {
+              const waiting = (hook.retry as { skus: string[]; status: string }[] | null)?.find((r) => r.status === "pending");
+              return <p className="mt-1 text-xs font-semibold text-coral">Their server hasn&apos;t accepted stock updates since {dateTime(hook.failing_since)}.{waiting ? ` ${waiting.skus.length} product line(s) waiting to resend.` : " We've stopped resending; they'll catch up next time they check the feed."}</p>;
+            })()}
           </div>
           <div className="card p-5">
             <p className="flex items-center gap-2 font-bold"><Receipt className="size-4 text-ocean" aria-hidden />Orders</p>

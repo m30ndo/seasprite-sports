@@ -397,9 +397,22 @@ html { scroll-behavior: smooth; }
 .menu-sea .glow { position: absolute; border-radius: 999px; filter: blur(80px); will-change: transform; }
 .menu-sea .glow:nth-child(1) { width: 30rem; height: 30rem; right: -8rem; top: -10rem; background: #004f9f; opacity: .22; animation: aur2 20s ease-in-out infinite alternate; }
 .menu-sea .glow:nth-child(2) { width: 24rem; height: 24rem; left: -8rem; bottom: 4rem; background: #05b1c5; opacity: .16; animation: aur1 24s ease-in-out infinite alternate; }
-/* Same three layers, colours and height as the footer wave in app/(shop)/layout.tsx */
-.menu-sea .waves { position: absolute; left: 0; right: 0; bottom: 0; height: 3.5rem; overflow: hidden; }
-@media (min-width: 768px) { .menu-sea .waves { height: 6rem; } }
 [data-theme="dark"] .menu-sea .glow:nth-child(1) { opacity: .35; }
 [data-theme="dark"] .menu-sea .glow:nth-child(2) { opacity: .2; }
 @media (prefers-reduced-motion: reduce) { .menu-sea .glow { animation: none; } }
+
+/* Surf waves: rolling waves with riders on them (components/surf-waves.tsx). --u is one wave unit; the waves are 96 units tall. */
+.surf { --u: calc(3.5rem / 96); height: calc(96 * var(--u)); overflow-x: clip; overflow-y: visible; pointer-events: none; }
+.surf-layer { position: absolute; bottom: 0; left: 0; width: 1680px; }
+@media (min-width: 768px) { .surf { --u: 1px; } .surf-layer { width: max(2880px, 200%); } }
+.surf-rider { position: absolute; bottom: calc(42 * var(--u)); width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); margin-left: calc(var(--w) * var(--u) / -2);
+  background: var(--color-ocean); -webkit-mask: var(--img) center bottom / contain no-repeat; mask: var(--img) center bottom / contain no-repeat;
+  transform-origin: 50% 100%; animation: surf-ride 11s infinite; }
+/* Follows the curve of the wave: crest, down the back, dip, up the face. The easings are the wave's own parabolas. */
+@keyframes surf-ride {
+  0%, 100% { translate: 0 calc(-18 * var(--u)); rotate: 0deg; animation-timing-function: cubic-bezier(.33,0,.67,.33); }
+  25% { translate: 0 0; rotate: -9deg; animation-timing-function: cubic-bezier(.33,.67,.67,1); }
+  50% { translate: 0 calc(18 * var(--u)); rotate: 0deg; animation-timing-function: cubic-bezier(.33,0,.67,.33); }
+  75% { translate: 0 0; rotate: 9deg; animation-timing-function: cubic-bezier(.33,.67,.67,1); }
+}
+@media (prefers-reduced-motion: reduce) { .surf-rider { animation-play-state: paused; } }

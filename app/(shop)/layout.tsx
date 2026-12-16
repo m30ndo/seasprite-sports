@@ -40,25 +40,6 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
       <HeaderShell>
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-5 py-3 lg:gap-6">
           <Link href="/" className="shrink-0 text-[1.85rem] sm:text-[1.9rem]" aria-label="Seasprite home"><span className="logo-shine relative inline-block"><Wordmark className="text-ocean! [[data-theme=dark]_&]:text-white!" /><span aria-hidden className="logo-shine-sweep" /></span></Link>
-          <nav aria-label={t("footer.shop")} className="hidden xl:block">
-            <ul className="brand-nav flex items-center">
-              {nav.filter((b) => b.count > 0).map((b) => (
-                <li key={b.id}>
-                  <Link href={`/brands/${b.slug}`} className="nav-top block whitespace-nowrap">{b.name}</Link>
-                  {b.collections.length > 1 && (
-                    <div className="brand-drop">
-                      <ul className="brand-drop-panel">
-                        <li><Link href={`/brands/${b.slug}`} className="flex items-center justify-between gap-6 rounded-xl px-3.5 py-2.5 text-sm font-bold text-ink hover:bg-accent/10 hover:text-accent">{t("brand.all")} <span className="tnum text-xs text-ink/50">{b.count}</span></Link></li>
-                        {b.collections.filter((c) => c.count > 0).map((c) => (
-                          <li key={c.slug}><Link href={`/brands/${b.slug}?c=${c.slug}`} className="flex items-center justify-between gap-6 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-ink/80 hover:bg-accent/10 hover:text-accent">{c.name} <span className="tnum text-xs text-ink/50">{c.count}</span></Link></li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </nav>
           <div className="ml-auto flex items-center gap-0.5 text-sm font-semibold sm:gap-1">
             <form action="/search" className="relative hidden 2xl:block">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ink/65" aria-hidden />

@@ -142,7 +142,7 @@ export default async function Home() {
                   <div className="flex items-start justify-between gap-4">
                     {b.logo_url?.startsWith("http")
                       // eslint-disable-next-line @next/next/no-img-element
-                      ? <img src={b.logo_url} alt="" loading="lazy" className={`bt-logo w-auto object-contain object-left ${i === 0 ? "max-h-16 max-w-[60%]" : "max-h-10 max-w-[70%]"}`} />
+                      ? <span className={`bt-logo ${i === 0 ? "max-w-[60%]" : "max-w-[70%]"}`}><img src={b.logo_url} alt="" loading="lazy" className={i === 0 ? "max-h-14" : "max-h-8"} /></span>
                       : <span />}
                     <span className="bt-arrow grid size-11 shrink-0 place-items-center rounded-full bg-white/10 backdrop-blur"><ArrowUpRight className="size-5" aria-hidden /></span>
                   </div>

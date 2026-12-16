@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { supabaseAdmin } from "@/lib/supabase";
+import { requireSection } from "@/lib/auth";
 import { date, money } from "@/lib/format";
 import { OrderPill, Stat } from "@/components/ui";
 import { Activity, ArrowRight, Boxes, Calculator, CalendarClock, Plus, PoundSterling, TriangleAlert } from "lucide-react";
 import { receivables } from "@/lib/xero/sync";
 
 export default async function Overview() {
+  await requireSection("overview");
   const sb = supabaseAdmin();
   const [{ data: variants }, { data: orders }, { data: pending }, { count: apiCalls }] = await Promise.all([
     sb.from("variants").select("id, sku, title, track_stock, stock_on_hand, stock_due, trade_pence, rrp_pence, product:products(name, id, brand:brands(name))").eq("active", true),

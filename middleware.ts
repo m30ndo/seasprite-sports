@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { canSee, homeFor, isExpired, sectionForPath, type StaffAccess } from "./lib/access";
 
 const GATE_COOKIE = "ss_preview";
 
@@ -12,9 +13,11 @@ async function gateToken(password: string) {
 export async function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
 
-  // Private preview: when PREVIEW_PASSWORD is set, the whole site (not the API, which uses keys) needs the password.
+  // Private preview: when PREVIEW_PASSWORD is set, the whole site needs the password. Not the API (it uses keys),
+  // and not the back office or HQ app, which have their own logins (so a demo login works on its own).
+  const backOffice = path === "/admin" || path.startsWith("/admin/") || path === "/hq" || path.startsWith("/hq/");
   const pw = process.env.PREVIEW_PASSWORD;
-  if (pw && !path.startsWith("/api/") && path !== "/preview") {
+  if (pw && !backOffice && !path.startsWith("/api/") && path !== "/preview") {
     if (request.cookies.get(GATE_COOKIE)?.value !== (await gateToken(pw))) {
       const to = request.nextUrl.clone();
       to.pathname = "/preview";
@@ -37,7 +40,29 @@ export async function middleware(request: NextRequest) {
       },
     },
   });
-  await supabase.auth.getUser(); // refreshes the session cookie
+  const { data: { user } } = await supabase.auth.getUser(); // also refreshes the session cookie
+
+  // Back office: each login only gets the sections ticked for it on Admin > Team logins.
+  const section = sectionForPath(path);
+  if (user && section && (backOffice || path.startsWith("/api/xero"))) {
+    const { data: staff } = await supabase.from("staff").select("role, sections, active, expires_at").eq("user_id", user.id).maybeSingle();
+    if (staff) {
+      const access = staff as StaffAccess;
+      const go = (to: string) => {
+        const url = request.nextUrl.clone();
+        const [p, q] = to.split("?");
+        url.pathname = p; url.search = q ? `?${q}` : "";
+        const res = NextResponse.redirect(url);
+        response.cookies.getAll().forEach((c) => res.cookies.set(c));
+        return res;
+      };
+      if (isExpired(access)) return go("/admin/login?error=expired");
+      if (!canSee(access, section)) {
+        const home = homeFor(access);
+        return go(home.split("?")[0] === path ? "/admin/login?error=no-access" : home);
+      }
+    }
+  }
   return response;
 }
 

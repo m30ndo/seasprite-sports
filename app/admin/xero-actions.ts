@@ -1,7 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireStaff } from "@/lib/auth";
+import { requireEdit } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase";
 import { xero, getConnection } from "@/lib/xero/client";
 import { enqueue, processQueue, xeroSettings } from "@/lib/xero/sync";
@@ -9,13 +9,13 @@ import { enqueue, processQueue, xeroSettings } from "@/lib/xero/sync";
 const done = (q = "") => { revalidatePath("/admin/xero"); redirect(`/admin/xero${q}`); };
 
 export async function syncNow() {
-  await requireStaff();
+  await requireEdit("xero");
   const r = await processQueue();
   done(`?ran=${encodeURIComponent(JSON.stringify(r))}`);
 }
 
 export async function sendAll(kind: "item" | "contact" | "invoice", fd: FormData) {
-  await requireStaff();
+  await requireEdit("xero");
   const sb = supabaseAdmin();
   let ids: string[] = [];
   if (kind === "item") ids = ((await sb.from("variants").select("id").eq("active", true)).data ?? []).map((r) => r.id);
@@ -29,19 +29,19 @@ export async function sendAll(kind: "item" | "contact" | "invoice", fd: FormData
 }
 
 export async function retryJob(id: number) {
-  await requireStaff();
+  await requireEdit("xero");
   await supabaseAdmin().from("xero_queue").update({ status: "pending", run_after: new Date().toISOString() }).eq("id", id);
   done();
 }
 
 export async function retryErrors() {
-  await requireStaff();
+  await requireEdit("xero");
   await supabaseAdmin().from("xero_queue").update({ status: "pending", run_after: new Date().toISOString() }).eq("status", "error");
   done();
 }
 
 export async function saveXeroSettings(fd: FormData) {
-  await requireStaff();
+  await requireEdit("xero");
   const cur = await xeroSettings();
   const s = (k: string) => String(fd.get(k) ?? "").trim();
   await supabaseAdmin().from("settings").upsert({ key: "xero", value: {
@@ -55,7 +55,7 @@ export async function saveXeroSettings(fd: FormData) {
 }
 
 export async function disconnectXero() {
-  await requireStaff();
+  await requireEdit("xero");
   const conn = await getConnection();
   if (conn) {
     try {

@@ -68,8 +68,9 @@ export function MobileMenu({ brands, contact, extras }: { brands: NavBrand[]; co
                 <div aria-hidden className="menu-sea">
                   <span className="glow" /><span className="glow" />
                   <div className="waves">
-                    <svg className="wave-layer [--d:20s]" viewBox="0 0 2880 96" preserveAspectRatio="none"><path fill="#05b1c5" opacity=".12" d="M0 40 Q180 4 360 40 T720 40 T1080 40 T1440 40 T1800 40 T2160 40 T2520 40 T2880 40 V96 H0 Z" /></svg>
-                    <svg className="wave-layer [--d:13s] [animation-direction:reverse]" viewBox="0 0 2880 96" preserveAspectRatio="none"><path fill="#004f9f" opacity=".12" d="M0 40 Q180 4 360 40 T720 40 T1080 40 T1440 40 T1800 40 T2160 40 T2520 40 T2880 40 V96 H0 Z" transform="translate(0 22)" /></svg>
+                    <svg className="wave-layer absolute bottom-0 left-0 h-full w-[1680px] md:w-[max(2880px,200%)] [--d:18s]" viewBox="0 0 2880 96" preserveAspectRatio="none"><path fill="#05b1c5" opacity=".45" d="M0 40 Q180 4 360 40 T720 40 T1080 40 T1440 40 T1800 40 T2160 40 T2520 40 T2880 40 V96 H0 Z" transform="translate(0 -14)" /></svg>
+                    <svg className="wave-layer absolute bottom-0 left-0 h-full w-[1680px] md:w-[max(2880px,200%)] [--d:11s] [animation-direction:reverse]" viewBox="0 0 2880 96" preserveAspectRatio="none"><path fill="#05b1c5" d="M0 40 Q180 4 360 40 T720 40 T1080 40 T1440 40 T1800 40 T2160 40 T2520 40 T2880 40 V96 H0 Z" transform="translate(0 6)" /></svg>
+                    <svg className="wave-layer absolute bottom-0 left-0 h-full w-[1680px] md:w-[max(2880px,200%)] [--d:26s]" viewBox="0 0 2880 96" preserveAspectRatio="none"><path fill="#03203e" d="M0 40 Q180 4 360 40 T720 40 T1080 40 T1440 40 T1800 40 T2160 40 T2520 40 T2880 40 V96 H0 Z" transform="translate(0 30)" /></svg>
                   </div>
                 </div>
                 <div className="relative z-[1] flex h-full flex-col overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)]">
@@ -82,7 +83,7 @@ export function MobileMenu({ brands, contact, extras }: { brands: NavBrand[]; co
                 </div></div>
 
                 {wide ? (
-                <m.div variants={list} initial="hidden" animate="show" className="mx-auto grid w-full max-w-7xl flex-1 grid-cols-12 gap-10 px-5 py-10">
+                <m.div variants={list} initial="hidden" animate="show" className="mx-auto grid w-full max-w-7xl flex-1 grid-cols-12 gap-10 px-5 pb-32 pt-10">
                   <div className="col-span-4 flex flex-col gap-6">
                     <m.form variants={item} action="/search" className="relative">
                       <Search className="pointer-events-none absolute left-4 top-1/2 z-10 size-5 -translate-y-1/2 text-navy/65" aria-hidden />
@@ -129,7 +130,7 @@ export function MobileMenu({ brands, contact, extras }: { brands: NavBrand[]; co
                   </div>
                 </m.div>
                 ) : (
-                <m.div variants={list} initial="hidden" animate="show" className="mx-auto flex w-full max-w-2xl flex-col gap-7 px-5 pb-10 pt-5">
+                <m.div variants={list} initial="hidden" animate="show" className="mx-auto flex w-full max-w-2xl flex-col gap-7 px-5 pb-24 pt-5">
                   <m.form variants={item} action="/search" className="relative">
                     <Search className="pointer-events-none absolute left-4 top-1/2 z-10 size-4 -translate-y-1/2 text-navy/65" aria-hidden />
                     <input name="q" placeholder={t("header.searchPlaceholder")} aria-label={t("header.search")} className="w-full rounded-2xl border border-line bg-panel/75 backdrop-blur-md py-3.5 pl-11 pr-4 text-navy outline-none placeholder:text-navy/65 focus:ring-2 focus:ring-accent" />

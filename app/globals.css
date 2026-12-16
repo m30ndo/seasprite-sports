@@ -416,3 +416,10 @@ html { scroll-behavior: smooth; }
   75% { translate: 0 0; rotate: 9deg; animation-timing-function: cubic-bezier(.33,.67,.67,1); }
 }
 @media (prefers-reduced-motion: reduce) { .surf-rider { animation-play-state: paused; } }
+
+/* Footer keyhole: small cyan staff-login link beside the copyright, with a soft pulse */
+.keyhole { position: relative; opacity: .75; transition: opacity .2s, transform .2s, color .2s; }
+.keyhole::after { content: ""; position: absolute; inset: 0; border-radius: 999px; box-shadow: 0 0 0 0 rgba(5,177,197,.55); animation: keyhole-pulse 3.2s ease-out infinite; }
+.keyhole:hover, .keyhole:focus-visible { opacity: 1; color: #fff; transform: scale(1.12); }
+@keyframes keyhole-pulse { 0% { box-shadow: 0 0 0 0 rgba(5,177,197,.55); } 70%, 100% { box-shadow: 0 0 0 9px rgba(5,177,197,0); } }
+@media (prefers-reduced-motion: reduce) { .keyhole::after { animation: none; } }

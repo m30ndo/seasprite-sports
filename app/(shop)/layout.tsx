@@ -12,7 +12,7 @@ import { MobileMenu } from "@/components/mobile-menu";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { THEME_COOKIE } from "@/lib/theme";
 import { cookies } from "next/headers";
-import { BadgePoundSterling, BriefcaseBusiness, CircleUserRound, Mail, MapPin, MessagesSquare, Phone, Search, Truck } from "lucide-react";
+import { BadgePoundSterling, BriefcaseBusiness, CircleUserRound, LockKeyhole, Mail, MapPin, MessagesSquare, Phone, Search, Truck } from "lucide-react";
 import { I18nProvider } from "@/lib/i18n/client";
 import { MESSAGES } from "@/lib/i18n";
 import { getT } from "@/lib/i18n/server";
@@ -92,7 +92,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
           </div>
         </div>
         <div className="mx-auto max-w-7xl px-5 pb-6"><div aria-hidden className="footer-mark pointer-events-none aspect-[var(--logo-ar)] w-full select-none" style={{ ["--logo-ar" as string]: LOGO_VIEWBOX.split(" ").slice(2).join(" / ") }} /></div>
-        <div className="border-t border-ink/10"><div className="mx-auto flex max-w-7xl flex-col items-center gap-2 px-5 py-5 text-center text-xs text-ink/65 md:flex-row md:justify-between md:text-left"><p>© {new Date().getFullYear()} Seasprite Ltd</p><p>Design &amp; Build by <a href="https://www.distinktivedesign.co.uk" target="_blank" rel="noopener" className="font-semibold text-ink/80 underline-offset-4 hover:text-surf hover:underline">Distinktive Design</a></p></div></div>
+        <div className="border-t border-ink/10"><div className="mx-auto flex max-w-7xl flex-col items-center gap-2 px-5 py-5 text-center text-xs text-ink/65 md:flex-row md:justify-between md:text-left"><p className="flex items-center gap-2"><Link href="/admin" aria-label="Staff login" title="Staff login" className="keyhole grid size-6 place-items-center rounded-full text-surf"><LockKeyhole className="size-3.5" aria-hidden /></Link>© {new Date().getFullYear()} Seasprite Ltd</p><p>Design &amp; Build by <a href="https://www.distinktivedesign.co.uk" target="_blank" rel="noopener" className="font-semibold text-ink/80 underline-offset-4 hover:text-surf hover:underline">Distinktive Design</a></p></div></div>
       </footer>
     </div>
     </MotionProvider>

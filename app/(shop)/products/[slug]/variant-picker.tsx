@@ -8,7 +8,7 @@ import { retailBuyable, type StockStatus } from "@/lib/stock";
 import { useT } from "@/lib/i18n/client";
 import type { MessageKey } from "@/lib/i18n/translate";
 
-type V = { id: string; sku: string; title: string; options: Record<string, string>; rrp_pence: number | null; status: StockStatus; due: string | null; trade_pence?: number | null };
+type V = { id: string; sku: string; title: string; options: Record<string, string>; rrp_pence: number | null; was_pence?: number | null; status: StockStatus; due: string | null; trade_pence?: number | null };
 
 export function VariantPicker({ product, variants }: { product: { name: string; slug: string; optionNames: string[]; specialOrder: boolean }; variants: V[] }) {
   const cart = useCart();
@@ -55,7 +55,15 @@ export function VariantPicker({ product, variants }: { product: { name: string; 
           </div>
         );
       })() : (
-        <p className="tnum display text-4xl normal-case!">{current ? (current.rrp_pence === null ? t("common.callForPrice") : money(current.rrp_pence)) : t("product.chooseOptions")}</p>
+        <div>
+          <p className="tnum display text-4xl normal-case!">{current ? (current.rrp_pence === null ? t("common.callForPrice") : money(current.rrp_pence)) : t("product.chooseOptions")}</p>
+          {current && current.rrp_pence !== null && (current.was_pence ?? 0) > current.rrp_pence && (
+            <p className="tnum mt-2 flex flex-wrap items-center gap-2 text-sm text-ink/70">
+              <s className="decoration-ink/45">{t("common.was", { price: money(current.was_pence!) })}</s>
+              <span className="rounded-full bg-[#d23b30] px-2.5 py-0.5 font-bold text-white">{t("common.save", { price: money(current.was_pence! - current.rrp_pence), pct: String(Math.round(((current.was_pence! - current.rrp_pence) / current.was_pence!) * 100)) })}</span>
+            </p>
+          )}
+        </div>
       )}
       {names.map((n) => (
         <div key={n}>

@@ -8,6 +8,8 @@ import { stockStatus } from "@/lib/stock";
 import { getT } from "@/lib/i18n/server";
 import { categoryName, productDescription } from "@/lib/i18n/content";
 import { ProductArt } from "@/components/art";
+import { ProductDetails } from "@/components/product-details";
+import { productDetails } from "@/lib/product-details";
 import { ArrowRight, BadgePoundSterling, BriefcaseBusiness, ChevronRight, Phone, Truck } from "lucide-react";
 
 export const revalidate = 30;
@@ -23,6 +25,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   if (!p) notFound();
   const t = await getT();
   const description = productDescription(t.locale, p.slug, p.description);
+  const details = productDetails(p.slug);
   // Gallery photos when set (own copies), otherwise the single main photo.
   const photos = (p.images?.length ? p.images : [p.image_url]).filter((u, n, a): u is string => !!u && (u.startsWith("http") || u.startsWith("/")) && a.indexOf(u) === n);
   const trade = await tradePricesForProduct(p.id, p.variants.map((v) => v.id));
@@ -62,6 +65,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           </Link>
         </div>
       </div>
+      {details.length > 0 && (
+        <ProductDetails blocks={details} name={p.name} labels={{ title: t("product.detailsTitle"), specs: t("product.specs"), video: t("product.video") }} />
+      )}
     </div>
   );
 }

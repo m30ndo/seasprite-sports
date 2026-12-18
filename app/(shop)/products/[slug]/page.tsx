@@ -8,6 +8,7 @@ import { stockStatus } from "@/lib/stock";
 import { getT } from "@/lib/i18n/server";
 import { categoryName, productDescription } from "@/lib/i18n/content";
 import { ProductArt } from "@/components/art";
+import { ProductDetails, type DetailBlock } from "@/components/product-details";
 import { ArrowRight, BadgePoundSterling, BriefcaseBusiness, ChevronRight, Phone, Truck } from "lucide-react";
 
 export const revalidate = 30;
@@ -62,6 +63,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           </Link>
         </div>
       </div>
+      {!!p.details?.length && (
+        <ProductDetails blocks={p.details as DetailBlock[]} name={p.name} labels={{ title: t("product.detailsTitle"), specs: t("product.specs"), video: t("product.video") }} />
+      )}
     </div>
   );
 }

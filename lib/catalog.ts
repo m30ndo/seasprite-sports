@@ -10,7 +10,7 @@ export type Variant = StockFields & {
 };
 export type Product = {
   id: string; brand_id: string; category_id: string | null; slug: string; name: string; description: string | null;
-  image_url: string | null; images?: string[] | null; option_names: string[]; status: string; show_retail: boolean; show_trade: boolean;
+  image_url: string | null; images?: string[] | null; details?: unknown[] | null; option_names: string[]; status: string; show_retail: boolean; show_trade: boolean;
   special_order: boolean; clearance: boolean; trade_min_qty: number; trade_notes: string | null; sort: number; updated_at: string;
 };
 export type ProductWithVariants = Product & { variants: Variant[]; brand?: Brand; category?: Category | null };

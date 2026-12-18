@@ -9,6 +9,8 @@ export const fr: Messages = {
     callForPrice: "Prix sur demande",
     from: "À partir de {price}",
     clearance: "Déstockage",
+    was: "Avant {price}",
+    save: "−{pct} %",
     noOrders: "Aucune commande pour l'instant.",
     order: "Commande",
     date: "Date",

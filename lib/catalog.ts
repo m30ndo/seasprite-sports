@@ -6,7 +6,7 @@ export type Brand = { id: string; slug: string; name: string; tagline: string | 
 export type Category = { id: string; brand_id: string; slug: string; name: string; sort: number };
 export type Variant = StockFields & {
   id: string; product_id: string; sku: string; title: string; options: Record<string, string>;
-  rrp_pence: number | null; trade_pence: number | null; dealer_pence: number | null; active: boolean; sort: number; updated_at: string;
+  rrp_pence: number | null; was_pence?: number | null; trade_pence: number | null; dealer_pence: number | null; active: boolean; sort: number; updated_at: string;
 };
 export type Product = {
   id: string; brand_id: string; category_id: string | null; slug: string; name: string; description: string | null;
@@ -25,7 +25,7 @@ function forShop<T extends { variants: Parameters<typeof shownOnShop>[0][] }>(li
 }
 const STOCK_COLS = "active, track_stock, availability, stock_on_hand, stock_due, due_note, due_date";
 
-const PUBLIC_VARIANT = "id, product_id, sku, title, options, rrp_pence, track_stock, availability, stock_on_hand, stock_due, due_note, due_date, active, sort, updated_at";
+const PUBLIC_VARIANT = "id, product_id, sku, title, options, rrp_pence, was_pence, track_stock, availability, stock_on_hand, stock_due, due_note, due_date, active, sort, updated_at";
 
 export async function getBrands() {
   const { data, error } = await supabaseAdmin().from("brands").select("*").eq("active", true).order("sort");
@@ -102,10 +102,13 @@ export function summarise(p: ProductWithVariants) {
   const statuses = vs.map(stockStatus);
   const from = prices.length ? Math.min(...prices) : null;
   const varied = prices.length > 1 && Math.max(...prices) !== from;
+  // Clearance "was" price: the old price of the cheapest line, shown struck through when it is higher.
+  const cheapest = from === null ? undefined : vs.find((v) => v.rrp_pence === from && (v.was_pence ?? 0) > from);
+  const was = cheapest?.was_pence ?? null;
   const status = statuses.includes("in_stock") ? "in_stock" : statuses.includes("low_stock") ? "low_stock"
     : statuses.includes("due_in") ? "due_in" : statuses.includes("special_order") ? "special_order"
     : statuses.includes("on_request") ? "on_request" : "out_of_stock";
-  return { from, varied, status: status as ReturnType<typeof stockStatus> };
+  return { from, was, varied, status: status as ReturnType<typeof stockStatus> };
 }
 
 /** Headline numbers for the home page: variant lines that are in stock right now. */

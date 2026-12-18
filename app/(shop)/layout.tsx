@@ -12,7 +12,7 @@ import { MobileMenu } from "@/components/mobile-menu";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { THEME_COOKIE } from "@/lib/theme";
 import { cookies } from "next/headers";
-import { BadgePoundSterling, BriefcaseBusiness, CircleUserRound, LockKeyhole, Mail, MapPin, MessagesSquare, Phone, Search, Truck } from "lucide-react";
+import { BadgePoundSterling, BriefcaseBusiness, CircleUserRound, LockKeyhole, Mail, MapPin, MessagesSquare, Phone, Search, Tag, Truck } from "lucide-react";
 import { I18nProvider } from "@/lib/i18n/client";
 import { MESSAGES } from "@/lib/i18n";
 import { getT } from "@/lib/i18n/server";
@@ -47,6 +47,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
               <input name="q" placeholder={t("header.search")} className="w-44 rounded-full bg-ink/[.07] py-2.5 pl-10 pr-4 text-ink placeholder:text-ink/65 outline-none ring-1 ring-transparent transition-[width,box-shadow] duration-300 focus:w-72 focus:ring-accent" aria-label={t("header.search")} />
             </form>
             <Link href="/search" className="hidden size-10 place-items-center rounded-full hover:bg-ink/10 sm:grid 2xl:hidden" aria-label={t("header.search")}><Search className="size-5" /></Link>
+            <Link href="/clearance" className="hidden items-center gap-2 rounded-full bg-[#d23b30] px-3.5 py-2 text-white transition hover:bg-[#b8322a] md:inline-flex"><Tag className="size-[16px]" aria-hidden />{t("common.clearance")}</Link>
             <Link href="/trade" className="hidden items-center gap-2 rounded-full px-3 py-2 hover:bg-ink/10 md:inline-flex"><BriefcaseBusiness className="size-[18px]" aria-hidden />{t("header.trade")}</Link>
             <Link href="/account" className="hidden size-10 place-items-center rounded-full hover:bg-ink/10 sm:grid" aria-label={t("header.account")}><CircleUserRound className="size-5" aria-hidden /></Link>
             <CartButton label={t("header.basket")} />
@@ -71,6 +72,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
             <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 md:grid-cols-1">
               {brands.map((b) => <li key={b.id}><Link href={`/brands/${b.slug}`} className="link-u hover:text-ink">{b.name}</Link></li>)}
               <li><Link href="/build-repair" className="link-u hover:text-ink">Build & repair</Link></li>
+              <li><Link href="/clearance" className="link-u hover:text-ink">{t("common.clearance")}</Link></li>
             </ul>
           </div>
           <div className="text-sm md:col-span-2">

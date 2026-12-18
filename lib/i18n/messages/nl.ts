@@ -9,6 +9,8 @@ export const nl: Messages = {
     callForPrice: "Prijs op aanvraag",
     from: "Vanaf {price}",
     clearance: "Uitverkoop",
+    was: "Was {price}",
+    save: "{pct}% korting",
     noOrders: "Nog geen bestellingen.",
     order: "Bestelling",
     date: "Datum",

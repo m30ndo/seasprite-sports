@@ -9,6 +9,8 @@ export const en = {
     callForPrice: "Call for price",
     from: "From {price}",
     clearance: "Clearance",
+    was: "Was {price}",
+    save: "Save {pct}%",
     noOrders: "No orders yet.",
     order: "Order",
     date: "Date",

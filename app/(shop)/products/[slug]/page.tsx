@@ -30,7 +30,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const photos = (p.images?.length ? p.images : [p.image_url]).filter((u, n, a): u is string => !!u && (u.startsWith("http") || u.startsWith("/")) && a.indexOf(u) === n);
   const trade = await tradePricesForProduct(p.id, p.variants.map((v) => v.id));
   const variants = p.variants.map((v) => ({
-    id: v.id, sku: v.sku, title: v.title, options: v.options, rrp_pence: v.rrp_pence, status: stockStatus(v),
+    id: v.id, sku: v.sku, title: v.title, options: v.options, rrp_pence: v.rrp_pence, was_pence: v.was_pence ?? null, status: stockStatus(v),
     trade_pence: trade ? trade[v.id] ?? null : undefined,
     due: v.due_date ?? v.due_note,
   }));

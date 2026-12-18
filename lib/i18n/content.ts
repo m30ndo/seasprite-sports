@@ -7,6 +7,7 @@ type Table = Partial<Record<Exclude<Locale, "en">, Record<string, string>>>;
 
 const categories: Table = {
   fr: {
+    "foil-boards": "Planches de foil", "windsurf-boards": "Planches de windsurf",
     "3mm-wetsuit-boots": "Chaussons néoprène 3 mm", "3mm-wetsuit-shoes": "Chaussures néoprène 3 mm", "6mm-wetsuit-boots": "Chaussons néoprène 6 mm",
     accessories: "Accessoires", bags: "Sacs", bases: "Pieds de mât", "board-building": "Construction de planches", "boom-parts": "Pièces de wishbone",
     booms: "Wishbones", "build-and-repair": "Construction et réparation", clothing: "Vêtements", extensions: "Rallonges", "harness-lines": "Bouts de harnais",
@@ -14,6 +15,7 @@ const categories: Table = {
     scooters: "Scooters sous-marins", "batteries-charging": "Batteries et charge", mounts: "Supports et fixations", "spare-parts": "Pièces détachées",
   },
   de: {
+    "foil-boards": "Foilboards", "windsurf-boards": "Windsurfboards",
     "3mm-wetsuit-boots": "3-mm-Neoprenschuhe (hoch)", "3mm-wetsuit-shoes": "3-mm-Neoprenschuhe", "6mm-wetsuit-boots": "6-mm-Neoprenschuhe (hoch)",
     accessories: "Zubehör", bags: "Taschen", bases: "Mastfüße", "board-building": "Boardbau", "boom-parts": "Gabelbaumteile",
     booms: "Gabelbäume", "build-and-repair": "Bau & Reparatur", clothing: "Bekleidung", extensions: "Verlängerungen", "harness-lines": "Trapeztampen",
@@ -21,6 +23,7 @@ const categories: Table = {
     scooters: "Unterwasser-Scooter", "batteries-charging": "Akkus und Laden", mounts: "Halterungen", "spare-parts": "Ersatzteile",
   },
   es: {
+    "foil-boards": "Tablas de foil", "windsurf-boards": "Tablas de windsurf",
     "3mm-wetsuit-boots": "Botas de neopreno 3 mm", "3mm-wetsuit-shoes": "Escarpines de neopreno 3 mm", "6mm-wetsuit-boots": "Botas de neopreno 6 mm",
     accessories: "Accesorios", bags: "Bolsas", bases: "Pies de mástil", "board-building": "Construcción de tablas", "boom-parts": "Piezas de botavara",
     booms: "Botavaras", "build-and-repair": "Construcción y reparación", clothing: "Ropa", extensions: "Alargadores", "harness-lines": "Cabos de arnés",
@@ -28,6 +31,7 @@ const categories: Table = {
     scooters: "Scooters submarinos", "batteries-charging": "Baterías y carga", mounts: "Soportes y anclajes", "spare-parts": "Repuestos",
   },
   it: {
+    "foil-boards": "Tavole da foil", "windsurf-boards": "Tavole da windsurf",
     "3mm-wetsuit-boots": "Calzari in neoprene 3 mm", "3mm-wetsuit-shoes": "Scarpette in neoprene 3 mm", "6mm-wetsuit-boots": "Calzari in neoprene 6 mm",
     accessories: "Accessori", bags: "Borse", bases: "Piedi d'albero", "board-building": "Costruzione tavole", "boom-parts": "Ricambi boma",
     booms: "Boma", "build-and-repair": "Costruzione e riparazione", clothing: "Abbigliamento", extensions: "Prolunghe", "harness-lines": "Cime trapezio",
@@ -35,6 +39,7 @@ const categories: Table = {
     scooters: "Scooter subacquei", "batteries-charging": "Batterie e ricarica", mounts: "Supporti e attacchi", "spare-parts": "Ricambi",
   },
   nl: {
+    "foil-boards": "Foilboards", "windsurf-boards": "Windsurfplanken",
     "3mm-wetsuit-boots": "Neopreen laarzen 3 mm", "3mm-wetsuit-shoes": "Neopreen schoenen 3 mm", "6mm-wetsuit-boots": "Neopreen laarzen 6 mm",
     accessories: "Accessoires", bags: "Tassen", bases: "Mastvoeten", "board-building": "Boards bouwen", "boom-parts": "Giek-onderdelen",
     booms: "Gieken", "build-and-repair": "Bouw & reparatie", clothing: "Kleding", extensions: "Verlengers", "harness-lines": "Trapeziumlijnen",

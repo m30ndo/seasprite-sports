@@ -41,7 +41,10 @@ export async function ProductCard({ p, brandName, big = false }: { p: ProductWit
           <p className="eyebrow text-accent">{brand}{p.category ? <span className="text-ink/55"> · {categoryName(t.locale, p.category.slug, p.category.name)}</span> : null}</p>
           <h3 className={`${big ? "display-i text-4xl md:text-6xl" : "text-[.95rem] font-bold leading-snug sm:text-[1.08rem]"} pcard-name text-ink`}>{p.name}</h3>
           <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-2">
-            <span className={`tnum font-bold text-ink ${big ? "text-2xl" : "text-base sm:text-lg"}`}>{s.from === null ? <span className="text-base font-semibold text-navy/72">{t("common.callForPrice")}</span> : s.varied ? t("common.from", { price: money(s.from) }) : money(s.from)}</span>
+            <span className={`tnum font-bold ${s.was ? "text-[#d23b30] [[data-theme=dark]_&]:text-[#ff7a6e]" : "text-ink"} ${big ? "text-2xl" : "text-base sm:text-lg"}`}>
+              {s.from === null ? <span className="text-base font-semibold text-navy/72">{t("common.callForPrice")}</span> : s.varied ? t("common.from", { price: money(s.from) }) : money(s.from)}
+              {s.was ? <s className="ml-2 text-[.8em] font-semibold text-ink/55 decoration-ink/45">{money(s.was)}</s> : null}
+            </span>
             <StockPill status={s.status} />
           </div>
         </div>

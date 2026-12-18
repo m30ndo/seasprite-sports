@@ -3022,5 +3022,526 @@
    "type": "text",
    "body": "Part No 309\n\nProduct Details\n\nThe Chinook Sailing 5/8\" Retro Fit Vent w/Slot is easy to install after hull is complete. Comes with a plastic slot style screw.\n\n• Inserted Dimensions: Diameter-1.5cm, Depth-1.1cm\n\n• Durable Plastic\n\n• Proudly made in the USA\n\n• Weight: 4g (.14oz)"
   }
+ ],
+ "chinook-rdg-carbon-boom-125-175-2024-25": [
+  {
+   "type": "text",
+   "body": "The fully articulating standard Pro-1 Head fits both SDM and RDM masts. Easy adjusting 2 pin stainless steel vertical slide collars lock the tailpiece solidly in place, but are easily opened for quick adjustment. \nFeatures:\n• Small diameter grip (THIS BABY IS SKINNY!)\n• New loop-n-go outhaul block for quick and centered sail position\n• Built in excess rope retention\n• Harness line index markings\n• Positive snap-in skinny adapter\nSpecs:\n• Range: 125-175 cm\n• Grip Diameter: 24.5mm\n• Weight: 4.35 lbs"
+  }
+ ],
+ "av-modena-foil-board": [
+  {
+   "type": "specs",
+   "rows": [
+    [
+     "Volume",
+     "93",
+     "102"
+    ],
+    [
+     "Length",
+     "217",
+     "217"
+    ],
+    [
+     "Width",
+     "62",
+     "63,8"
+    ],
+    [
+     "Tail Width",
+     "40,3",
+     "41,2"
+    ],
+    [
+     "Fins",
+     "18",
+     "28"
+    ],
+    [
+     "Weight",
+     "6.6",
+     "6.8"
+    ],
+    [
+     "Bottom shape (Nose to Tail)",
+     "Flat to Vee",
+     "Flat to Vee"
+    ],
+    [
+     "Box",
+     "Power Box",
+     "Power Box"
+    ],
+    [
+     "Valve",
+     "Automatic Goretex",
+     "Automatic Goretex"
+    ],
+    [
+     "Fin Range",
+     "18-26",
+     "20-30"
+    ],
+    [
+     "Sail Range",
+     "3.4/5.7",
+     "4.0/6.2"
+    ],
+    [
+     "N of straps",
+     "3",
+     "3"
+    ],
+    [
+     "Pro Rider Mast Base Setting",
+     "Middle",
+     "Middle"
+    ],
+    [
+     "Main Construction Materials",
+     "Full Sandwich 90\\ Carbo Kevlar",
+     "Full Sandwich 90\\ Carbo Kevlar"
+    ]
+   ],
+   "head": 1
+  }
+ ],
+ "av-nuvolari-foil-freerace-70-2024-used": [
+  {
+   "type": "specs",
+   "rows": [
+    [
+     "Volume",
+     "70",
+     "75"
+    ],
+    [
+     "Length",
+     "210",
+     "210"
+    ],
+    [
+     "Width",
+     "70",
+     "75"
+    ],
+    [
+     "Fins",
+     "18",
+     "28"
+    ],
+    [
+     "Weight",
+     "6.6",
+     "6.8"
+    ],
+    [
+     "Bottom shape (Nose to Tail)",
+     "Vee + Double Conc",
+     "Vee + Double Conc"
+    ],
+    [
+     "Box",
+     "Tuttle Box",
+     "Tuttle Box"
+    ],
+    [
+     "Valve",
+     "Automatic Goretex",
+     "Automatic Goretex"
+    ],
+    [
+     "Fin Range",
+     "Any & Foil",
+     "Any & Foil"
+    ],
+    [
+     "Sail Range",
+     "N/A",
+     "N/A"
+    ],
+    [
+     "N of straps",
+     "4",
+     "4"
+    ],
+    [
+     "Pro Rider Mast Base Setting",
+     "Middle",
+     "Middle"
+    ],
+    [
+     "Main Construction Materials",
+     "Full Sandwich 90\\ Carbo Kevlar",
+     "Full Sandwich 90\\ Carbo Kevlar"
+    ]
+   ],
+   "head": 1
+  }
+ ],
+ "ezzy-wave-2025": [
+  {
+   "type": "specs",
+   "rows": [
+    [
+     "Size",
+     "Luff",
+     "Luff",
+     "Boom",
+     "Battens",
+     "Ezzy Mast",
+     "Weight"
+    ],
+    [
+     "(sq.m.)",
+     "Min (cm)",
+     "Max (cm)",
+     "Min-Max (cm)",
+     "",
+     "Bottom/Top",
+     "Kilograms"
+    ],
+    [
+     "2.8",
+     "325",
+     "329",
+     "127-137",
+     "4",
+     "315/340",
+     "2.30 kg"
+    ],
+    [
+     "3.0",
+     "338",
+     "342",
+     "133-143",
+     "4",
+     "315/340",
+     "2.39 kg"
+    ],
+    [
+     "3.4",
+     "351",
+     "355",
+     "139-149",
+     "4",
+     "340/340",
+     "2.50 kg"
+    ],
+    [
+     "3.7",
+     "364",
+     "368",
+     "145-155",
+     "4",
+     "340/340",
+     "2.61 kg"
+    ],
+    [
+     "4.0",
+     "372",
+     "376",
+     "145-155",
+     "4",
+     "340/370",
+     "2.74 kg"
+    ],
+    [
+     "4.2",
+     "380",
+     "384",
+     "145-155",
+     "4",
+     "370/370",
+     "2.83 kg"
+    ],
+    [
+     "4.5",
+     "389",
+     "393",
+     "150-160",
+     "4",
+     "370/370",
+     "2.89 kg"
+    ],
+    [
+     "4.7",
+     "397",
+     "401",
+     "154-164",
+     "4",
+     "370/400",
+     "2.93 kg"
+    ],
+    [
+     "5.0",
+     "407",
+     "411",
+     "159-169",
+     "4",
+     "370/400",
+     "3.04 kg"
+    ],
+    [
+     "5.2",
+     "415",
+     "419",
+     "163-173",
+     "4",
+     "400/400",
+     "3.15 kg"
+    ],
+    [
+     "5.5",
+     "423",
+     "427",
+     "168-178",
+     "4",
+     "400/430",
+     "3.23 kg"
+    ],
+    [
+     "5.8",
+     "438",
+     "442",
+     "168-178",
+     "5",
+     "430/430",
+     "3.53 kg"
+    ],
+    [
+     "6.3",
+     "454",
+     "458",
+     "178-188",
+     "5",
+     "430/430",
+     "3.71kg"
+    ]
+   ],
+   "head": 1
+  }
+ ],
+ "ezzy-zeta-previous-model": [
+  {
+   "type": "specs",
+   "rows": [
+    [
+     "Size",
+     "Luff",
+     "Boom",
+     "Battens",
+     "Ezzy Mast",
+     "Base",
+     "Weight"
+    ],
+    [
+     "(sq.m.)",
+     "Min-Max (cm)",
+     "Min-Max (cm)",
+     "",
+     "Bottom/Top",
+     "Ext (cm)",
+     "Kilograms"
+    ],
+    [
+     "3.7",
+     "359-362",
+     "139-148",
+     "5",
+     "340/370",
+     "6-8",
+     "2.87"
+    ],
+    [
+     "4.0",
+     "369-370",
+     "143-152",
+     "5",
+     "370/370",
+     "8",
+     "2.98"
+    ],
+    [
+     "4.2",
+     "379-382",
+     "148-157",
+     "5",
+     "370/370",
+     "10-12",
+     "3.05"
+    ],
+    [
+     "4.5",
+     "390-393",
+     "152-161",
+     "5",
+     "370/400",
+     "6-8",
+     "3.17"
+    ],
+    [
+     "4.7",
+     "402-405",
+     "156-165",
+     "5",
+     "370/400",
+     "18-20",
+     "3.24"
+    ],
+    [
+     "5.0",
+     "414-417",
+     "156-166",
+     "5",
+     "400/400",
+     "14-18",
+     "3.33"
+    ],
+    [
+     "5.2",
+     "420-423",
+     "160-170",
+     "5",
+     "400/400",
+     "20-24",
+     "3.46"
+    ],
+    [
+     "5.5",
+     "432-435",
+     "165-175",
+     "5",
+     "400/430",
+     "18-20",
+     "3.56"
+    ],
+    [
+     "5.8",
+     "440-443",
+     "169-179",
+     "5",
+     "430/430",
+     "10-14",
+     "3.64"
+    ],
+    [
+     "6.4",
+     "454-457",
+     "179-189",
+     "5",
+     "430/430",
+     "24-28",
+     "3.84"
+    ],
+    [
+     "6.8",
+     "477-480",
+     "181-190",
+     "5",
+     "460/460",
+     "18-20",
+     "3.99"
+    ]
+   ],
+   "head": 1
+  }
+ ],
+ "ezzy-hoodie-recycled-denim-blue": [
+  {
+   "type": "text",
+   "body": "• 80% Combed Organic Cotton \n• 20% Recycled post-consumer polyester\n• Hooded Neck\n• Kangaroo pouch pockets\nFully recycled materials feature in this warm hoodie, an essential addition to your wardrobe. \nItem Code EH-14"
+  }
+ ],
+ "ezzy-hoodie-recycled-slate-green": [
+  {
+   "type": "text",
+   "body": "• 80% Combed Organic Cotton \n• 20% Recycled post-consumer polyester\n• Hooded Neck\n• Kangaroo pouch pockets\nFully recycled materials feature in this warm hoodie, an essential addition to your wardrobe. \nItem Code EH-18"
+  }
+ ],
+ "ezzy-hoodie-recycled-ash-black": [
+  {
+   "type": "text",
+   "body": "• 80% Combed Organic Cotton \n• 20% Recycled post-consumer polyester\n• Hooded Neck\n• Kangaroo pouch pockets\nFully recycled materials feature in this warm hoodie, an essential addition to your wardrobe. \nItem Code EH-17"
+  }
+ ],
+ "ezzy-hoodie-recycled-sage-green": [
+  {
+   "type": "text",
+   "body": "• 80% Combed Organic Cotton \n• 20% Recycled post-consumer polyester\n• Hooded Neck\n• Kangaroo pouch pockets\nFully recycled materials feature in this warm hoodie, an essential addition to your wardrobe. \nItem Code EH-15"
+  }
+ ],
+ "ezzy-hoodie-recycled-melange-grey": [
+  {
+   "type": "text",
+   "body": "• 80% Combed Organic Cotton \n• 20% Recycled post-consumer polyester\n• Hooded Neck\n• Kangaroo pouch pockets\nFully recycled materials feature in this warm hoodie, an essential addition to your wardrobe. \nItem Code EH-16"
+  }
+ ],
+ "ezzy-organic-tee-aquamarine": [
+  {
+   "type": "text",
+   "body": "• 100% Combed Organic Cotton\nFully recycled materials feature in the Ezzy T-shirts, these are high quality shirts manufactured solely using renewable green energy from wind and solar power.\nItem Code ET-23"
+  }
+ ],
+ "ezzy-organic-tee-denim-blue": [
+  {
+   "type": "text",
+   "body": "• 100% Combed Organic Cotton\nFully recycled materials feature in the Ezzy T-shirts, these are high quality shirts manufactured solely using renewable green energy from wind and solar power.\nItem Code ET-21"
+  }
+ ],
+ "ezzy-organic-tee-sage-green": [
+  {
+   "type": "text",
+   "body": "• 100% Combed Organic Cotton\nFully recycled materials feature in the Ezzy T-shirts, these are high quality shirts manufactured solely using renewable green energy from wind and solar power.\nItem Code ET-22"
+  }
+ ],
+ "ezzy-organic-tee-white": [
+  {
+   "type": "text",
+   "body": "• 100% Combed Organic Cotton\nFully recycled materials feature in the Ezzy T-shirts, these are high quality shirts manufactured solely using renewable green energy from wind and solar power.\nItem Code ET-20"
+  }
+ ],
+ "av-team-tee": [
+  {
+   "type": "text",
+   "body": "Classic Tee Shirt - Team Edition \nQuick dry 100% Cotton \nBlack with Florescent logos\nTees are an Italian fit so if you like less tight fit then go up a size."
+  }
+ ],
+ "av-team-hoodie": [
+  {
+   "type": "text",
+   "body": "Classic Hoody Full Zip \nBlack with Florescent logos"
+  }
+ ],
+ "av-team-cap": [
+  {
+   "type": "text",
+   "body": "One size fits all - rear adjustment \nBlack with Florescent logos"
+  }
+ ],
+ "rrd-powermove-ltd-y30": [
+  {
+   "type": "text",
+   "body": "Features\n• Straight rocker until the mid section and slight double concave configuration to achieve top speeds and blazing acceleration.\n• Round tail with a fair amount of volume to increase early planing and speed.\n• Freestyle-wave outline for carving and riding also in waves."
+  }
+ ],
+ "rrd-powermove-lte-y30": [
+  {
+   "type": "text",
+   "body": "Features\n• Straight rocker until the mid section and slight double concave configuration to achieve top speeds and blazing acceleration.\n• Round tail with a fair amount of volume to increase early planing and speed.\n• Freestyle-wave outline for carving and riding also in waves."
+  }
+ ],
+ "rrd-freestyle-wave-y26-ltd": [
+  {
+   "type": "text",
+   "body": "Features\n• Straight Rocker until the mid section and slight double concave configuration.\n• Short wave outline adding a tail with wingers and pin nose.\n• All the boards come with 3 fin boxes to allow to find the best trim.\n• The 78lts, 84lts, 90 lts and 96 lts are equipped with K4 for RRD 3SW center and SHARK II side while the bigger sizes (104lts and 114 lts) come with a single K4 for RRD 3SW."
+  }
+ ],
+ "rrd-freestyle-wave-y26-lte": [
+  {
+   "type": "text",
+   "body": "Features\n• Straight Rocker until the mid section and slight double concave configuration.\n• Short wave outline adding a tail with wingers and pin nose.\n• All the boards come with 3 fin boxes to allow to find the best trim.\n• The 78lts, 84lts, 90 lts and 96 lts are equipped with K4 for RRD 3SW center and SHARK II side while the bigger sizes (104lts and 114 lts) come with a single K4 for RRD 3SW."
+  }
  ]
 }

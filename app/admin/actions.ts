@@ -119,7 +119,7 @@ export async function saveVariant(productId: string, variantId: string | null, f
   for (const n of product?.option_names ?? []) { const v = str(fd.get(`opt_${n}`)); if (v) options[n] = v; }
   const row = {
     sku: String(fd.get("sku")).trim().toUpperCase(), title: Object.values(options).join(" / ") || "Default", options,
-    rrp_pence: pence(fd.get("rrp")), trade_pence: pence(fd.get("trade")), dealer_pence: pence(fd.get("dealer")),
+    rrp_pence: pence(fd.get("rrp")), was_pence: pence(fd.get("was")), trade_pence: pence(fd.get("trade")), dealer_pence: pence(fd.get("dealer")),
     track_stock: fd.get("track_stock") === "on", availability: String(fd.get("availability") || "in_stock"),
     due_note: str(fd.get("due_note")), active: fd.get("active") === "on",
   };

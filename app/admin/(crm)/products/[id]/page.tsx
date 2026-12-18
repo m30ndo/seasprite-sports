@@ -8,17 +8,18 @@ import { ArrowLeft, Eye, EyeOff, ExternalLink } from "lucide-react";
 import { saveVariant } from "@/app/admin/actions";
 import { ProductForm } from "../product-form";
 
-type V = { id: string; sku: string; title: string; options: Record<string, string>; rrp_pence: number | null; trade_pence: number | null; dealer_pence: number | null; track_stock: boolean; availability: string; stock_on_hand: number; stock_due: number; due_note: string | null; due_date: string | null; active: boolean; sort: number };
+type V = { id: string; sku: string; title: string; options: Record<string, string>; rrp_pence: number | null; was_pence: number | null; trade_pence: number | null; dealer_pence: number | null; track_stock: boolean; availability: string; stock_on_hand: number; stock_due: number; due_note: string | null; due_date: string | null; active: boolean; sort: number };
 const pounds = (p: number | null) => (p === null ? "" : (p / 100).toFixed(2));
 
 function VariantRow({ productId, names, v }: { productId: string; names: string[]; v?: V }) {
   return (
-    <form action={saveVariant.bind(null, productId, v?.id ?? null)} className="grid grid-cols-2 items-end gap-2 border-b border-mist py-3 text-sm xl:grid-cols-[repeat(16,minmax(0,1fr))]">
+    <form action={saveVariant.bind(null, productId, v?.id ?? null)} className="grid grid-cols-2 items-end gap-2 border-b border-mist py-3 text-sm xl:grid-cols-[repeat(17,minmax(0,1fr))]">
       {names.map((n) => <div key={n} className="xl:col-span-2"><label className="label">{n}</label><input name={`opt_${n}`} defaultValue={v?.options[n]} className="input py-1!" /></div>)}
       <div className="xl:col-span-2"><label className="label">SKU</label><input name="sku" defaultValue={v?.sku} required className="input py-1!" /></div>
       <div><label className="label">Dealer £</label><input name="dealer" defaultValue={pounds(v?.dealer_pence ?? null)} className="input px-1.5! py-1!" /></div>
       <div><label className="label">Trade £</label><input name="trade" defaultValue={pounds(v?.trade_pence ?? null)} className="input px-1.5! py-1!" /></div>
       <div><label className="label">RRP £</label><input name="rrp" defaultValue={pounds(v?.rrp_pence ?? null)} className="input px-1.5! py-1!" /></div>
+      <div><label className="label" title="Clearance: the old price, shown crossed out next to the RRP">Was £</label><input name="was" defaultValue={pounds(v?.was_pence ?? null)} className="input px-1.5! py-1!" /></div>
       <div className="xl:col-span-2"><label className="label">When not counted</label><select name="availability" defaultValue={v?.availability ?? "in_stock"} className="input px-1! py-1!"><option value="in_stock">In stock</option><option value="out_of_stock">Out of stock</option><option value="special_order">Special order</option><option value="on_request">On request</option></select></div>
       <div className="xl:col-span-2"><label className="label">Due note</label><input name="due_note" defaultValue={v?.due_note ?? ""} className="input py-1!" /></div>
       {!v && <div><label className="label">Opening stock</label><input name="on_hand" type="number" className="input py-1!" /></div>}
